@@ -1,0 +1,226 @@
+@font-face {
+    font-family: 'Manrope-Regular';
+    src: url(font/Manrope-Regular.ttf);
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Manrope-Bold';
+    src: url(font/Manrope-Bold.ttf);
+    font-weight: 400;
+    font-style: normal;
+
+}
+
+@font-face {
+    font-family: 'Manrope-ExtraBold';
+    src: url(font/Manrope-ExtraBold.ttf);
+    font-weight: 400;
+    font-style: normal;
+
+}
+
+@font-face {
+    font-family: 'Manrope-SemiBold';
+    src: url(font/Manrope-SemiBold.ttf);
+    font-weight: 400;
+    font-style: normal;
+}
+
+body {
+    font-family: Manrope-Regular, Arial, Tahoma, Verdana, Arial, sans-serif !important;
+    font-size: 12px !important;;
+    margin-left: 0px !important;;
+    margin-top: 1px !important;;
+}
+
+a {
+    text-decoration: none !important;;
+}
+
+a:hover {
+    color: #f4a460;
+    text-decoration: none;
+}
+
+li {
+    margin-bottom: 5px !important;;
+}
+
+table {
+    font-family: Manrope-Regular, Arial, Tahoma, Verdana, Arial, sans-serif !important;
+    font-size: 12px !important;;
+    background-color: #fff;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+input, textarea, select {
+    font-family: Manrope-Regular, Arial, Tahoma, Verdana, Arial, sans-serif !important;
+    font-size: 12px !important;;
+}
+
+thead th {
+    border-right: 1px solid #fff !important;
+    color: #fff !important;
+    text-align: center !important;
+    padding: .5rem .5rem !important;
+    text-transform: uppercase !important;
+    height: 25px !important;
+    background-color: #18477f !important;
+    font-weight: normal !important;
+}
+
+.form_add {
+    width: 60%;
+    padding: 20px;
+    display: block;
+    margin: 20px auto;
+}
+
+.title-title {
+    text-align: center;
+}
+
+.title-title .icon ul {
+    padding: 0;
+    margin: 0;
+    display: inline-block;
+}
+
+.title-title .icon ul li {
+    display: inline-block;
+    float: left;
+    margin: 0 3px;
+}
+
+.title-title .icon ul li svg {
+    color: #d3b06c;
+}
+
+svg:not(:root).svg-inline--fa {
+    overflow: visible;
+}
+
+.svg-inline--fa.fa-w-18 {
+    width: 1.125em;
+}
+
+svg:not(:root) {
+    overflow: hidden;
+}
+
+.svg-inline--fa {
+    display: inline-block;
+    font-size: inherit;
+    height: 1em;
+    overflow: visible;
+    vertical-align: -0.125em;
+}
+
+.fa-star:before {
+    content: "\f005";
+}
+
+.title-primary {
+    text-transform: uppercase;
+}
+.title-noti {
+    color: red;
+    width: 80%;
+    display: block;
+    margin: 0 auto;
+    padding: 10px;
+    font-style: italic;
+}
+#content-show-noti {
+    color:white;
+    background: #a54a4a;
+    padding:10px;
+    width: fit-content;
+    font-weight: bold;
+    display: none;
+    font-size: 16px;
+    margin: 0 auto;
+}
+.btn-link-add {
+    display: inline-block;
+    background: #1d335a;
+    font-size: 14px;
+    color: #fff;
+    padding: 0 15px;
+    border-radius: 8px;
+    height: 30px;
+    line-height: 30px;
+}
+
+.btn-link-add:hover {
+    background: #d2b16a;
+    color: #fff
+}
+
+.form-btn-link-add {
+    display: inline-block;
+    background: #1d335a;
+    font-size: 14px;
+    color: #fff;
+    padding: 0 15px;
+    border-radius: 8px;
+    height: 30px;
+    line-height: 30px;
+    border: none !important;
+}
+
+.form-btn-link-add:hover {
+    background: #d2b16a;
+    color: #fff
+}
+
+.item-break {
+    color: white;
+    font-size: 14px;
+    text-transform: uppercase;
+    line-height: 40px;
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+.item-break:hover {
+    color: #cccccc;
+}
+
+.label-account {
+    color: white;
+    font-size: 12px;
+    text-transform: uppercase;
+    line-height: 40px;
+    padding-left: 5px;
+}
+
+.label-account:hover {
+    color: #cccccc;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

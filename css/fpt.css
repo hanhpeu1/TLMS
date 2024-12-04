@@ -1,0 +1,10 @@
+h1 #logo
+{
+	display: block;
+    margin: 0 auto;
+    width: 50%;
+      text-indent: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+	
+}

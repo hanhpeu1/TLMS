@@ -1,0 +1,149 @@
+h1,h2,h3,h4{
+    font-weight: normal;
+}
+.narrow .container-fluid{
+    max-width: 1170px;
+    margin: auto;
+}
+.centered{
+    margin: 0 auto !important;
+}
+
+.silver{
+    color: #444;
+}
+.label a{
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.tile{
+    background: #ccc;
+    padding: 10px;
+}
+
+body{
+    padding-top: 70px;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+}
+body.no-padding{
+    padding: 0 !important;
+}
+body.narrow-unit{
+    padding-top: 20px !important;
+}
+body.narrow-unit .narrow{
+    max-width: 960px;
+    margin: auto;
+}
+body.narrow-unit #login, body.narrow-unit .navbar-fixed-top{
+    display: none !important;
+}
+
+
+.nav a i{
+    margin-top: 3px !important;
+}
+.main{
+    min-height: 350px;
+}
+
+.loginMain{
+    background: url('https://dt8kf6553cww8.cloudfront.net/static/images/login-vfl_7epY-.jpg') no-repeat;
+    min-height: 350px;
+}
+
+#leLoginForm{
+
+}
+#logon{
+    float: right;
+    width: 330px;
+    border-radius: 4px;
+    background: #fff;
+}
+#logon hr{
+    margin: 10px 0;
+}
+#logon legend{
+    margin: 10px 20px 0 20px;
+    border: none;
+}
+#logon fieldset{
+    padding: 0 20px 0 20px;
+}
+#logon .inputField{
+    width: 94%;
+}
+
+.block_item{
+    height: 170px;
+}
+
+.index_admin .tiles{
+    min-height: 300px;
+}
+.index_admin dl h4{
+    font-weight: normal;
+}
+.index_admin dl dt{
+    width: 32%;
+}
+.index_admin dl dd{
+    margin-left: 38%;
+}
+
+#footer{
+    padding-top: 10;
+    color: #FEB300;
+    background: url('../img/lms.png') repeat-x;
+    font-size: 12px;
+    border-top: 1px solid #333;
+}
+#footer ul{
+    list-style: none;
+    margin-left: 0;
+}
+#footer li{
+    padding-left: 0;
+}
+#footer li a{
+    color: #888;
+}
+
+#footer #footerInfo{
+    padding-top: 20px;
+    line-height: 1.2;
+}
+#footer #footerInfo a{
+    color: #FEB300;
+}
+
+
+/* Responsive Design */
+@media (max-width: 768px){
+    #logo{
+        margin-left: 20px;
+    }
+    #footer{
+        background: #333;
+        color: #fff;
+        padding: 0 20px;
+    }
+    #footer li a, #footer #footerInfo a{
+        color: #08c;
+    }
+}
+/* For small screen phone */
+@media (max-width: 300px){
+    #logon{
+        width: 100%;
+    }
+    #leBtnGroup{
+        width: 100%;
+        margin-bottom: 10px;
+        display: block;
+        float: left;
+        clear: both;
+    }
+}

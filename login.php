@@ -1,0 +1,252 @@
+<?php
+session_start();
+include "resource.inc";
+include "core/functions.inc";
+
+$statusGoogle = mysql_real_escape_string($_REQUEST["statusGoogle"]);
+if (!empty($_SESSION['UserName'])) {
+    $login            = $_SESSION['UserName'];
+    $sql              = "SELECT * FROM fu_user_campus where user_login='$login' ";
+    $dataCampusOfUser = $database->excute_query_return_array_list($sql);
+    $aryCampusID      = array();
+    foreach ($dataCampusOfUser as $campusOfUser) {
+        array_push($aryCampusID, $campusOfUser->campus_id);
+    }
+    $_SESSION['campus_code'] = $aryCampusID;
+    echo "<script> parent.self.location = \"index.php\";</script>";
+}
+
+$databaseCampusSelect = $_SESSION['db_config_file_name'];
+$statusError          = false;
+$msgError             = "";
+if (isset($_REQUEST['action'])) {
+    $username   = mysql_real_escape_string($_REQUEST['username']);
+    $pass       = mysql_real_escape_string($_REQUEST['password']);
+    $language   = mysql_real_escape_string($_REQUEST['language']);
+    $pass       = stripslashes($pass);
+    $password   = md5($pass);
+    $sql        = "SELECT * FROM fu_user WHERE user_login='$username' AND user_pass = '$password' and is_delete = 0";
+    $dataLogin  = $database->excute_query_return_record($sql);
+    $user_login = !empty($dataLogin) ? $dataLogin['user_login'] : "";
+
+    if (!empty($user_login)) {
+        $_SESSION['UserName'] = $user_login;
+        $sql                  = "SELECT * FROM fu_user_campus where user_login='$user_login' ";
+        $dataCampusOfUser     = $database->excute_query_return_array_list($sql);
+        $aryCampusID          = array();
+        foreach ($dataCampusOfUser as $campusOfUser) {
+            array_push($aryCampusID, $campusOfUser->campus_id);
+        }
+        $_SESSION['campus_code'] = $aryCampusID;
+        $_SESSION['lang']        = $language;
+        $linkRedirect = $_SESSION["link_href_redirect"];
+        if (!empty($_SESSION["link_href_redirect"])) {
+            $_SESSION["link_href_redirect"] = null;
+            header("Location: $linkRedirect");
+        } else {
+            echo "<script> parent.self.location = \"index.php\";</script>";
+        }
+    } else {
+        $statusError = true;
+        $msgError    = "Đăng nhập không thành công.";
+        session_destroy();
+    }
+}
+if (!empty($statusGoogle)) {
+    $statusError = true;
+    $msgError    = "Không tồn tại tài khoản này.";
+    session_destroy();
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>TLMS Scots English</title>
+    <meta name="description" content="tlms scots english">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="./css/login/login-3.css" rel="stylesheet" type="text/css">
+    <link href="./css/login/vendors.bundle.css" rel="stylesheet" type="text/css">
+    <link href="./css/login/style.bundle.css" rel="stylesheet" type="text/css">
+    <link href="./css/login/web.css" rel="stylesheet">
+    <link rel="shortcut icon" href="https://tlms.scotsenglish.edu.vn/logoicon.png" type="image/x-icon"/>
+    <meta name="robots" content="index,follow"/>
+    <meta name="author" content="tlms scots english"/>
+    <meta name="keywords" content="tlms scotsenglish, scotsenglish, tlms scots english">
+    <meta name="copyright" content="tlms scots english"/>
+    <meta name="description" charset="UTF-8" content=""/>
+    <link rel="canonical" href="https://tlms.scotsenglish.edu.vn/"/>
+    <meta property="og:locale" content="vi_VN"/>
+    <meta property="og:title" content="tlms scots english"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content="https://tlms.scotsenglish.edu.vn/"/>
+    <meta property="og:description" content=""/>
+    <meta property="og:site_name" content="tlms scots english"/>
+    <meta property="fb:admins" content=""/>
+    <meta property="fb:app_id" content=""/>
+    <meta name="twitter:card" content="summary"/>
+    <meta name="twitter:title" content="tlms scots english"/>
+    <meta name="twitter:description" content=""/>
+    <meta property="og:url" content="https://tlms.scotsenglish.edu.vn/"/>
+</head>
+<body class="kt-quick-panel--right kt-demo-panel--right kt-offcanvas-panel--right kt-header--fixed kt-header-mobile--fixed kt-subheader--enabled kt-subheader--fixed kt-subheader--solid kt-aside--enabled kt-aside--fixed">
+<div class="kt-grid kt-grid--ver kt-grid--root">
+    <div class="kt-grid kt-grid--hor kt-grid--root  kt-login kt-login--v3 kt-login--signin" id="kt_login">
+        <div class="kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"
+             style="background-image: url('./css/login/bg-3.jpg');">
+            <div class="kt-grid__item kt-grid__item--fluid kt-login__wrapper">
+                <div class="kt-login__container"
+                     style="box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; padding:50px">
+                    <div class="kt-login__logo" style="margin: 0 auto">
+                        <a href="#">
+                            <img alt="Logo" src="./logoLogin.png" width="200">
+                        </a>
+                    </div>
+                    <div class="kt-login__signin">
+                        <div class="kt-login__head" style="margin-bottom: 0">
+                            <h3 class="kt-login__title">Teaching Learning Management System</h3>
+                        </div>
+                        <form class="kt-form" action="#" method="post"
+                              novalidate="novalidate">
+                            <div class="input-group">
+                                <select placeholder="Language" class="form-control is-invalid" id="language"
+                                        name="language">
+                                    <option value="en">English</option>
+                                    <option value="vi">Vietnamese</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" class="form-control is-invalid" id="username" name="username"
+                                       placeholder="Email" autocomplete="off"
+                                       aria-describedby="username-error">
+                                <div id="username-error" class="error invalid-feedback"></div>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" class="form-control is-invalid" id="password" name="password"
+                                       placeholder="Password" autocomplete="off"
+                                       aria-describedby="password-error">
+                                <input type="hidden" id="action" name="action" value="submit">
+                                <div id="password-error" class="error invalid-feedback"></div>
+                                <? if ($statusError) { ?>
+                                    <div id="password-error"
+                                         class="error invalid-feedback"><?php echo $msgError; ?></div>
+                                <? } ?>
+                            </div>
+                            <div class="kt-login__actions">
+                                <button type="button" id="btn_login" class="btn btn-primary btn-block">Login
+                                </button>
+                            </div>
+                            <div class="kt-login__divider" style="margin: 15px 0">
+                                <div class="kt-divider">
+                                    <span></span>
+                                    <span>OR</span>
+                                    <span></span>
+                                </div>
+                            </div>
+                            <div class="kt-login__options text-center">
+                                <button type="button" id="btn_login_google" class="btn btn-danger kt-btn btn-block">
+                                    Login Google
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<center>
+    <a href="http://scotsenglish.edu.vn/"><?php echo _("SCOTS ENGLISH. ALL RIGHTS RESERVED."); ?></a>
+</center>
+<script>
+    var KTAppOptions = {
+        "colors": {
+            "state": {
+                "brand": "#5d78ff",
+                "dark": "#282a3c",
+                "light": "#ffffff",
+                "primary": "#5867dd",
+                "success": "#34bfa3",
+                "info": "#36a3f7",
+                "warning": "#ffb822",
+                "danger": "#fd3995"
+            },
+            "base": {
+                "label": ["#c5cbe3", "#a1a8c3", "#3d4465", "#3e4466"],
+                "shape": ["#f0f3ff", "#d9dffa", "#afb4d4", "#646c9a"]
+            }
+        }
+    };
+</script>
+<script src="./css/login/vendors.bundle.js.download" type="text/javascript"></script>
+<script src="./css/login/scripts.bundle.js.download" type="text/javascript"></script>
+<script src="./css/login/login-general.js.download" type="text/javascript"></script>
+<script>
+
+    $(document).ready(function () {
+        $('#password').keyup(function (event) {
+            if (event.which === 13) {
+                event.preventDefault();
+                let t = $(this), r = $(this).closest("form");
+                r.validate({
+                    rules: {
+                        username: {required: !0,},
+                        password: {required: !0,},
+                    },
+                    messages: {
+                        username: {required: 'Bạn phải nhập tài khoản',},
+                        password: {required: 'Bạn phải nhập mật khẩu',},
+                    },
+                });
+                r.valid() && (r.submit());
+            }
+        });
+    });
+    $(document).ready(function () {
+        $('#username').keyup(function (event) {
+            if (event.which === 13) {
+                event.preventDefault();
+                let t = $(this), r = $(this).closest("form");
+                r.validate({
+                    rules: {
+                        username: {required: !0,},
+                        password: {required: !0,},
+                    },
+                    messages: {
+                        username: {required: 'Bạn phải nhập tài khoản',},
+                        password: {required: 'Bạn phải nhập mật khẩu',},
+                    },
+                });
+                r.valid() && (r.submit());
+            }
+        });
+    });
+    $('#btn_login').click(function (e) {
+        e.preventDefault();
+        let t = $(this), r = $(this).closest("form");
+        r.validate({
+            rules: {
+                username: {required: !0,},
+                password: {required: !0,},
+            },
+            messages: {
+                username: {required: 'Bạn phải nhập tài khoản',},
+                password: {required: 'Bạn phải nhập mật khẩu',},
+            },
+        });
+        r.valid() && (r.submit());
+    });
+    $('#btn_login_google').click(function (e) {
+        let t = $(this), r = $(this).closest("form");
+        r.validate({
+            rules: {},
+            messages: {},
+        });
+        r.valid() && (location.href = '/hlogin.php?provider=Google');
+
+    });
+</script>
+</body>
+</html>

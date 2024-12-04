@@ -1,0 +1,7 @@
+table.calendar {display:table-cell; border: 1px solid; border-spacing: 0; border-collapse: collapse}
+table.calendar tr:hover { background-color: transparent !important;}
+.calendar th {min-width: 2.0em; text-align: center; font-weight: normal; background-color: transparent; color: black}
+.calendar td {text-align: center; font-size: x-small}
+.calendar a.current {font-weight: bold; color: red}
+td#sticky_day {border: 1px dotted red}
+
