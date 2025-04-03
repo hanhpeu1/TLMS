@@ -32,20 +32,20 @@ $month_start_day     = "01";
 $dbsys = "mysql";
 $db_common_host = "localhost";
 // Database name:
-$db_common_database = "scots_rdho";
+$db_common_database = "tlms";
 // Database login user name:
 $db_common_login = "root";
 // Database login password:
-$db_common_password = 'Vuvanbinh@123';
+$db_common_password = 'Hanhbeo@123';
 // Hostname of database server. For pgsql, can use "" instead of localhost
 // to use Unix Domain Sockets instead of TCP/IP.
 $db_host = "localhost";
 // Database name:
-$db_database = "scots_rdho";
+$db_database = "tlms";
 // Database login user name:
 $db_login = "root";
 // Database login password:
-$db_password = 'Vuvanbinh@123';
+$db_password = 'Hanhbeo@123';
 
 $director_name = 'Đàm Quang Minh';
 
@@ -59,13 +59,13 @@ $campus_city                = 'Hà Nội';
 $name_ah                    = "Vũ Văn Bình";
 $db_host     = "localhost";
 $db_login    = "root";
-$db_password = 'Vuvanbinh@123';
+$db_password = 'Hanhbeo@123';
 switch ($db_config_file_name) {
-    case 'scots_hn':
-        $db_database = "scots_hn";
+    case 'tlms':
+        $db_database = "tlms";
         break;
-    case 'scots_rdho':
-        $db_database = "scots_rdho";
+    case 'tlms':
+        $db_database = "tlms";
         break;
 }
 
@@ -106,7 +106,6 @@ if (!empty($_SERVER['HTTPS'])) {
 $url_internal_base = $protocol . "://tlms.scotsenglish.edu.vn";
 $url_base          = $protocol . "://tlms.scotsenglish.edu.vn";
 $doc_root          = $_SERVER["DOCUMENT_ROOT"];
-
 $application_folder = "/";
 $db_backup_dir      = '/home/ap/db_backup/';
 

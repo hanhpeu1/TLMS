@@ -73,6 +73,7 @@ class group
         } else {
             $strSQL = "INSERT INTO $tbl_name $strInsField values $strInsValue";
         }
+ 
         // echo $strSQL;
         $db->excute_non_query($strSQL);
 
