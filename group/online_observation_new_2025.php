@@ -49,18 +49,19 @@
         <th>Points</th>
     </tr>
     <tr>
-        <td rowspan="5" class="category" >LESSON ASSESSMENT<br>preferably assess before observation</td>
+        <td rowspan="5" class="category">LESSON ASSESSMENT<br>preferably assess before observation</td>
         <td><strong>1. Lesson Objectives</strong></td>
         <td>
             <strong>0 Point</strong>
-            | Fails to identify clear and appropriate lesson aims/outcomes; objectives are vague, unrealistic, or misaligned with students’ needs and course goals.</td>
+            | Fails to identify clear and appropriate lesson aims/outcomes. Objectives are vague, unrealistic, or misaligned with students’ needs and course goals.</td>
         <td>
             <strong>1 Point</strong>
-            | Attempts to set lesson aims/outcomes, but they may lack clarity, specificity, or full alignment with students’ needs; objectives are partially met.
+            | Attempts to set lesson aims/outcomes, but they may lack clarity, specificity, or full alignment with students’ needs. Objectives are partially met.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Clearly identifies and states appropriate lesson aims/outcomes, ensuring they are realistic, specific, and aligned with students' needs and course goals.</td>
+            | Clearly identifies and states appropriate lesson aims/outcomes that are realistic, specific, and aligned with students' needs and course goals.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
                       name="lesson_objective" id="lesson_objective"
@@ -75,11 +76,12 @@
             | Activities are disorganized or randomly sequenced, leading to confusion and failure to achieve lesson aims.</td>
         <td>
             <strong>1 Point</strong>
-            | Activities are somewhat structured but may lack smooth transitions or logical progression, affecting lesson flow and aim achievement.
+            | Activities are somewhat structured but may lack smooth transitions or logical progression, affecting the overall lesson flow and aim achievement.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Orders activities logically to ensure lesson aims are met, with smooth transitions and a clear, structured progression that enhances student learning.</td>
+            | Orders activities logically to support lesson aims, with smooth transitions and a clear, structured progression that enhances student learning.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
                    name="lesson_sequence" id="lesson_sequence"
@@ -91,14 +93,15 @@
         <td><strong>3. Activities</strong></td>
         <td>
             <strong>0 Point</strong>
-            | Activities are inappropriate for the lesson aims, student level, or classroom environment. They lack clear objectives, do not engage students, or create confusion. Activities may also be unsafe or unsuitable for the physical classroom space.</td>
+            | Activities are inappropriate for the lesson aims, student level, or classroom environment. They lack clear objectives, fail to engage students, or cause confusion. Activities may also be unsafe or unsuitable for the physical classroom space.</td>
         <td>
             <strong>1 Point</strong>
-            | Some activities are appropriate but may not fully support lesson aims, student needs, or classroom conditions. Limited variety in activity types may lead to reduced engagement or effectiveness. Minor safety or logistical concerns may arise.
+            | Some activities are appropriate but may not fully support lesson aims, student needs, or classroom conditions. Limited variety in activity types may reduce engagement or effectiveness. Minor safety or logistical concerns may arise.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Activities are well-matched to lesson aims, student proficiency levels, and classroom conditions. They include a variety of engaging tasks that encourage participation, ensuring a balance of interaction patterns. Activities are physically and logistically appropriate, considering.</td>
+            | Activities are well-matched to lesson aims, student proficiency levels, and classroom conditions. A variety of engaging tasks encourage participation and balance interaction patterns. Activities are safe and logistically appropriate for the classroom space.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
                    name="activitie" id="activitie"
@@ -111,15 +114,14 @@
         <td><strong>4. Time Allocation</strong></td>
         <td>
             <strong>0 Point</strong>
-            | Poor time allocation; lesson stages are rushed or drag on, leading to unfinished tasks or lost engagement.</td>
+            | Poor time allocation; lesson stages are rushed or drag on, resulting in unfinished tasks or loss of student engagement.</td>
         <td>
             <strong>1 Point</strong>
-            | Attempts to allocate time appropriately but may struggle with pacing, causing some activities to feel rushed or overly extended.
+            | Attempts to allocate time appropriately but may struggle with pacing. Some activities may feel rushed or overly extended.
         </td>
         <td>
             <strong>2 Points </strong>
             | Allocates appropriate timing for different lesson stages, ensuring a well-paced, structured lesson where all planned activities are completed effectively.
-
         </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
@@ -130,10 +132,10 @@
 
     </tr>
     <tr>
-        <td><strong>5. Teaching Aids & Materials</strong></td>
+        <td><strong>5. Teaching Aids &amp; Materials</strong></td>
         <td>
             <strong>0 Point</strong>
-            | Teaching materials (e.g., worksheets, PPT slides, technical aids) are cluttered, unclear, or poorly formatted, hindering comprehension and engagement. Frequent spelling/grammatical errors and possible copyright* violations. Materials are costly, impractical, or not reusable. </td>
+            | Teaching materials (e.g., worksheets, PPT slides, technical aids) are cluttered, unclear, or poorly formatted, hindering comprehension and engagement. Frequent spelling/grammatical errors and possible copyright* violations. Materials are costly, impractical, or not reusable. Technical issues (e.g., broken links, malfunctioning multimedia) disrupt the lesson.</td>
         <td>
             <strong>1 Point</strong>
             | Teaching materials are somewhat clear but lack consistency in formatting, readability, or engagement. Minor errors or copyright concerns. Some materials may be costly or difficult to reuse. Technical issues occur, but partial solutions minimize disruptions.
@@ -161,23 +163,23 @@
     </tr>
     <tr>
         <th colspan="6">
-            FOR TEACHERS' OBSERVERS ONLY</th>
+            FOR OBSERVERS OF TEACHERS ONLY</th>
     </tr>
     <tr>
-        <td rowspan="2"  class="category">TEACHER PROFESSIONALISM</td>
+        <td rowspan="2" class="category">TEACHER PROFESSIONALISM</td>
         <td><strong>
-                1. Professional Demeanor and Attitude</strong></td>
+                1. Professionalism</strong></td>
         <td>
             <strong>0 Point</strong>
-            | Unsatisfactory: Lacks professionalism, appears unapproachable or uncooperative, struggles with classroom management, and does not meet Scots code of conduct.
+            | Lacks professionalism, appears unapproachable or uncooperative and fails to follow Scots internal rules (dress code, phone use, enagement level, etc.)
         </td>
         <td>
             <strong>1 Point</strong>
-            | Displays professionalism but inconsistently, manages the classroom with some gaps in proactiveness, and does not always maintain a polished Scots code of conduct.
+            | Displays professionalism inconsistently and does not always adhere to Scots internal rules.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Exemplary: Consistently demonstrates professionalism, maintains a positive and approachable demeanor, effectively manages the classroom with proactiveness, and fully adheres to the Scots code of conduct.</td>
+            | Consistently demonstrates professionalism, maintains a positive and approachable demeanor and fully follows Scots internal rules (dress code, phone use, enagement level, etc.)</td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="professional_demeanor_and_attitude" id="professional_demeanor_and_attitude"
@@ -190,14 +192,15 @@
                 2. Class Preparation and Readiness</strong></td>
         <td>
             <strong>0 Point</strong>
-            | Fail to show up at least 15 minutes before class, get things ready, and start the lesson on time.</td>
+            | Fails to arrive at least 15 minutes before class, is unprepared, and does not start the lesson on time.</td>
         <td>
             <strong>1 Point</strong>
-            | Arrives before class but less than 15 minutes early, with partial preparation
+            | Less than 15 minutes early, partially prepared.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Arrives at least 15 minutes early, fully prepared, and starts on time.</td>
+            | Arrives at least 15 minutes early, fully prepared, and starts on time.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="class_preparation_and_readiness" id="class_preparation_and_readiness"
@@ -213,15 +216,16 @@
                 3. Language Proficiency </strong></td>
         <td>
             <strong>0 Point</strong>
-            | Use incorrect grammar and vocabulary frequently, leading to misunderstandings; lacks confidence in delivering instructions and explanations.
+            | Uses incorrect grammar and vocabulary frequently, leading to misunderstandings. Lacks confidence in delivering instructions and explanations.
         </td>
         <td>
             <strong>1 Point</strong>
-            | Use language mostly accurately but may have occasional grammar or pronunciation errors that slightly affect clarity; instructions and explanations are somewhat clear but may require repetition.
+            | Uses language mostly accurately but occasional grammar or pronunciation errors may slightly affect clarity. Instructions and explanations are somewhat clear but may require repetition.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Use clear, accurate English suited to students' levels. Adjust language to enhance comprehension and engagement.</td>
+            | Uses clear, accurate English appropriate to students' levels. Adjusts language effectively to enhance comprehension and engagement.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="language_proficiency" id="language_proficiency"
@@ -235,14 +239,15 @@
                 4. Lesson Aim Achievement </strong></td>
         <td>
             <strong>0 Point</strong>
-            | The learning process is poorly managed, resulting in lesson aims not being met; activities lack clear objectives, and only one grouping method is used, restricting student interaction and engagement.</td>
+            | The learning process is poorly managed, restricting student interaction and engagement. Lesson aims are not achieved or demonstrated by most of the students.</td>
         <td>
             <strong>1 Point</strong>
-            | Attempts to manage the learning process, but some lesson aims are not fully achieved. Activities partially align with objectives, and while some grouping variation is present, it is not effectively utilized to enhance learning.
+            | Attempts to manage the learning process. Lesson aims are achieved and demonstrated by more than half of the students.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Manage learning effectively to meet lesson aims. Structure activities to align with objectives and student needs. Use diverse grouping strategies (pair / group work...). </td>
+            | Manages the learning process effectively to meet lesson aims. Structure activities to align with objectives and student needs. Lesson aims are achieved and demonstrated by most or all students.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="lesson_aim_achievement" id="lesson_aim_achievement"
@@ -256,14 +261,15 @@
                 5. Class Management </strong></td>
         <td>
             <strong>0 Point</strong>
-            | Fails to monitor student participation or address disruptions effectively; lacks control, leading to disengagement or off-task behavior.</td>
+            | Fails to monitor student participation or address disruptions effectively. Lacks control, leading to disengagement or off-task behavior.</td>
         <td>
             <strong>1 Point</strong>
-            | Attempts to monitor student participation but struggles with consistency; interventions may be delayed or ineffective, resulting in occasional loss of engagement or control.
+            | Attempts to monitor student participation but struggles with consistency. Interventions may be delayed or ineffective, resulting in occasional loss of engagement or control.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Monitor student participation, and provides timely interventions when necessary; balance authority with approachability, fostering student engagement and respect. </td>
+            | Monitors student participation effectively and provides timely interventions when necessary. Balances authority with approachability, fostering student engagement and respect.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="class_management" id="class_management"
@@ -277,14 +283,15 @@
                 6. Class Engagement </strong></td>
         <td>
             <strong>0 Point</strong>
-            | Show little enthusiasm or fails to engage students; students are mostly passive or disengaged.</td>
+            | Shows little enthusiasm or fails to engage students. Students are mostly passive or disengaged.</td>
         <td>
             <strong>1 Point</strong>
-            | Show some enthusiasm but struggles to fully motivate students; engagement is inconsistent, with some students participating actively while others remain disengaged.
+            | Shows some enthusiasm but struggles to fully motivate students. Engagement is inconsistent - some students participate actively while others remain disengaged.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Monitor student participation, and provides timely interventions when necessary; balance authority with approachability, fostering student engagement and respect. </td>
+            | Demonstrates consistent enthusiasm, builds rapport, and motivates students. Teaches with an awareness of learners' needs, interests, learning styles, and cultural factors that may affect learning.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="class_engagement" id="class_engagement"
@@ -296,19 +303,20 @@
     <tr>
         <td><strong>
                 7. Time Management</strong>
-            <p style="font-weight: 100"><strong>Note:</strong>
+            <p style="font-weight: 100">Note:
                 If time allocation in the lesson plan is unrealistic or poorly structured, this should be considered when scoring time management, and the teacher’s score may be adjusted accordingly.</p>
         </td>
         <td>
             <strong>0 Point</strong>
-            | Fail to manage lesson timing effectively, resulting in unfinished activities or rushed explanations.</td>
+            | Fails to manage lesson timing effectively, resulting in multiple incomplete activities.</td>
         <td>
             <strong>1 Point</strong>
-            | Attempt to manage time but struggles to maintain a smooth learning pace; some activities may be cut short or extended unnecessarily
+            | Attempts to manage time but struggles to maintain a smooth learning pace. Some activities are incomplete or rushed.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Maintain a suitable pace, complete the lesson on time, and cover all activities in the teaching slides/application. </td>
+            | Maintains a suitable pace and completes all planned activities successfully.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="time_management" id="time_management"
@@ -322,14 +330,15 @@
         </td>
         <td>
             <strong>0 Point</strong>
-            | Instructions are unclear or too complex, lacking demonstrations and checks, leading to confusion.</td>
+            | Instructions are unclear or complex. Lacks demonstrations or checks, leading to student confusion.</td>
         <td>
             <strong>1 Point</strong>
-            | Instructions are somewhat clear but inconsistent; demonstrations and checks are attempted but not always effective, and inconsistently used (ICQ, CCQ).
+            | Instructions are somewhat clear but inconsistent. Demonstrations and checks (e.g., ICQs, CCQs) are attempted but not always effective or consistently used.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Instructions are clear and concise, with effective demonstrations and checks to ensure understanding using ICQ, CCQ, modeling,... </td>
+            | Instructions are clear and concise, with effective use of demonstrations and checks (e.g., ICQs, CCQs, modeling) to ensure student understanding.
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="giving_instruction" id="giving_instruction"
@@ -343,15 +352,16 @@
         </td>
         <td>
             <strong>0 Point</strong>
-            | Rarely ask questions or only uses basic yes/no questions without checking understanding
+            | Rarely asks questions or only uses basic yes/no questions without checking understanding.
         </td>
         <td>
             <strong>1 Point</strong>
-            | Use some questioning techniques but inconsistently; may not always check students’ comprehension effectively
+            | Uses some questioning techniques but inconsistently. May not always check students’ comprehension effectively.
         </td>
         <td>
             <strong>2 Points </strong>
-            | Use a range of questions effectively for the purpose of elicitation & checking understanding (CCQ, ICQ) </td>
+            | Uses a range of questions effectively to elicit responses and check understanding (e.g., CCQs, ICQs).
+        </td>
         <td class="px--5">
             <input class='form-control input-info online_cau_hoi_new_2025_teacher text-center' type="text"
                    name="elicitation_techniques" id="elicitation_techniques"

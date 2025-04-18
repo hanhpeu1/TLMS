@@ -43,7 +43,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Orders activities logically to support lesson aims, with smooth transitions and a clear, structured progression that enhances student learning.</td>
+            | Orders activities logically to support lesson aims, with smooth transitions and a clear, structured progression that enhances student learning.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->lesson_sequence ?></p>
         </td>
@@ -59,7 +60,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Activities are well-matched to lesson aims, student proficiency levels, and classroom conditions. A variety of engaging tasks encourage participation and balance interaction patterns. Activities are safe and logistically appropriate for the classroom space.</td>
+            | Activities are well-matched to lesson aims, student proficiency levels, and classroom conditions. A variety of engaging tasks encourage participation and balance interaction patterns. Activities are safe and logistically appropriate for the classroom space.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->activitie ?></p>
         </td>
@@ -145,7 +147,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Arrives at least 15 minutes early, fully prepared, and starts on time.</td>
+            | Arrives at least 15 minutes early, fully prepared, and starts on time.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->class_preparation_and_readiness ?></p>
         </td>
@@ -166,7 +169,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Uses clear, accurate English appropriate to students' levels. Adjusts language effectively to enhance comprehension and engagement.</td>
+            | Uses clear, accurate English appropriate to students' levels. Adjusts language effectively to enhance comprehension and engagement.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->language_proficiency ?></p>
 
@@ -185,7 +189,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Manages the learning process effectively to meet lesson aims. Structure activities to align with objectives and student needs. Lesson aims are achieved and demonstrated by most or all students. </td>
+            | Manages the learning process effectively to meet lesson aims. Structure activities to align with objectives and student needs. Lesson aims are achieved and demonstrated by most or all students.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->lesson_aim_achievement ?></p>
         </td>
@@ -203,7 +208,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Monitors student participation effectively and provides timely interventions when necessary. Balances authority with approachability, fostering student engagement and respect.</td>
+            | Monitors student participation effectively and provides timely interventions when necessary. Balances authority with approachability, fostering student engagement and respect.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->class_management ?></p>
         </td>
@@ -221,7 +227,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Demonstrates consistent enthusiasm, builds rapport, and motivates students. Teaches with an awareness of learners' needs, interests, learning styles, and cultural factors that may affect learning.</td>
+            | Demonstrates consistent enthusiasm, builds rapport, and motivates students. Teaches with an awareness of learners' needs, interests, learning styles, and cultural factors that may affect learning.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->class_engagement ?></p>
         </td>
@@ -242,7 +249,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Maintains a suitable pace and completes all planned activities successfully.</td>
+            | Maintains a suitable pace and completes all planned activities successfully.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->time_management ?></p>
         </td>
@@ -260,7 +268,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Instructions are clear and concise, with effective use of demonstrations and checks (e.g., ICQs, CCQs, modeling) to ensure student understanding.</td>
+            | Instructions are clear and concise, with effective use of demonstrations and checks (e.g., ICQs, CCQs, modeling) to ensure student understanding.
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->giving_instruction ?></p>
         </td>
@@ -280,7 +289,8 @@
         </td>
         <td>
             <strong>2 Points </strong>
-            | Uses a range of questions effectively to elicit responses and check understanding (e.g., CCQs, ICQs).</td>
+            | Uses a range of questions effectively to elicit responses and check understanding (e.g., CCQs, ICQs).
+        </td>
         <td class="px--5">
             <p class="text-center"><?php echo $obiObservation->elicitation_techniques ?></p>
         </td>
