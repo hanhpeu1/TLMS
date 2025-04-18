@@ -3,7 +3,6 @@ include 'index_teacher.processor.php';
 include './activity/helper/utility.php';
 $aut = getAuthorised();
 print_blank_header(array($title_scots), '', $aut[1]);
-
 if ($aut[0] == 2) {
     $UserName       = $_SESSION['UserName'];
     $sql            = "SELECT * FROM fu_user where user_login = '$UserName'";
@@ -315,10 +314,20 @@ if ($aut[0] == 2) {
                                         break;
                                 }
                                  ?> |
+                                <?php
+                                    $link = "group/view_teacher_observation_new.php?id=" . $obj->id;
+                                    if($obj->version == 3){
+                                        $link = "group/view_teacher_observation.php?id=" . $obj->id;
+                                    }elseif($obj->version == 4){
+                                        $link = "group/view_teacher_observation_new_2025.php?id=" . $obj->id;
+                                    }
+
+
+                                ?>
                                 <a target="_blank"
                                    class="link"
                                    onclick="updateStatusObservation(<?php echo $obj->id; ?>)"
-                                   href="<?php echo $obj->version == 2 ? ("group/view_teacher_observation_new.php?id=" . $obj->id) : ("group/view_teacher_observation.php?id=" . $obj->id); ?>">
+                                   href="<?php echo $link; ?>">
                                     View</a>
                             </td>
                             <td>

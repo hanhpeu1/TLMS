@@ -124,7 +124,7 @@ echo $msg;
         ?>
         <p class="mt-3">
             <?php if (checkPermission("group_add")) { ?>
-                <a class="btn-link-add" href='add_teacher_observation_new_2024.php'
+                <a class="btn-link-add" href='add_teacher_observation_new_2025.php'
                    title='<?php echo $title_observation_add; ?>'><?php echo $title_observation_add; ?></a>
             <?php } ?>
 
@@ -324,18 +324,22 @@ echo $msg;
                 <th><?php echo "RANKING"; ?></th>
                 <th><?php echo $title_report_status; ?></th>
                 <th><?php echo $title_action; ?></th>
-                <th><?php echo "No.1"; ?></th>
-                <th><?php echo "No.2"; ?></th>
-                <th><?php echo "No.3"; ?></th>
-                <th><?php echo "No.4"; ?></th>
-                <th><?php echo "No.5"; ?></th>
-                <th><?php echo "No.6"; ?></th>
-                <th><?php echo "No.7"; ?></th>
-                <th><?php echo "No.8"; ?></th>
-                <th><?php echo "No.9"; ?></th>
-                <th><?php echo "No.10"; ?></th>
-                <th><?php echo "No.11"; ?></th>
-                
+                <th><?php echo "Lesson Objectives"; ?></th>
+                <th><?php echo "Lesson Sequence"; ?></th>
+                <th><?php echo "Activities"; ?></th>
+                <th><?php echo "Time Allocation"; ?></th>
+                <th><?php echo "Teaching Aids & Materials"; ?></th>
+                <th><?php echo "Professional Demeanor and Attitude"; ?></th>
+                <th><?php echo "Class Preparation and Readiness"; ?></th>
+                <th><?php echo "Language Proficiency"; ?></th>
+                <th><?php echo "Lesson Aim Achievement"; ?></th>
+                <th><?php echo "Class Management"; ?></th>
+                <th><?php echo "Class Engagement"; ?></th>
+                <th><?php echo "Time Management"; ?></th>
+                <th><?php echo "Giving Instructions"; ?></th>
+                <th><?php echo "Elicitation Techniques"; ?></th>
+                <th><?php echo "Feedback and Error correction"; ?></th>
+
             </tr>
             </thead>
             <tbody>
@@ -359,6 +363,18 @@ echo $msg;
                 $stt = 0;
                 for ($i = 0, $n = count($ds); $i < $n; $i++) {
                     $obj = &$ds[$i];
+                    $link = "view_teacher_observation.php?id=" . $obj->id;
+                    $link_edit = "add_teacher_observation.php?id=" . $obj->id;
+                    if ($obj->version == 2) {
+                        $link = "view_teacher_observation_new.php?id=" . $obj->id;
+                        $link_edit = "add_teacher_observation_new.php?id=" . $obj->id;
+                    } elseif ($obj->version == 3) {
+                        $link = "view_teacher_observation_new_2024.php?id=" . $obj->id;
+                        $link_edit = "add_teacher_observation_new_2024.php?id=" . $obj->id;
+                    } elseif ($obj->version == 4) {
+                        $link = "view_teacher_observation_new_2025.php?id=" . $obj->id;
+                        $link_edit = "add_teacher_observation_new_2025.php?id=" . $obj->id;
+                    }
                     ?>
                     <tr>
                         <td class="center"><?php echo ++$stt; ?></td>
@@ -377,9 +393,14 @@ echo $msg;
                                     break;
                             }
                             ?> |
+                            <?php
+
+
+
+                            ?>
                             <a target="_blank"
                                class="link"
-                               href="<?php echo $obj->version == 2 ? ("view_teacher_observation_new.php?id=" . $obj->id) : ($obj->version == 3 ? "view_teacher_observation_new_2024.php?id=" . $obj->id : "view_teacher_observation.php?id=" . $obj->id); ?>">
+                               href="<?php echo $link ?>">
                                 <?php echo $title_view; ?></a>
                         </td>
                         <td>
@@ -414,7 +435,7 @@ echo $msg;
                             <?php
                             if (checkPermission("group_add")) {
                                 ?>
-                                <a href="<?php echo $obj->version == 2 ? ("add_teacher_observation_new.php?id=" . $obj->id) : ($obj->version == 3 ?  "add_teacher_observation_new_2024.php?id=" . $obj->id :  "add_teacher_observation.php?id=" . $obj->id); ?>"><?php echo $title_edit; ?></a>
+                                <a href="<?php echo $link_edit; ?>"><?php echo $title_edit; ?></a>
                                 <?php
                             }
                             if (checkPermission("group_delete")) {
@@ -425,18 +446,24 @@ echo $msg;
                             }
                             ?>
                         </td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_1) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_2) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_3) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_4) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_5) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_6) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_7) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_8) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_9) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_10) ?></td>
-                        <td style="text-align: center"><?php echo($obj->online_cau_hoi_11) ?></td>
+                        <td style="text-align: center"><?php echo($obj->lesson_objective) ?></td>
+                        <td style="text-align: center"><?php echo($obj->lesson_sequence) ?></td>
+                        <td style="text-align: center"><?php echo($obj->activitie) ?></td>
+                        <td style="text-align: center"><?php echo($obj->time_allocation) ?></td>
+                        <td style="text-align: center"><?php echo($obj->teaching_aids_material) ?></td>
+                        <td style="text-align: center"><?php echo($obj->professional_demeanor_and_attitude) ?></td>
+                        <td style="text-align: center"><?php echo($obj->class_preparation_and_readiness) ?></td>
+                        <td style="text-align: center"><?php echo($obj->language_proficiency) ?></td>
+                        <td style="text-align: center"><?php echo($obj->lesson_aim_achievement) ?></td>
+                        <td style="text-align: center"><?php echo($obj->class_management) ?></td>
+                        <td style="text-align: center"><?php echo($obj->class_engagement) ?></td>
+                        <td style="text-align: center"><?php echo($obj->time_management) ?></td>
+                        <td style="text-align: center"><?php echo($obj->giving_instruction) ?></td>
+                        <td style="text-align: center"><?php echo($obj->elicitation_techniques) ?></td>
+                        <td style="text-align: center"><?php echo($obj->feedback_and_error_correction) ?></td>
                     </tr>
+
+
                     <?php
                 }
                 ?>
