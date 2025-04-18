@@ -323,8 +323,9 @@
             <strong <?php echo $obiObservation->ranking == 5 ? 'class="active_star"' : '' ?>> ★★★★★ | 19 - 20 points</strong></td>
     </tr>
     <tr>
-        <td colspan="6"></td>
+        <td colspan="6" style="height: 20px;"></td>
     </tr>
+
     <tr>
         <th colspan="7">
             OBSERVER'S FEEDBACK &amp; COMMENTS</th>
@@ -335,13 +336,15 @@
             <div class="form-group">
                 <label for="strengths" style="font-weight: bold">
                     Strengths</label>
-                <p><?php echo $obiObservation->strength_comment ?></p>
+                <textarea spellcheck="false" style="height:100pt; color: #000; font-weight: 600; padding-top: 10px" row="5" class='form-control input-info'
+                          name="strength_comment" disabled><?php echo trim($obiObservation->strength_comment) ?></textarea>
             </div>
         </td>
         <td colspan="3">
             <label for="improvements" style="font-weight: bold">
                 Improvements</label>
-            <p><?php echo $obiObservation->improvement_comment ?></p>
+            <textarea spellcheck="false" style="height:100pt; color: #000; font-weight: 600; padding-top: 10px" row="5" class='form-control input-info'
+                      name="strength_comment" disabled><?php echo trim($obiObservation->improvement_comment) ?></textarea>
         </td>
     </tr>
     </tbody></table>

@@ -11466,17 +11466,17 @@ if($infoUser && $infoUser['user_level'] == 2){
 
         </div>
         <div class="mb-3 row">
-            <label for="" class="col-sm-3 col-form-label">
+            <label for="" class="col-sm-4 col-form-label">
                 <strong><?php echo $title_observation_lesson_video; ?>:</strong></label>
-            <div class="col-sm-9 col-form-label" style="display: contents">
-                <a href="<?php echo $obiObservation->lession_link ?>"
-                   target="_blank"><?php echo $obiObservation->lession_link ?></a>
+            <div class="col-sm-8 col-form-label" >
+                <p>
+                    <a href="<?php echo $obiObservation->lession_link ?>"
+                       target="_blank"><?php echo $obiObservation->lession_link ?></a>
+                </p>
+
             </div>
         </div>
 
-        <div class="mb-3 row">
-
-        </div>
         <div class="mb-3 row">
             <?
                 include("view_offline_observation_new_2025.php");
