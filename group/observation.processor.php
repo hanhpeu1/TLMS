@@ -832,6 +832,7 @@ class observation_edit
         $rating = mysql_real_escape_string(trim($_REQUEST['rating']));
         $ranking = mysql_real_escape_string(trim($_REQUEST['ranking']));
         $teacher_type = mysql_real_escape_string(trim($_REQUEST['teacher_type']));
+        $observation_type = mysql_real_escape_string(trim($_REQUEST['observation_type']));
         if ($_REQUEST[isInsert] == 1) {
             $sql = "INSERT INTO `observation_teacher` (
                                    `group_id`, 
@@ -866,9 +867,9 @@ class observation_edit
                                    `ranking`,
                                    `status`, 
                                    `version`, 
-                                   `teacher_type`,
                                    `total_score`,
-                                   `rd_only_core`
+                                   `rd_only_core`,
+                                   `observation_type`
                                    )VALUES(
                                            '$group_id', 
                                            '$teacher_login', 
@@ -902,9 +903,9 @@ class observation_edit
                                            '$ranking',
                                            '0', 
                                            '4', 
-                                           '$teacher_type',
                                            '30',
-                                           '$rd_only_core');";
+                                           '$rd_only_core', 
+                                           '$observation_type');";
             $database->excute_non_query($sql);
             $observationId = mysql_insert_id();
             $sql = "update observation_teacher a, fu_group b set a.campus_id = b.campus_id, a.group_name = b.group_name where a.group_id = b.id";
@@ -944,8 +945,8 @@ class observation_edit
                                 ranking = '$ranking', 
                                 version = '4', 
                                 status='0' , 
-                                teacher_type = '$teacher_type',
-                                rd_only_core = '$rd_only_core'
+                                rd_only_core = '$rd_only_core',
+                                observation_type = '$observation_type'
                      where id='$observationId'";
 //            echo $sql; die;
             $database->excute_non_query($sql);
@@ -1011,6 +1012,8 @@ class observation_edit
         $rating = mysql_real_escape_string(trim($_REQUEST['rating']));
         $ranking = mysql_real_escape_string(trim($_REQUEST['ranking']));
         $teacher_type = mysql_real_escape_string(trim($_REQUEST['teacher_type']));
+        $observation_type = mysql_real_escape_string(trim($_REQUEST['observation_type']));
+
 //        echo $_REQUEST['language_proficiency'];
         if ($_REQUEST[isInsert] == 1) {
             $sql = "INSERT INTO `observation_teacher` (
@@ -1046,9 +1049,9 @@ class observation_edit
                                    `ranking`,
                                    `status`, 
                                    `version`, 
-                                   `teacher_type`,
                                    `total_score`,
-                                   `rd_only_core`
+                                   `rd_only_core`,
+                                   `observation_type`
                                    )VALUES(
                                            '$group_id', 
                                            '$teacher_login', 
@@ -1082,9 +1085,9 @@ class observation_edit
                                            '$ranking',
                                            '1', 
                                            '4', 
-                                           '$teacher_type',
                                            '30',
-                                           '$rd_only_core');";
+                                           '$rd_only_core',
+                                           '$observation_type');";
             $database->excute_non_query($sql);
             $observationId = mysql_insert_id();
             $sql = "update observation_teacher a, fu_group b set a.campus_id = b.campus_id, a.group_name = b.group_name where a.group_id = b.id";
@@ -1124,8 +1127,8 @@ class observation_edit
                                 ranking = '$ranking', 
                                 version = '4', 
                                 status='1' , 
-                                teacher_type = '$teacher_type',
-                                rd_only_core = '$rd_only_core'
+                                rd_only_core = '$rd_only_core',
+                                observation_type = '$observation_type'
                      where id='$observationId'";
 //            echo $sql; die;
             $database->excute_non_query($sql);

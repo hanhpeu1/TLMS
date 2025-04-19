@@ -247,12 +247,19 @@ if (!empty($_REQUEST['insert'])) {
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.css"/>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-datetimepicker/2.5.20/jquery.datetimepicker.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-datetimepicker/2.5.20/jquery.datetimepicker.full.min.js"></script>
     <script type="text/javascript">
         $(function () {
-            $("#date_observed").datepicker({
-                dateFormat: "dd/mm/yy",
-                changeMonth: true,
-                changeYear: true, yearRange: "2010:2050"
+            // $("#date_observed").datepicker({
+            //     dateFormat: "dd/mm/yy",
+            //     changeMonth: true,
+            //     changeYear: true, yearRange: "2010:2050"
+            // });
+            $("#date_observed").datetimepicker({
+                format: 'd/m/Y H:i', // Định dạng ngày và giờ
+                lang: 'vi', // Ngôn ngữ
+                step: 30 // Bước thời gian (30 phút)
             });
         });
 
@@ -335,6 +342,30 @@ if (!empty($_REQUEST['insert'])) {
                     $("#ranking").val("5");
                     $("#view_rating").html("19 - 20 points");
                     $("#rating").val("19 - 20 points");
+                }
+            });
+
+            $('#group_id').on('change', function(){
+                var selectedValue = $(this).val();
+                console.log(selectedValue);
+                // Gọi ajax nếu có giá trị được chọn
+                if (selectedValue) {
+                    $.ajax({
+                        url: 'getCampusByClassId.php', // Đường dẫn tới file xử lý
+                        type: 'POST',
+                        data: { group_id: selectedValue },
+                        success: function(response) {
+                            // Xử lý dữ liệu trả về từ server
+                            let campus = JSON.parse(response);
+                            let nameCampus = campus.campus_name
+                            let idCampus = campus.campus_id
+                            $('#campus').val(nameCampus)
+                            $('#campus_id').val(idCampus)
+                        },
+                        error: function() {
+                            alert('Lỗi khi gọi ajax.');
+                        }
+                    });
                 }
             });
         });
@@ -507,10 +538,15 @@ if (!empty($_REQUEST['insert'])) {
         $sql             = "SELECT * FROM `observation_teacher` where id = '$observationId' ";
         $observationInfo = $database->excute_query_return_record($sql);
         $obiObservation  = (object)$observationInfo;
+        $dataCampus = '';
+        if($obiObservation->campus_id){
+            $sql            = "SELECT id, campus_name FROM fu_campus where id = '$obiObservation->campus_id' and  is_deleted < 1";
+            $dataCampus = $database->excute_query_return_record($sql);
+        }
         ?>
 
         <div class="mb-3 row">
-            <label for="" class="col-sm-3 col-form-label"><?php echo $title_observation_teacher_name; ?>:</label>
+            <label for="" class="col-sm-3 col-form-label">Teacher:</label>
             <div class="col-sm-9">
                 <input class='form-control input-info' type="text" name="teacher_name" id="teacher_name"
                        value="<?php echo $obiObservation->teacher_name ?>"
@@ -522,24 +558,21 @@ if (!empty($_REQUEST['insert'])) {
         <div class="mb-3 row">
             <label for="" class="col-sm-3 col-form-label">Teacher mail:</label>
             <div class="col-sm-9">
-                <input class='form-control input-info' type="text" name="teacher_mail" id="teacher_mail"
+                <input class='form-control input-info' type="text" name="teacher_mail" id="teacher_mail" disabled
                        value="<?php echo $obiObservation->teacher_login ?>"
                        autocomplete="off" required/></td>
             </div>
         </div>
         <div class="mb-3 row">
-            <label for="" class="col-sm-3 col-form-label">Teacher Type:</label>
+            <label for="" class="col-sm-3 col-form-label">Observation mode:</label>
             <div class="col-sm-9">
-                <select class='form-select input-info' name="teacher_type"
-                        id="teacher_type">
-                    <option value="" selected>
-                        Chọn
+                <select class='form-select input-info' name="observation_type"
+                        id="observation_type">
+                    <option value="1" <?php if ((isset($obiObservation->observation_type) && $obiObservation->observation_type == 1)) echo "selected"; ?>>
+                        Offline
                     </option>
-                    <option value="0" <?php if ((isset($obiObservation->teacher_type) && $obiObservation->teacher_type == 0)) echo "selected"; ?>>
-                        Foreign teacher
-                    </option>
-                    <option value="1" <?php if ((isset($obiObservation->teacher_type) && $obiObservation->teacher_type == 1)) echo "selected"; ?>>
-                        Vietnamese teacher
+                    <option value="2" <?php if ((isset($obiObservation->observation_type) && $obiObservation->observation_type == 2)) echo "selected"; ?>>
+                        Online
                     </option>
                 </select>
             </div>
@@ -563,8 +596,17 @@ if (!empty($_REQUEST['insert'])) {
             </div>
         </div>
         <div class="mb-3 row">
+            <label for="campus" class="col-sm-3 col-form-label">
+                Campus:</label>
+            <div class="col-sm-9">
+                <input class='form-control input-info' type="text" id="campus" disabled
+                       value="<?php echo ($dataCampus && $dataCampus['campus_name']) ? $dataCampus['campus_name'] : '' ?>"
+                       autocomplete="off" required/>
+            </div>
+        </div>
+        <div class="mb-3 row">
             <label for="" class="col-sm-3 col-form-label">
-                <?php echo $title_observation_date_observed; ?>:</label>
+                Time and date:</label>
             <div class="col-sm-9">
                 <input class='form-control input-info' type="text" name="date_observed" id="date_observed"
                        value="<?php echo $obiObservation->date_observed ?>"
@@ -585,7 +627,8 @@ if (!empty($_REQUEST['insert'])) {
 
         <div class="mb-3 row">
             <label for="" class="col-sm-3 col-form-label">
-                <?php echo $title_observation_lesson_video; ?>:</label>
+
+                Video link:</label>
             <div class="col-sm-9">
                 <input class='form-control input-info' type="text" name="lession_link" id="lession_link"
                        value="<?php echo $obiObservation->lession_link ?>"
@@ -612,6 +655,7 @@ if (!empty($_REQUEST['insert'])) {
                 <span style="display: block;float:left; margin-left: 300px"><?php echo $title_observation_teacher_signature; ?></span>
             </label>
         </div>
+        <input type="hidden" name="campus_id" id="campus_id" value="<?php echo $obiObservation->campus_id ?>"/>
         <input type="hidden" name="rd_only_core" id="rd_only_core" value="<?php echo $obiObservation->rd_only_core ?>"/>
         <input type="hidden" name="actual_score" id="actual_score" value="<?php echo $obiObservation->actual_score ?>"/>
         <input type="hidden" name="total_score" id="total_score" value="20"/>
@@ -636,7 +680,7 @@ if (!empty($_REQUEST['insert'])) {
             <div class="col-sm-2">
                 <?php if (!empty($obiObservation->id)) { ?>
                     <a class="btn-link-add"
-                       href="print_teacher_observation_new_2025.php?id=<?php echo $obiObservation->id; ?>"
+                       href="view_teacher_observation_new_2025.php?id=<?php echo $obiObservation->id; ?>"
                        style="width: 114px; display: block; align-content: center;margin: 0 auto;float:left"><?php echo $title_print; ?></a>
                 <? } ?>
             </div>
