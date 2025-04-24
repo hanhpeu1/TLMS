@@ -317,7 +317,7 @@ if ($aut[0] == 2) {
                                 <?php
                                     $link = "group/view_teacher_observation_new.php?id=" . $obj->id;
                                     if($obj->version == 3){
-                                        $link = "group/view_teacher_observation.php?id=" . $obj->id;
+                                        $link = "group/view_teacher_observation_new_2024.php?id=" . $obj->id;
                                     }elseif($obj->version == 4){
                                         $link = "group/view_teacher_observation_new_2025.php?id=" . $obj->id;
                                     }
