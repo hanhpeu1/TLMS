@@ -319,9 +319,10 @@ echo $msg;
                 <th><?php echo $title_campus; ?></th>
                 <th><?php echo $title_observation_date_observed; ?></th>
                 <th><?php echo $title_observation_actual_score; ?></th>
-                <th><?php echo $title_observation_rating; ?></th>
+<!--                <th>--><?php //echo $title_observation_rating; ?><!--</th>-->
                 <!-- <th>< ?php echo "RANKING"; ?></th> -->
                 <th><?php echo "RANKING"; ?></th>
+                <th><?php echo "AVG RANKING"; ?></th>
                 <th><?php echo $title_report_status; ?></th>
                 <th><?php echo $title_action; ?></th>
                 <th><?php echo "Lesson Objectives"; ?></th>
@@ -361,6 +362,10 @@ echo $msg;
                 }
 
                 $stt = 0;
+//                echo '<pre>';
+//                print_r($ds);
+//                echo '</pre>';
+//                die;
                 for ($i = 0, $n = count($ds); $i < $n; $i++) {
                     $obj = &$ds[$i];
                     $link = "view_teacher_observation.php?id=" . $obj->id;
@@ -410,7 +415,16 @@ echo $msg;
                         <td> <?php echo $aryCampus[$obj->campus_id]; ?></td>
                         <td style="text-align: center"><?php echo $obj->date_observed; ?></td>
                         <td style="text-align: center"><?php echo $obj->actual_score . "/20" ?></td>
-                        <td style="text-align: center"><?php echo $obj->rating; ?></td>
+                        <td class="icon" style="text-align: center"><?php echo $obj->ranking . " "; ?>
+                            <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
+                                 focusable="false" data-prefix="fas"
+                                 data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"
+                                 data-fa-i2svg="">
+                                <path fill="currentColor"
+                                      d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
+                            </svg>
+                        </td>
+<!--                        <td style="text-align: center">--><?php //echo $obj->ranking; ?><!-- 1</td>-->
                         <!-- <td class="icon" style="text-align: center">< ?php echo $obj->avg_ranking . " "; ?>
                             <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
                                  focusable="false" data-prefix="fas"
@@ -420,7 +434,7 @@ echo $msg;
                                       d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
                             </svg>
                         </td> -->
-                        <td class="icon" style="text-align: center"><?php echo $obj->ranking . " "; ?>
+                        <td class="icon" style="text-align: center"><?php echo $obj->avg_ranking . " "; ?>
                             <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
                                  focusable="false" data-prefix="fas"
                                  data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"

@@ -91,19 +91,34 @@ class observation_list
         }
 
         if ($ranking) {
-            $creteria_and[] = (object)array("FieldName" => "avg_ranking", "FieldValue" => $ranking, "Type" => 'eq');
+            $creteria_and[] = (object)array("FieldName" => "ranking", "FieldValue" => $ranking, "Type" => 'eq');
         }
 
         if (isset($_REQUEST["status"])) {
             $creteria_and[] = (object)array("FieldName" => "status", "FieldValue" => $status, "Type" => 'eq');
         }
 
+//        if (!empty($from_date)) {
+//            $creteria_and[] = (object)array("FieldName" => "STR_TO_DATE( date_observed, '%d/%m/%Y' )", "FieldValue" => "'" . common::ConvertDateXuoi($from_date) . "'", "Type" => 'gt');
+//        }
+//
+//        if (!empty($to_date)) {
+//            $creteria_and[] = (object)array("FieldName" => "STR_TO_DATE( date_observed, '%d/%m/%Y' )", "FieldValue" => "'" . common::ConvertDateXuoi($to_date) . "'", "Type" => 'lt');
+//        }
         if (!empty($from_date)) {
-            $creteria_and[] = (object)array("FieldName" => "STR_TO_DATE( date_observed, '%d/%m/%Y' )", "FieldValue" => "'" . common::ConvertDateXuoi($from_date) . "'", "Type" => 'gt');
+            $creteria_and[] = (object)array(
+                "FieldName" => "STR_TO_DATE(LEFT(date_observed, 10), '%d/%m/%Y')",
+                "FieldValue" => "'" . common::ConvertDateXuoi($from_date) . "'",
+                "Type" => 'gt'
+            );
         }
 
         if (!empty($to_date)) {
-            $creteria_and[] = (object)array("FieldName" => "STR_TO_DATE( date_observed, '%d/%m/%Y' )", "FieldValue" => "'" . common::ConvertDateXuoi($to_date) . "'", "Type" => 'lt');
+            $creteria_and[] = (object)array(
+                "FieldName" => "STR_TO_DATE(LEFT(date_observed, 10), '%d/%m/%Y')",
+                "FieldValue" => "'" . common::ConvertDateXuoi($to_date) . "'",
+                "Type" => 'lt'
+            );
         }
 
         if (!empty($observer_login)) {
@@ -116,6 +131,7 @@ class observation_list
         observation::GetList("", "observation_teacher", $creteria_and, $creteria_or, $OrderBy, $NumOfItemsPerPage, $PageNo, $NumberOfPages, $ds, $database, $total_number);
 
         $objpagenav = new pagenav($NumberOfPages, $PageNo, $NumOfItemsPerPage, "group");
+
         $res = $database->_cursor;
     }
 
