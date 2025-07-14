@@ -45,6 +45,8 @@ $documentLink = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $encodedP
                 <source src="<?php echo $documentLink; ?>&t=<?php echo $t ?>" type="video/mp4">
                 Trình duyệt của bạn không hỗ trợ xem video.
             </video>
+
+            <p>123</p>
             <video width="720" height="400" controls autoplay controlsList="nodownload" oncontextmenu="return false;">
                 <source src="stream_video.php?id=<?php echo $id; ?>&t=<?php echo $t ?>" type="video/mp4">
                 Trình duyệt của bạn không hỗ trợ xem video.
