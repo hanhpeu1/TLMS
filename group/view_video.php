@@ -12,6 +12,15 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
 }
 $id = $_REQUEST['id'];
 $t = $_REQUEST['t'];
+if ($t === 'spd') {
+    $name_table = 'syllabus_plan_document';
+} elseif ($t === 'sd') {
+    $name_table = 'syllabus_document';
+} else {
+    http_response_code(404);
+    echo "404 Not Found";
+    exit;
+}
 $sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
 $video = $database->excute_query_return_record($sql);
 if (!$video) {
