@@ -10,10 +10,10 @@ $sql            = "SELECT * FROM t7_syllabus_plan where syllabus_id = '$syl_id' 
 $dsSyllabusPlan = $database->excute_query_return_array_list($sql);
 $checkPermissionConnectAllData = checkPermission("conect_all_data");
 if ($checkPermissionConnectAllData) {
-    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' order by document_order asc";
+    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' AND parent_id IS NULL   order by document_order asc";
     $listSyllabusDocumentPlan      = $database->excute_query_return_array_list($sql);
 } else {
-    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 order by document_order asc";
+    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 AND parent_id IS NULL  order by document_order asc";
     $listSyllabusDocumentPlan      = $database->excute_query_return_array_list($sql);
 }
 
