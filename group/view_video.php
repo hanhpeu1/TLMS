@@ -24,6 +24,7 @@ if($video['is_convert'] == 2) {
     $encodedPath = implode('/', array_map('rawurlencode', explode('/', $video['document_file_new'])));
 }
 $documentLink = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $encodedPath;
+echo $documentLink;
 ?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <div class="container my-4">
