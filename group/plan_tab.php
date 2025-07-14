@@ -240,7 +240,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                     } else if ($file_ext === 'pptx') {
                                                         if ($iDocumentMaterial['is_convert']) {
                                                             $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
-                                                            $folderPath = '../subject/is_pring/spd/' . $obj_syllabusplan_array->id;
+                                                            $folderPath = '/var/www/html/tlms/subject/is_pring/spd/' . $obj_syllabusplan_array->id;
                                                             echo $folderPath.'<br>';
                                                             echo is_dir($folderPath);
                                                             if (is_dir($folderPath)) {
