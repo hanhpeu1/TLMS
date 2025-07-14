@@ -238,10 +238,14 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                     } else if ($file_ext === 'pdf') {
                                                         echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'pptx') {
-                                                        if ($iDocumentMaterial['is_convert'] && $iDocumentMaterial['is_convert_ispring'] == 1) {
-                                                            $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
+                                                        $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
+                                                        if ($iDocumentMaterial['is_convert'] == 1) {
                                                             echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
-                                                        } else {
+                                                        } else if ($iDocumentMaterial['is_convert_ispring'] == 1){
+                                                            $path = $iDocumentMaterial["link"];
+                                                            $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
+                                                            echo " <a href=" . $encodedPath . "  target='_blank'>" . $iDocumentMaterial["name"] . " </a></br>";
+                                                        }else {
                                                             $path = $iDocumentMaterial["link"];
                                                             $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
                                                             echo " <a href=" . $encodedPath . "  target='_blank'>" . $iDocumentMaterial["name"] . " </a></br>";
