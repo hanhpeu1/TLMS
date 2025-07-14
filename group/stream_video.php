@@ -37,6 +37,8 @@ if($video['is_convert'] == 2) {
 }
 $documentLink = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $encodedPath;
 echo $documentLink; die;
+
+
 // Hàm gửi header và đọc file cho local file (có hỗ trợ Range)
 function streamLocalFile($filePath) {
     $size = filesize($filePath);
