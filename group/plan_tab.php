@@ -1,39 +1,50 @@
 <?php
 include "plan_tab.processor.php";
 $aut = getAuthorised();
+
 if (!checkPermission("syllabus_create_plan") && $aut[0] != 2) {
     header("Location: ../access_tab_denied.php");
 }
-$groupdID       = $_REQUEST['id'];
-$syl_id         = $_REQUEST['syllabus_id'];
-$sql            = "SELECT * FROM t7_syllabus_plan where syllabus_id = '$syl_id' order by course_session asc";
+$groupdID = $_REQUEST['id'];
+$syl_id = $_REQUEST['syllabus_id'];
+//echo $syl_id; die;
+$sql = "SELECT * FROM t7_syllabus_plan where syllabus_id = '$syl_id' order by course_session asc";
 $dsSyllabusPlan = $database->excute_query_return_array_list($sql);
 $checkPermissionConnectAllData = checkPermission("conect_all_data");
 if ($checkPermissionConnectAllData) {
-    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' order by document_order asc";
-    $listSyllabusDocumentPlan      = $database->excute_query_return_array_list($sql);
+    $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' order by document_order asc";
+    $listSyllabusDocumentPlan = $database->excute_query_return_array_list($sql);
 } else {
-    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 order by document_order asc";
-    $listSyllabusDocumentPlan      = $database->excute_query_return_array_list($sql);
+    $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 order by document_order asc";
+    $listSyllabusDocumentPlan = $database->excute_query_return_array_list($sql);
 }
 
-$i                        = 0;
-$documentPlan             = array();
+$i = 0;
+$documentPlan = array();
 foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
-    $link_file                                                                                                                                        = $iSyllabusDocumentPlan->document_link != "" ? $iSyllabusDocumentPlan->document_link : ("../subject/document/" . $iSyllabusDocumentPlan->document_file);
-    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"]         = $iSyllabusDocumentPlan->document_name;
-    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["link"]         = $link_file;
-    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["is_ebook"]     = $iSyllabusDocumentPlan->is_ebook;
+    $link_file = $iSyllabusDocumentPlan->document_link != "" ? $iSyllabusDocumentPlan->document_link : ("../subject/document/" . $iSyllabusDocumentPlan->document_file);
+    if ($iSyllabusDocumentPlan->is_convert == 1) {
+        $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file);
+    }
+    if ($iSyllabusDocumentPlan->is_convert == 2) {
+        $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file_new);
+    }
+    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"] = $iSyllabusDocumentPlan->document_name;
+    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["link"] = $link_file;
+    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["is_ebook"] = $iSyllabusDocumentPlan->is_ebook;
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["folder_ebook"] = $iSyllabusDocumentPlan->folder_ebook;
+    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["id"] = $iSyllabusDocumentPlan->id;
+    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["is_convert"] = $iSyllabusDocumentPlan->is_convert;
 }
-$UserName                      = $_SESSION['UserName'];
+
+$UserName = $_SESSION['UserName'];
 $checkPermissionConnectAllData = checkPermission("conect_all_data");
 
-$sql                     = "SELECT * FROM fu_user where user_login = '$UserName'";
-$infoUser                = $database->excute_query_return_record($sql);
-$user_level              = $infoUser['user_level'];
-$statusViewLinkFile      = false;
-$strsql                  = "Select disable_view_file_staff from t7_grade_syllabus where id='$syl_id'";
+$sql = "SELECT * FROM fu_user where user_login = '$UserName'";
+$infoUser = $database->excute_query_return_record($sql);
+$user_level = $infoUser['user_level'];
+$statusViewLinkFile = false;
+$strsql = "Select disable_view_file_staff from t7_grade_syllabus where id='$syl_id'";
 $disable_view_file_staff = $database->excute_query_get_one_result($strsql);
 if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData || empty($disable_view_file_staff)))) {
     $statusViewLinkFile = true;
@@ -188,21 +199,60 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                     ?>
                     <tr>
                         <td><?php echo $obj_syllabusplan_array->course_session ?></td>
-                        <td><?php echo $obj_syllabusplan_array->unit ?></td>
+                        <td><?php echo $obj_syllabusplan_array->unit ?>
+                        </td>
                         <td><?php echo nl2br($obj_syllabusplan_array->muc_tieu) ?></td>
                         <td><?php echo nl2br($obj_syllabusplan_array->noi_dung) ?></td>
                         <td>
-                            <div id="list_file_materials_<?php echo $obj_syllabusplan_array->id ?>">
+                            <div id="list_file_materials_<?php echo $obj_syllabusplan_array->id ?>"
+                                 style="display: grid">
                                 <?
                                 if (!empty($documentPlan[$obj_syllabusplan_array->id . "_materials"])) {
                                     foreach ($documentPlan[$obj_syllabusplan_array->id . "_materials"] as $iDocumentMaterial) {
+//                                        echo '<pre>'; print_r($iDocumentMaterial); echo '</pre>';
                                         if ($statusViewLinkFile) {
-                                            $is_ebook     = $iDocumentMaterial["is_ebook"];
+                                            $is_ebook = $iDocumentMaterial["is_ebook"];
                                             $folder_ebook = $iDocumentMaterial["folder_ebook"];
+                                            $file_ext = getFileExtension($iDocumentMaterial["link"]);
+                                            $sizeInMB = 0;
+                                            if (file_exists($iDocumentMaterial["link"])) {
+                                                $sizeInBytes = filesize($iDocumentMaterial["link"]);
+                                                $sizeInMB = round($sizeInBytes / 1048576, 2); // 1MB = 1024*1024
+                                            }
+                                            if (isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+                                                echo $file_ext . '_' . $iDocumentMaterial['id'] . '_' . $sizeInMB;
+                                            }
+
                                             if ($is_ebook == 1) {
                                                 echo " <a href='../subject/document/ebook/" . $folder_ebook . "/view.php' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                             } else {
-                                                echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                if(isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+                                                    if ($file_ext == "mp4") {
+                                                        echo "<a href='/group/view_video.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                    } else if ($file_ext === 'pdf') {
+                                                        echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                    } else if ($file_ext === 'pptx') {
+                                                        if ($iDocumentMaterial['is_convert'] == 1 && isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+                                                            $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
+                                                            echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                        } else {
+                                                            $path = $iDocumentMaterial["link"];
+                                                            $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
+                                                            echo " <a href=" . $encodedPath . "  target='_blank'>" . $iDocumentMaterial["name"] . " </a></br>";
+                                                        }
+                                                    } else if ($file_ext === 'xlsx') {
+                                                        echo "<a href='/group/view_xlsx_new.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                    } else if ($file_ext === 'mp3') {
+                                                        echo "<a href='/group/view_audio.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                    } else if ($file_ext === 'docx') {
+                                                        echo "<a href='/group/view_docx.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                    }else{
+                                                        echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                    }
+
+                                                }else {
+                                                    echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                }
                                             }
                                         } else {
                                             echo " <span>" . $iDocumentMaterial["name"] . "</span></br>";
@@ -217,12 +267,17 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                             <div id="list_file_homeworks_<?php echo $obj_syllabusplan_array->id ?>">
                                 <?
                                 if (!empty($documentPlan[$obj_syllabusplan_array->id . "_homeworks"])) {
+                                    echo '<pre>';
+                                    print_r($documentPlan[$obj_syllabusplan_array->id]);
+                                    echo '</pre>';
                                     foreach ($documentPlan[$obj_syllabusplan_array->id . "_homeworks"] as $iDocumentMaterial) {
                                         if ($statusViewLinkFile) {
-                                            $is_ebook     = $iDocumentMaterial["is_ebook"];
+                                            $is_ebook = $iDocumentMaterial["is_ebook"];
                                             $folder_ebook = $iDocumentMaterial["folder_ebook"];
                                             if ($is_ebook == 1) {
                                                 echo " <a href='./subject/document/ebook/" . $folder_ebook . "/view.php' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+
+
                                             } else {
                                                 echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                             }
