@@ -239,7 +239,14 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                     } else if ($file_ext === 'pptx') {
                                                         if ($iDocumentMaterial['is_convert']) {
                                                             $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
-                                                            echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                            $folderPath = '../subject/is_pring/spd/' . $encodedId;
+                                                            if (is_dir($folderPath)) {
+                                                                echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                            } else {
+                                                                $path = $iDocumentMaterial["link"];
+                                                                $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
+                                                                echo " <a href=" . $encodedPath . "  target='_blank'>" . $iDocumentMaterial["name"] . " </a></br>";
+                                                            }
                                                         } else {
                                                             $path = $iDocumentMaterial["link"];
                                                             $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
