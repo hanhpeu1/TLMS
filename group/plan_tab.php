@@ -40,6 +40,7 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["folder_ebook"] = $iSyllabusDocumentPlan->folder_ebook;
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["id"] = $iSyllabusDocumentPlan->id;
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["is_convert"] = $iSyllabusDocumentPlan->is_convert;
+    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["is_convert_ispring"] = $iSyllabusDocumentPlan->is_convert_ispring;
 }
 
 $UserName = $_SESSION['UserName'];
@@ -233,23 +234,13 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                             } else {
                                                 if(isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
                                                     if ($file_ext == "mp4") {
-                                                        echo $iDocumentMaterial['link'].'<br>';
                                                         echo "<a href='/group/view_video.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'pdf') {
                                                         echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'pptx') {
-                                                        if ($iDocumentMaterial['is_convert']) {
+                                                        if ($iDocumentMaterial['is_convert'] || $iDocumentMaterial['is_convert_ispring']) {
                                                             $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
-                                                            $folderPath = '/var/www/html/tlms/subject/is_pring/spd/' . $obj_syllabusplan_array->id;
-                                                            echo $folderPath.'<br>';
-                                                            echo is_dir($folderPath);
-                                                            if (is_dir($folderPath)) {
-                                                                echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
-                                                            } else {
-                                                                $path = $iDocumentMaterial["link"];
-                                                                $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
-                                                                echo " <a href=" . $encodedPath . "  target='_blank'>" . $iDocumentMaterial["name"] . " </a></br>";
-                                                            }
+                                                            echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                         } else {
                                                             $path = $iDocumentMaterial["link"];
                                                             $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
