@@ -36,7 +36,7 @@ if($video['is_convert'] == 2) {
     $encodedPath = implode('/', array_map('rawurlencode', explode('/', $video['document_file_new'])));
 }
 $documentLink = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $encodedPath;
-echo $documentLink; 
+echo $documentLink;
 
 
 // Hàm gửi header và đọc file cho local file (có hỗ trợ Range)
