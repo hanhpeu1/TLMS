@@ -12,15 +12,6 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
 }
 $id = $_REQUEST['id'];
 $t = $_REQUEST['t'];
-if ($t === 'spd') {
-    $name_table = 'syllabus_plan_document';
-} elseif ($t === 'sd') {
-    $name_table = 'syllabus_document';
-} else {
-    http_response_code(404);
-    echo "404 Not Found";
-    exit;
-}
 $sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
 $video = $database->excute_query_return_record($sql);
 if (!$video) {
@@ -33,7 +24,6 @@ if($video['is_convert'] == 2) {
     $encodedPath = implode('/', array_map('rawurlencode', explode('/', $video['document_file_new'])));
 }
 $documentLink = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $encodedPath;
-echo $documentLink;
 ?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <div class="container my-4">
@@ -43,13 +33,13 @@ echo $documentLink;
         </div>
         <div class="card-body text-center">
             <video width="720" height="400" controls autoplay controlsList="nodownload" oncontextmenu="return false;">
-                <source src="<?php echo $documentLink; ?>" type="video/mp4">
+                <source src="<?php echo $documentLink; ?>&t=<?php echo $t ?>" type="video/mp4">
                 Trình duyệt của bạn không hỗ trợ xem video.
             </video>
-<!--            <video width="720" height="400" controls autoplay controlsList="nodownload" oncontextmenu="return false;">-->
-<!--                <source src="stream_video.php?id=--><?php //echo $id; ?><!--&t=--><?php //echo $t ?><!--" type="video/mp4">-->
-<!--                Trình duyệt của bạn không hỗ trợ xem video.-->
-<!--            </video>-->
+            <video width="720" height="400" controls autoplay controlsList="nodownload" oncontextmenu="return false;">
+                <source src="stream_video.php?id=<?php echo $id; ?>&t=<?php echo $t ?>" type="video/mp4">
+                Trình duyệt của bạn không hỗ trợ xem video.
+            </video>
         </div>
     </div>
 </div>
