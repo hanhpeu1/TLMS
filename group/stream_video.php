@@ -26,7 +26,7 @@ if ($t === 'spd') {
 }
 $sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
 $video = $database->excute_query_return_record($sql);
-if (!$video || !isset($video['document_file']) || empty($video['document_file'])) {
+if (!$video) {
     http_response_code(404);
     exit("Video not found.");
 }
