@@ -238,7 +238,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                     } else if ($file_ext === 'pdf') {
                                                         echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'pptx') {
-                                                        if ($iDocumentMaterial['is_convert'] || $iDocumentMaterial['is_convert_ispring']) {
+                                                        if ($iDocumentMaterial['is_convert'] && $iDocumentMaterial['is_convert_ispring'] == 1) {
                                                             $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
                                                             echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                         } else {
