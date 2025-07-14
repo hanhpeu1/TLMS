@@ -103,8 +103,8 @@ $protocol = 'http';
 if (!empty($_SERVER['HTTPS'])) {
     $protocol = 'https';
 }
-$url_internal_base = $protocol . "://tlmsdev.scotsenglish.com";
-$url_base          = $protocol . "://tlmsdev.scotsenglish.com";
+$url_internal_base = $protocol . "://tlms.scotsenglish.edu.vn";
+$url_base          = $protocol . "://tlms.scotsenglish.edu.vn";
 $doc_root          = $_SERVER["DOCUMENT_ROOT"];
 $application_folder = "/";
 $db_backup_dir      = '/home/ap/db_backup/';
