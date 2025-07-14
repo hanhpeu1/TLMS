@@ -11,11 +11,16 @@ $syl_id = $_REQUEST['syllabus_id'];
 $sql = "SELECT * FROM t7_syllabus_plan where syllabus_id = '$syl_id' order by course_session asc";
 $dsSyllabusPlan = $database->excute_query_return_array_list($sql);
 $checkPermissionConnectAllData = checkPermission("conect_all_data");
+$additionalCondition = "";
+
+if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+    $additionalCondition = " AND parent_id IS NULL";
+}
 if ($checkPermissionConnectAllData) {
-    $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' order by document_order asc";
+    $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' $additionalCondition order by document_order asc";
     $listSyllabusDocumentPlan = $database->excute_query_return_array_list($sql);
 } else {
-    $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 order by document_order asc";
+    $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 $additionalCondition order by document_order asc";
     $listSyllabusDocumentPlan = $database->excute_query_return_array_list($sql);
 }
 
@@ -232,7 +237,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                     } else if ($file_ext === 'pdf') {
                                                         echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'pptx') {
-                                                        if ($iDocumentMaterial['is_convert'] == 1 && isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+                                                        if ($iDocumentMaterial['is_convert']) {
                                                             $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
                                                             echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                         } else {
