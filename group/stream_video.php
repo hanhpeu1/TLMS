@@ -4,6 +4,14 @@ $aut = getAuthorised();
 // Kiểm tra REFERER để tránh người dùng mở tab mới
 $referer = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';
 
+if (strpos($referer, 'scotsenglish') === false) {
+    http_response_code(403);
+    exit("Bạn không có quyền.");
+}
+if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+    http_response_code(400);
+    exit("Invalid video ID.");
+}
 $id = intval($_GET['id']);
 $t = $_GET['t'];
 if ($t === 'spd') {
