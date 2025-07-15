@@ -37,6 +37,7 @@ $filepath = '/var/www/html/subject/document/' . $audio['document_file'];
 if($audio['is_convert'] == 2) {
     $filepath = '/var/www/html/subject/document/' . $audio['document_file_new'];
 }
+
 if (!file_exists($filepath)) {
     http_response_code(404);
     exit("File not found.");
