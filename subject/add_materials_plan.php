@@ -1,5 +1,9 @@
 <?php
 include("resource.inc");
+$additionalCondition = "";
+if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+    $additionalCondition = " AND parent_id IS NULL";
+}
 $menu_array = array("../", "../subject/subject.showlist.php");
 print_header(array($title_scots, $title_level, $title_add), 'sortable', $aut[1]);
 checkPermissionAndExit("subject_add");
@@ -9,7 +13,7 @@ global $db_common_host, $db_common_login, $db_common_password, $db_common_databa
 $syllabus_plan_id = mysql_real_escape_string($_REQUEST["id"]);
 $type             = mysql_real_escape_string($_REQUEST["type"]);
 
-$sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' order by document_order asc";
+$sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition order by document_order asc";
 $listSyllabusDocument = $database->excute_query_return_array_list($sql);
 
 $sql                    = "select * from $db_common_database.t7_syllabus_plan where id ='" . $syllabus_plan_id . "'";
@@ -98,7 +102,7 @@ if (isset($_POST['action'])) {
                     $thongbao = $thongbao . "<p style=\"color:red;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý không thành công tài liệu tên $document_name.</p>";
                 }
             }
-            $sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type'  order by document_order asc";
+            $sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition  order by document_order asc";
             $listSyllabusDocument = $database->excute_query_return_array_list($sql);
             $dataMaterials        = "";
             foreach ($listSyllabusDocument as $iSyllabusDocument) {
@@ -138,7 +142,7 @@ if (isset($_POST['action'])) {
         }
 
         echo "<h4 style='color:red; text-align:center;'> Đã xóa thành công</h4>";
-        $sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type'  order by document_order asc";
+        $sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition order by document_order asc";
         $listSyllabusDocument = $database->excute_query_return_array_list($sql);
         $dataMaterials        = "";
         foreach ($listSyllabusDocument as $iSyllabusDocument) {
