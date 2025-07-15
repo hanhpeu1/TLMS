@@ -63,7 +63,7 @@ foreach ($listSyllabusDocument as $item) {
             $fileName = pathinfo(basename($file), PATHINFO_FILENAME);
             $pathFile = $folderName .'/'. $file;
             if(!$checkInsert){
-                $sql = "UPDATE syllabus_plan_document sy SET sy.document_file_new = '{$pathFile}' , sy.document_link = '', sy.is_convert = 2  WHERE sy.id = " . intval($item->id);
+                $sql = "UPDATE syllabus_plan_document sy SET sy.document_file_new = '{$pathFile}' , sy.document_link = '', sy.is_convert = 2, sy.document_name_new = '{$fileName}'  WHERE sy.id = " . intval($item->id);
                 $database->excute_non_query($sql);
                 $checkInsert = true;
             }else{
@@ -73,9 +73,9 @@ foreach ($listSyllabusDocument as $item) {
                     ? intval($item->document_order)
                     : "NULL"; // Không dùng dấu nháy
                 $sql = "INSERT INTO `syllabus_plan_document` 
-                        (`subject_id`, `group_id`, `syllabus_id`, `syllabus_code`, `syllabus_plan_id`, `document_name`, `document_link`, `document_order`, `document_file`, `is_ho`,  `folder_ebook`, `is_ebook`, `document_type`, `create_by`, `document_status`, `is_convert`, `document_file_old`,  `parent_id`, `document_file_new`)
+                        (`subject_id`, `group_id`, `syllabus_id`, `syllabus_code`, `syllabus_plan_id`, `document_name`, `document_link`, `document_order`, `document_file`, `is_ho`,  `folder_ebook`, `is_ebook`, `document_type`, `create_by`, `document_status`, `is_convert`, `document_file_old`,  `parent_id`, `document_file_new`, `document_name_new`)
                         VALUES
-                        ('$item->subject_id', '$item->group_id', '$item->syllabus_id', '$item->syllabus_code', '$item->syllabus_plan_id', '$fileName', '$item->document_link', $document_order, '', '$item->is_ho', '$item->folder_ebook', '$item->is_ebook', '$item->document_type', '$created_by', '$item->document_status', '2', '', " . intval($item->id) . ", '$pathFile');";
+                        ('$item->subject_id', '$item->group_id', '$item->syllabus_id', '$item->syllabus_code', '$item->syllabus_plan_id', '$fileName', '$item->document_link', $document_order, '', '$item->is_ho', '$item->folder_ebook', '$item->is_ebook', '$item->document_type', '$created_by', '$item->document_status', '2', '', " . intval($item->id) . ", '$pathFile', '$fileName');";
                 $database->excute_non_query($sql);
             }
         }

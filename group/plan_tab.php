@@ -28,13 +28,15 @@ $i = 0;
 $documentPlan = array();
 foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
     $link_file = $iSyllabusDocumentPlan->document_link != "" ? $iSyllabusDocumentPlan->document_link : ("../subject/document/" . $iSyllabusDocumentPlan->document_file);
+    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"] = $iSyllabusDocumentPlan->document_name;
+
     if ($iSyllabusDocumentPlan->is_convert == 1) {
         $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file);
     }
     if ($iSyllabusDocumentPlan->is_convert == 2 && isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
         $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file_new);
+        $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"] = $iSyllabusDocumentPlan->document_name_new;
     }
-    $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"] = $iSyllabusDocumentPlan->document_name;
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["link"] = $link_file;
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["is_ebook"] = $iSyllabusDocumentPlan->is_ebook;
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["folder_ebook"] = $iSyllabusDocumentPlan->folder_ebook;
