@@ -1,13 +1,19 @@
 <?php
 include 'resource.inc';
+$aut = getAuthorised();
+$additionalCondition = "";
+if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+    $additionalCondition = " AND parent_id IS NULL";
+}
+
 $database                      = new dbmodule($db_host, $db_login, $db_password, $db_database);
 $syl_id                        = $_REQUEST['syllabus_id'];
 $checkPermissionConnectAllData = checkPermission("conect_all_data");
 if ($checkPermissionConnectAllData) {
-    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' order by document_order asc";
+    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' $additionalCondition order by document_order asc";
     $listSyllabusDocumentPlan      = $database->excute_query_return_array_list($sql);
 } else {
-    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 order by document_order asc";
+    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 $additionalCondition order by document_order asc";
     $listSyllabusDocumentPlan      = $database->excute_query_return_array_list($sql);
 }
 $i                             = 0;
