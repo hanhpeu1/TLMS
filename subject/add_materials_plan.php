@@ -337,7 +337,6 @@ if (isset($_POST['action'])) {
                 <tbody>
                 <?php
                 $i = 0;
-                echo '<pre>'; print_r($listSyllabusDocument); echo '</pre>';
                 foreach ($listSyllabusDocument as $iSyllabusDocument) {
                     $link_file = $iSyllabusDocument->document_link != "" ? $iSyllabusDocument->document_link : ("document/" . $iSyllabusDocument->document_file);
                     ?>
