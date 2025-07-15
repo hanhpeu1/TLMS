@@ -1,34 +1,10 @@
 <?php
 include("resource.inc");
 $aut        = getAuthorised();
-$ids = $_GET['ids'];
-$queryCondition = '';
-if (!preg_match('/^[0-9,]+$/', $ids)) {
-    echo "Chuỗi KHÔNG hợp lệ (có ký tự khác)."; die;
-}
-
-$ids = explode(',', $ids);
-// Bước 2: Duyệt mảng và tạo chuỗi điều kiện
-$conditions = array_map(function($id) {
-    return "id = " . intval($id);
-}, $ids);
-
-// Bước 3: Nối lại bằng " OR "
-$queryCondition = '(' . implode(' OR ', $conditions) . ')';
-
-
-$sql = "SELECT * FROM $db_common_database.syllabus_plan_document WHERE 1=1";
-
-// Thêm điều kiện id nếu có
-if (!empty($queryCondition)) {
-    $sql .= " AND $queryCondition";
-}
-
-// Thêm điều kiện zip
-$sql .= " AND document_file LIKE '%.zip'";
-
+//$sql = "SELECT * FROM $db_common_database.syllabus_plan_document WHERE 1=1";
+$sql = "SELECT * FROM $db_common_database.syllabus_plan_document where is_convert IS NULL AND document_file like '%.zip' LIMIT 100";
 $listSyllabusDocument = $database->excute_query_return_array_list($sql);
-
+echo '<pre>'; print_r($listSyllabusDocument); echo '</pre>'; die;
 $destinationFolder = '/var/www/html/tlms/subject/document/';
 $extractTo = '';
 foreach ($listSyllabusDocument as $item) {
