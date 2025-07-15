@@ -44,7 +44,7 @@ echo $filepath;
         </div>
         <div class="card-body text-center">
             <audio controls controlsList="nodownload">
-                <source src="stream_audio.php?id=<?php echo $filepath; ?>" type="audio/mpeg">
+                <source src="<?php echo $filepath; ?>" type="audio/mpeg">
                 Your browser does not support the audio element.
             </audio>
             <audio controls controlsList="nodownload">
