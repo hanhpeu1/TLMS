@@ -33,9 +33,9 @@ if (!$audio) {
     exit("Audio not found.");
 }
 
-$filepath = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $audio['document_file'];
+$filepath = '/var/www/html/subject/document/' . $audio['document_file'];
 if($audio['is_convert'] == 2) {
-    $filepath = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $audio['document_file_new'];
+    $filepath = '/var/www/html/subject/document/' . $audio['document_file_new'];
 }
 if (!file_exists($filepath)) {
     http_response_code(404);
