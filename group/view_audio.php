@@ -27,11 +27,11 @@ $t = $_REQUEST['t'];
         </div>
     </div>
 </div>
-<script>
-    document.addEventListener('contextmenu', function (e) {
-        e.preventDefault();
-    });
-</script>
+<!--<script>-->
+<!--    document.addEventListener('contextmenu', function (e) {-->
+<!--        e.preventDefault();-->
+<!--    });-->
+<!--</script>-->
 <script>
     // Chặn phím F12, Ctrl+Shift+I, Ctrl+U, Ctrl+S
     document.onkeydown = function (e) {

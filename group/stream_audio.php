@@ -26,14 +26,17 @@ if ($t === 'spd') {
 }
 
 $sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
-$video = $database->excute_query_return_record($sql);
+$audio = $database->excute_query_return_record($sql);
 
-if (!$video || empty($video['document_file'])) {
+if (!$audio) {
     http_response_code(404);
     exit("Audio not found.");
 }
 
-$filepath = '/var/www/html/tlms/subject/document/' . $video['document_file'];
+$filepath = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $audio['document_file'];
+if($audio['is_convert'] == 2) {
+    $filepath = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $audio['document_file_new'];
+}
 if (!file_exists($filepath)) {
     http_response_code(404);
     exit("File not found.");
