@@ -12,29 +12,6 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
 }
 $id = $_REQUEST['id'];
 $t = $_REQUEST['t'];
-if ($t === 'spd') {
-    $name_table = 'syllabus_plan_document';
-} elseif ($t === 'sd') {
-    $name_table = 'syllabus_document';
-} else {
-    http_response_code(404);
-    echo "404 Not Found";
-    exit;
-}
-
-$sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
-$audio = $database->excute_query_return_record($sql);
-
-if (!$audio) {
-    http_response_code(404);
-    exit("Audio not found.");
-}
-
-$filepath = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $audio['document_file'];
-if($audio['is_convert'] == 2) {
-    $filepath = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $audio['document_file_new'];
-}
-echo $filepath;
 ?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <div class="container my-4">
@@ -44,21 +21,17 @@ echo $filepath;
         </div>
         <div class="card-body text-center">
             <audio controls controlsList="nodownload">
-                <source src="<?php echo $filepath; ?>" type="audio/mpeg">
-                Your browser does not support the audio element.
-            </audio>
-            <audio controls controlsList="nodownload">
                 <source src="stream_audio.php?id=<?php echo $id; ?>&t=<?php echo $t ?>" type="audio/mpeg">
                 Your browser does not support the audio element.
             </audio>
         </div>
     </div>
 </div>
-<!--<script>-->
-<!--    document.addEventListener('contextmenu', function (e) {-->
-<!--        e.preventDefault();-->
-<!--    });-->
-<!--</script>-->
+<script>
+    document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+    });
+</script>
 <script>
     // Chặn phím F12, Ctrl+Shift+I, Ctrl+U, Ctrl+S
     document.onkeydown = function (e) {
