@@ -27,7 +27,7 @@ $link_file = $item['document_link'] != "" ? $item['document_link'] : ("../subjec
 if($item['is_convert'] == 2) {
     $link_file = ("../subject/document/" . $item['document_file_new']);
 }
-
+echo $link_file;
 ?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <div class="container my-4">
