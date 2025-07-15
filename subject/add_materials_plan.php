@@ -14,7 +14,9 @@ $syllabus_plan_id = mysql_real_escape_string($_REQUEST["id"]);
 $type             = mysql_real_escape_string($_REQUEST["type"]);
 
 $sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition order by document_order asc";
+echo '<pre>'; print_r($sql); echo '</pre>';
 $listSyllabusDocument = $database->excute_query_return_array_list($sql);
+
 
 $sql                    = "select * from $db_common_database.t7_syllabus_plan where id ='" . $syllabus_plan_id . "'";
 $InfoDetailSyllabusPlan = $database->excute_query_return_record($sql);
