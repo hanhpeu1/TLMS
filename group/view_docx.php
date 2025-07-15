@@ -33,7 +33,7 @@ echo $link_file;
 <div class="container my-4">
     <div class="card shadow">
         <div class="card-body text-center position-relative">
-            <iframe id="docViewer" src="https://docs.google.com/gview?url=<?php echo $link_file;?>&embedded=true"
+            <iframe id="docViewer" src="https://docs.google.com/gview?url=<?php echo urlencode($link_file);?>&embedded=true"
                     style="width:100%; height:1000px;" frameborder="0"></iframe>
             <div id="overlayBlock" class="position-absolute" style="display: none; background: #313131; height: 73px; width: 50px; top: 18px; right: 28px;"></div>
             <div style="text-align: center; margin-top: 5px">
