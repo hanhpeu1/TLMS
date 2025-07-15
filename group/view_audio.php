@@ -30,9 +30,9 @@ if (!$audio) {
     exit("Audio not found.");
 }
 
-$filepath = '/var/www/html/subject/document/' . $audio['document_file'];
+$filepath = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $audio['document_file'];
 if($audio['is_convert'] == 2) {
-    $filepath = '/var/www/html/subject/document/' . $audio['document_file_new'];
+    $filepath = 'https://tlms.scotsenglish.edu.vn/subject/document/' . $audio['document_file_new'];
 }
 echo $filepath;
 ?>
