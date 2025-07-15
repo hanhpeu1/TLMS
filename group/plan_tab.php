@@ -256,7 +256,10 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                         echo "<a href='/group/view_audio.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'docx') {
                                                         echo "<a href='/group/view_docx.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
-                                                    }else{
+                                                    } else if($file_ext === 'zip'){
+                                                        echo "<a href='/group/unzip_file.php?ids=" . $iDocumentMaterial['id'] ."' target='_blank'>Un_zip</a></br>";
+                                                    }
+                                                    else{
                                                         echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     }
 
