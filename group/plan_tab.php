@@ -254,7 +254,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                         }
                                                     } else if ($file_ext === 'xlsx') {
                                                         echo "<a href='/group/view_xlsx_new.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
-                                                    } else if ($file_ext === 'mp3') {
+                                                    } else if ($file_ext === 'mp3' || $file_ext === 'wav') {
                                                         echo "<a href='/group/view_audio.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'docx') {
                                                         echo "<a href='/group/view_docx.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";

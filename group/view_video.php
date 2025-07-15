@@ -17,10 +17,9 @@ $t = $_REQUEST['t'];
 <div class="container my-4">
     <div class="card shadow">
         <div class="card-header text-center">
-            <h3>Xem Video</h3>
+            <h3>Video</h3>
         </div>
         <div class="card-body text-center">
-            <p>123</p>
             <video width="720" height="400" controls autoplay controlsList="nodownload" oncontextmenu="return false;">
                 <source src="stream_video.php?id=<?php echo $id; ?>&t=<?php echo $t ?>" type="video/mp4">
                 Trình duyệt của bạn không hỗ trợ xem video.
