@@ -326,7 +326,7 @@ if (isset($_POST['action'])) {
             <table class="table table-striped">
                 <thead>
                 <tr>
-                    <th># 1</th>
+                    <th>#</th>
                     <th><?php echo $title_material_name; ?></th>
                     <th><?php echo $title_material_type; ?></th>
                     <th><?php echo $title_material_file_upload; ?></th>
@@ -337,6 +337,7 @@ if (isset($_POST['action'])) {
                 <tbody>
                 <?php
                 $i = 0;
+                echo '<pre>'; print_r($listSyllabusDocument); echo '</pre>';
                 foreach ($listSyllabusDocument as $iSyllabusDocument) {
                     $link_file = $iSyllabusDocument->document_link != "" ? $iSyllabusDocument->document_link : ("document/" . $iSyllabusDocument->document_file);
                     ?>
