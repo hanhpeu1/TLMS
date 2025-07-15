@@ -2,7 +2,7 @@
 include("resource.inc");
 $aut        = getAuthorised();
 //$sql = "SELECT * FROM $db_common_database.syllabus_plan_document WHERE 1=1";
-$sql = "SELECT * FROM $db_common_database.syllabus_plan_document where is_convert IS NULL AND document_file like '%.zip' LIMIT 10";
+$sql = "SELECT * FROM $db_common_database.syllabus_plan_document where is_convert IS NULL AND document_file like '%.zip' LIMIT 200";
 $listSyllabusDocument = $database->excute_query_return_array_list($sql);
 //echo '<pre>'; print_r($listSyllabusDocument); echo '</pre>'; die;
 $destinationFolder = '/var/www/html/tlms/subject/document/';
