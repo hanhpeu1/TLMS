@@ -234,9 +234,12 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                             } else {
                                                 if(isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
                                                     if ($file_ext == "mp4") {
-                                                        echo "<a href='/group/view_video.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                        echo "<a href='/group/view_video.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>
+                                                         <img src='/web_img/video.png' alt='video'/>
+                                                        " . $iDocumentMaterial["name"] . "</a>
+                                                        </br>";
                                                     } else if ($file_ext === 'pdf') {
-                                                        echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                                        echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'> <img src='/web_img/pdf-file.png' alt='pdf'/>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'pptx') {
                                                         $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
                                                         if ($iDocumentMaterial['is_convert'] == 1) {
