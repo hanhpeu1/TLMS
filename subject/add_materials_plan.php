@@ -326,7 +326,7 @@ if (isset($_POST['action'])) {
             <table class="table table-striped">
                 <thead>
                 <tr>
-                    <th>#</th>
+                    <th># 1</th>
                     <th><?php echo $title_material_name; ?></th>
                     <th><?php echo $title_material_type; ?></th>
                     <th><?php echo $title_material_file_upload; ?></th>
