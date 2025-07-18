@@ -27,6 +27,7 @@ $link_file = $item['document_link'] != "" ? $item['document_link'] : ("../subjec
 if($item['is_convert'] == 2) {
     $link_file = ("../subject/document/" . $item['document_file_new']);
 }
+echo $link_file;
 ?>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
@@ -35,7 +36,6 @@ if($item['is_convert'] == 2) {
         <div class="card-body text-center position-relative">
             <iframe id="docViewer" src="https://view.officeapps.live.com/op/embed.aspx?src=<?php echo $link_file;?>"
                     width="100%" height="1000px" frameborder="0"></iframe>
-
             <div id="overlayBlock" class="position-absolute" style="background: #3a3c3e; height: 26px; width: 110px; bottom: 21px; right: 15px;"></div>
         </div>
     </div>
