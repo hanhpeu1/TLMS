@@ -23,9 +23,9 @@ if ($t === 'spd') {
 }
 $sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
 $item = $database->excute_query_return_record($sql);
-$link_file = $item['document_link'] != "" ? $item['document_link'] : ("https://tlms.scotsenglish.edu.vn/subject/document/" . $item['document_file']);
+$link_file = $item['document_link'] != "" ? $item['document_link'] : ("../subject/document/" . $item['document_file']);
 if($item['is_convert'] == 2) {
-    $link_file = ("https://tlms.scotsenglish.edu.vn/subject/document/" . $item['document_file_new']);
+    $link_file = ("../subject/document/" . $item['document_file_new']);
 }
 ?>
 
