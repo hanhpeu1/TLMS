@@ -34,7 +34,7 @@ echo $link_file;
 <div class="container my-4">
     <div class="card shadow">
         <div class="card-body text-center position-relative">
-            <iframe id="docViewer" src="https://view.officeapps.live.com/op/embed.aspx?src=<?php echo $link_file;?>"
+            <iframe id="docViewer" src="https://view.officeapps.live.com/op/embed.aspx?src=<?php echo urlencode($link_file); ?>"
                     width="100%" height="1000px" frameborder="0"></iframe>
             <div id="overlayBlock" class="position-absolute" style="background: #3a3c3e; height: 26px; width: 110px; bottom: 21px; right: 15px;"></div>
         </div>
