@@ -227,9 +227,9 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                 $sizeInBytes = filesize($iDocumentMaterial["link"]);
                                                 $sizeInMB = round($sizeInBytes / 1048576, 2); // 1MB = 1024*1024
                                             }
-                                            if (isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
-                                                echo $file_ext . '_' . $iDocumentMaterial['id'] . '_' . $sizeInMB;
-                                            }
+//                                            if (isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+//                                                echo $file_ext . '_' . $iDocumentMaterial['id'] . '_' . $sizeInMB;
+//                                            }
 
                                             if ($is_ebook == 1) {
                                                 echo " <a href='../subject/document/ebook/" . $folder_ebook . "/view.php' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
@@ -241,7 +241,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                         </br>";
                                                     } else if ($file_ext === 'pdf') {
                                                         echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
-                                                    } else if ($file_ext === 'pptx') {
+                                                    } else if ($file_ext === 'pptx' || $file_ext ==='html') {
                                                         $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
                                                         if ($iDocumentMaterial['is_convert'] == 1) {
                                                             echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";

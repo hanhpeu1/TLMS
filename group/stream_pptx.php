@@ -34,6 +34,9 @@ $id = base64_decode($encodedId);
 
     $basePath = "../subject/is_pring/spd/";
     $targetUrl = $basePath . $id . "/index.html";
+    if($item['document_file'] && getFileExtension($item['document_file']) === 'html'){
+        $targetUrl = '../subject/document/'.$item['document_file'];
+    }
     header("Location: $targetUrl");
     exit;
 ?>
