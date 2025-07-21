@@ -13,7 +13,7 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
 $id = $_GET['id'];
 $t = $_GET['t'];
 ?>
-
+<link rel="shortcut icon" href="https://tlms.scotsenglish.edu.vn/logoicon.png" type="image/x-icon">
 <!-- Thêm CSS Bootstrap -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>

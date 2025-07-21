@@ -10,6 +10,7 @@ $id = $_REQUEST['id'];
 $t = $_REQUEST['t'];
 
 ?>
+<link rel="shortcut icon" href="https://tlms.scotsenglish.edu.vn/logoicon.png" type="image/x-icon">
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <div class="container my-4">
     <div class="card shadow">
