@@ -243,6 +243,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                         echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'pptx' || $file_ext ==='html') {
                                                         $encodedId = rtrim(base64_encode($iDocumentMaterial['id']), '=');
+                                                        $encodedId = $iDocumentMaterial['id'];
                                                         if ($iDocumentMaterial['is_convert'] == 1) {
                                                             echo "<a href='/group/view_pptx_new.php?id=" . $encodedId . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                         } else if ($iDocumentMaterial['is_convert_ispring'] == 1){

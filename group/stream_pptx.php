@@ -10,12 +10,12 @@
 $encodedId = $_GET['id']; // hoặc biến truyền vào
 
 // Tự động thêm lại padding nếu thiếu
-$mod4 = strlen($encodedId) % 4;
-if ($mod4 > 0) {
-    $encodedId .= str_repeat('=', 4 - $mod4);
-}
-
-$id = base64_decode($encodedId);
+//$mod4 = strlen($encodedId) % 4;
+//if ($mod4 > 0) {
+//    $encodedId .= str_repeat('=', 4 - $mod4);
+//}
+//
+$id = $encodedId; //base64_decode($encodedId);
 
 // Kiểm tra kết quả
 
