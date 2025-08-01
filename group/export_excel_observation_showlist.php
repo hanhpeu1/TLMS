@@ -23,17 +23,17 @@ observation_list::pageload(1000000);
         <th><?php echo "RANKING"; ?></th>
         <th><?php echo $title_observation_average_ranking; ?></th>
         
-	<th><?php echo "No.1"; ?></th>
-        <th><?php echo "No.2"; ?></th>
-        <th><?php echo "No.3"; ?></th>
-        <th><?php echo "No.4"; ?></th>
-        <th><?php echo "No.5"; ?></th>
-        <th><?php echo "No.6"; ?></th>
-        <th><?php echo "No.7"; ?></th>
-        <th><?php echo "No.8"; ?></th>
-        <th><?php echo "No.9"; ?></th>
-        <th><?php echo "No.10"; ?></th>
-        <th><?php echo "No.11"; ?></th>
+	<th><?php echo "Professional demeanor and attitude"; ?></th>
+        <th><?php echo "Class preparation and readiness"; ?></th>
+        <th><?php echo "Language proficiency"; ?></th>
+        <th><?php echo "Lesson aim achievement"; ?></th>
+        <th><?php echo "Class management"; ?></th>
+        <th><?php echo "Class engagement"; ?></th>
+        <th><?php echo "Time management"; ?></th>
+        <th><?php echo "Giving instruction"; ?></th>
+        <th><?php echo "elicitation techniques"; ?></th>
+        <th><?php echo "Feedback and error correction"; ?></th>
+<!--        <th>--><?php //echo "No.11"; ?><!--</th>-->
 	<th><?php echo $title_report_status; ?></th>
     </tr>
     </thead>
@@ -86,17 +86,17 @@ observation_list::pageload(1000000);
                 <td style="text-align: center"><?php echo $obj->rating; ?></td>
                 <td class="icon" style="text-align: center"><?php echo $obj->ranking . " "; ?>
                 <td class="icon" style="text-align: center"><?php echo $obj->avg_ranking . " "; ?>
-		<td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_1) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_2) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_3) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_4) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_5) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_6) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_7) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_8) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_9) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_10) ?></td>
-                <td class="icon" style="text-align: center"><?php echo($obj->online_cau_hoi_11) ?></td>
+		        <td class="icon" style="text-align: center"><?php echo($obj->professional_demeanor_and_attitude) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->class_preparation_and_readiness) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->language_proficiency) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->lesson_aim_achievement) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->class_management) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->class_engagement) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->time_management) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->giving_instruction) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->elicitation_techniques) ?></td>
+                <td class="icon" style="text-align: center"><?php echo($obj->feedback_and_error_correction) ?></td>
+<!--                <td class="icon" style="text-align: center">--><?php //echo($obj->online_cau_hoi_11) ?><!--</td>-->
 		
                 <td> <?php echo($obj->status == 1 ? "Sent" : "Save as draft") ?>
                 </td>
