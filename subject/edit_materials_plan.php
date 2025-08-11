@@ -1,10 +1,14 @@
 <?php
 include("resource.inc");
+
 $aut = getAuthorised();
 $additionalCondition = "";
+$is_check = true;
 if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
     $additionalCondition = " AND parent_id IS NULL";
+    $is_check = false;
 }
+
 $menu_array = array("../", "../subject/subject.showlist.php");
 print_header(array($title_scots, $title_scots, $title_add), 'sortable', $aut[1]);
 checkPermissionAndExit("subject_add");
@@ -24,7 +28,7 @@ if (isset($_POST['action'])) {
                 $new_filename      = common::khongdau($_FILES['fileUpload']['name'][$key]) . "_" . strtotime("now") . '.' . $ext;
                 $new_filename      = str_replace(" ", "_", $new_filename);
                 $new_filename      = str_replace("'", "", $new_filename);
-                $maxFileSize       = 200 * 1024 * 1024; //20MB
+                $maxFileSize       = 300 * 1024 * 1024; //300MB
                 $errors            = array();
                 if ($_FILES['fileUpload']['size'][$key] > $maxFileSize) {
                     $errors[$key] = 'File size is greater than allowed size';
@@ -35,6 +39,7 @@ if (isset($_POST['action'])) {
                 $document_name  = mysql_real_escape_string($_POST["document_name"][$key]);
                 $document_link  = mysql_real_escape_string($_POST["document_link"][$key]);
                 $document_order = mysql_real_escape_string($_POST["document_order"][$key]);
+                $is_download       = $_POST['is_download'][$key] == "on" ? 1 : 0;
 
                 $document_file   = "";
                 $create_by       = "";
@@ -51,13 +56,40 @@ if (isset($_POST['action'])) {
                 if (in_array(strtolower($ext), array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'pptx', 'ppt')) or true) {
                     move_uploaded_file($_FILES['fileUpload']['tmp_name'][$key], $target_dir . $new_filename);
                     if ($_FILES['fileUpload']['size'][$key] > 0) {
+                        // code mới
                         $document_file = $new_filename;
-                        $sql           = "update syllabus_plan_document set document_file = '$document_file'  where id ='$Id'";
+                        $is_convert = $objSyllabusDocument->is_convert;
+                        if((in_array(strtolower($ext), array('zip'))) && $is_check) {
+                            //echo '<pre>'; print_r('Duy'); echo '</pre>';die();
+                            $filename_no_ext = pathinfo($original_filename, PATHINFO_FILENAME);
+                            $nameNotExtNew        = common::khongdau($filename_no_ext) . "_" . strtotime("now");
+                            $destinationFolder = '/var/www/html/tlms/subject/document/';
+                            $extractTo = $destinationFolder . $nameNotExtNew;
+                            $zipFilePath = '../subject/document/' . $new_filename;
+                            $zip = new ZipArchive();
+
+                            if ($zip->open($zipFilePath) === true) {
+                                if (!is_dir($extractTo)) {
+                                    mkdir($extractTo, 0777, true);
+                                }
+
+                                $zip->extractTo($extractTo);
+                                $zip->close();
+                            }
+                            if (file_exists($zipFilePath)) {
+                                unlink($zipFilePath);                // Xóa file zip
+                            }
+                            $document_file = $nameNotExtNew.'/'.$filename_no_ext.'/index.html';
+
+                            $is_convert = 1;
+                        }
+
+                        $sql           = "update syllabus_plan_document set document_file = '$document_file', is_convert = '$is_convert'  where id ='$Id'";
                         $database->excute_non_query($sql);
                     }
                 }
 
-                $sql = "update syllabus_plan_document set document_name = '$document_name', document_link = '$document_link', document_order='$document_order' where id ='$Id'";
+                $sql = "update syllabus_plan_document set document_name = '$document_name', document_link = '$document_link', document_order='$document_order', is_download='$is_download' where id ='$Id'";
                 $database->excute_non_query($sql);
 
                 $thongbao            = $thongbao . "<p style=\"color:blue;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý thành công tài liệu tên $document_name.</p>";
@@ -183,6 +215,10 @@ if (isset($_POST['action'])) {
                                     placeholder="Order"
                                     style="width:100px"
                                     value="<? echo $objSyllabusDocument->document_order; ?>">
+                        </td>
+                        <td>
+                            <p ><? echo 'Is download'; ?> :</p>
+                            <input type="checkbox" name="is_download[]" <?php if ($objSyllabusDocument->is_download) { echo 'checked'; } ?> />
                         </td>
                     </tr>
                 </table>

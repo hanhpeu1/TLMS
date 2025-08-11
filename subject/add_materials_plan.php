@@ -2,8 +2,10 @@
 include("resource.inc");
 $aut = getAuthorised();
 $additionalCondition = "";
+$is_check = true;
 if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
     $additionalCondition = " AND parent_id IS NULL";
+    $is_check = false;
 }
 $menu_array = array("../", "../subject/subject.showlist.php");
 print_header(array($title_scots, $title_level, $title_add), 'sortable', $aut[1]);
@@ -37,6 +39,7 @@ if (isset($_POST['action'])) {
                 $document_link  = mysql_real_escape_string($_POST["document_link"][$key]);
                 $document_order = mysql_real_escape_string($_POST["document_order"][$key]);
                 $is_ebook       = $_POST['is_ebook'][$key] == "on" ? 1 : 0;
+                $is_download       = $_POST['is_download'][$key] == "on" ? 1 : 0;
 
 
                 $original_filename = $_FILES['fileUpload']['name'][$key];
@@ -45,7 +48,7 @@ if (isset($_POST['action'])) {
                 $new_filename      = !empty($_FILES['fileUpload']['name'][$key]) ? ($nameNotExt . '.' . $ext) : "";
                 $new_filename      = str_replace(" ", "_", $new_filename);
                 $new_filename      = str_replace("'", "", $new_filename);
-                $maxFileSize       = 200 * 1024 * 1024; //20MB
+                $maxFileSize       = 300 * 1024 * 1024; //300MB
                 $errors            = array();
                 if ($_FILES['fileUpload']['size'][$key] > $maxFileSize) {
                     $errors[$key] = 'File size is greater than allowed size';
@@ -67,7 +70,9 @@ if (isset($_POST['action'])) {
                     $thongbao = $thongbao . "<p style=\"color:red;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý không thành công tài liệu tên $document_name do phải nhập Syllabus Link hoặc Upload file.</p>";
                     continue;
                 }
+
                 if (in_array(strtolower($ext), array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'pptx', 'ppt')) or true) {
+//                    echo strtolower($ext); die;
                     move_uploaded_file($_FILES['fileUpload']['tmp_name'][$key], $target_dir . $new_filename);
                     $document_file = $new_filename;
 
@@ -90,14 +95,36 @@ if (isset($_POST['action'])) {
                             echo 'Error';
                         }
                     }
+                    $is_convert = null;
+                    if((in_array(strtolower($ext), array('zip'))) && $is_check){
+                        $filename_no_ext = pathinfo($original_filename, PATHINFO_FILENAME);
+                        $nameNotExtNew        = common::khongdau($filename_no_ext) . "_" . strtotime("now");
+                        $destinationFolder = '/var/www/html/tlms/subject/document/';
+                        $extractTo = $destinationFolder . $nameNotExtNew;
+                        $zipFilePath = '../subject/document/' . $new_filename;
+                        $zip = new ZipArchive();
+
+                        if ($zip->open($zipFilePath) === true) {
+                            if (!is_dir($extractTo)) {
+                                mkdir($extractTo, 0777, true);
+                            }
+
+                            $zip->extractTo($extractTo);
+                            $zip->close();
+                        }
+                        if (file_exists($zipFilePath)) {
+                            unlink($zipFilePath);                // Xóa file zip
+                        }
+                        $document_file = $nameNotExtNew.'/'.$filename_no_ext.'/index.html';
+                        $is_convert = 1;
+                    }
                 }
                 $strsql        = "Select syllabus_code from $db_common_database.t7_grade_syllabus where id='$syllabus_id'";
                 $syllabus_code = $database->excute_query_get_one_result($strsql);
-
                 if (!empty($syllabus_code)) {
-                    $sql = "INSERT INTO $db_common_database.syllabus_plan_document(syllabus_plan_id, subject_id, syllabus_id, document_name, document_link, document_file, is_ho,document_type,create_by,document_status,syllabus_code,document_order,is_ebook, folder_ebook) "
+                    $sql = "INSERT INTO $db_common_database.syllabus_plan_document(syllabus_plan_id, subject_id, syllabus_id, document_name, document_link, document_file, is_ho,document_type,create_by,document_status,syllabus_code,document_order,is_ebook, folder_ebook, is_convert, is_download) "
                         . "VALUES ('" . $syllabus_plan_id . "','" . $subject_id . "','" . $syllabus_id . "','$document_name', '$document_link', '$document_file'"
-                        . ", '1', '$document_type', '$create_by', '$document_status', '$syllabus_code', '$document_order', '$is_ebook', '$folderExtract')  ON DUPLICATE KEY UPDATE subject_id='$subject_id'";
+                        . ", '1', '$document_type', '$create_by', '$document_status', '$syllabus_code', '$document_order', '$is_ebook', '$folderExtract', '$is_convert', '$is_download')  ON DUPLICATE KEY UPDATE subject_id='$subject_id'";
                     $database->excute_non_query($sql);
                     $thongbao = $thongbao . "<p style=\"color:blue;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý thành công tài liệu tên $document_name.</p>";
                 } else {
@@ -183,6 +210,8 @@ if (isset($_POST['action'])) {
             </td>\
              <td>\
             Order : <input class="document_order form-control" type="text" name="document_order[]"  placeholder="Order"  style="width:100px"  value=""> </td>\
+                <td>\
+                 <td> <br/> <input type="checkbox" name="is_download[]" /> Is Download</td>\
                 <td>\
                 <td>\
                         <a href="#" class="remove_this btn btn-danger">Remove</a>\
@@ -333,6 +362,7 @@ if (isset($_POST['action'])) {
                     <th><?php echo $title_material_type; ?></th>
                     <th><?php echo $title_material_file_upload; ?></th>
                     <th><?php echo $title_order; ?></th>
+                    <th><?php echo 'Download' ?></th>
                     <th><?php echo $title_acction; ?></th>
                 </tr>
                 </thead>
@@ -341,6 +371,9 @@ if (isset($_POST['action'])) {
                 $i = 0;
                 foreach ($listSyllabusDocument as $iSyllabusDocument) {
                     $link_file = $iSyllabusDocument->document_link != "" ? $iSyllabusDocument->document_link : ("document/" . $iSyllabusDocument->document_file);
+                    if($iSyllabusDocument->is_convert == 2){
+                        $link_file = "document/" . $iSyllabusDocument->document_file_new;
+                    }
                     ?>
                     <tr>
                         <td><?php echo ++$i; ?></td>
@@ -356,6 +389,14 @@ if (isset($_POST['action'])) {
                             ?>" target="_blank">Link</a>
                         </td>
                         <td><?php echo $iSyllabusDocument->document_order; ?></td>
+                        <td>
+                            <?php if ($iSyllabusDocument->is_download == 1) {
+                                echo 'Yes';
+                            }else {
+                                echo 'No';
+                            }
+                            ?>
+                        </td>
                         <td>
                             <?php if (checkPermission("subject_add")) { ?>
                                 <a href="edit_materials_plan.php?id=<?php echo $iSyllabusDocument->id ?>"><?php echo _("Edit "); ?></a> |||
@@ -415,6 +456,10 @@ if (isset($_POST['action'])) {
                                         placeholder="<?php echo $title_material_order; ?>"
                                         style="width:100px"
                                         value="">
+                            </td>
+                            <td>
+                                <br/>
+                                <input type="checkbox" name="is_download[]"/> Is Download
                             </td>
                         </tr>
                         <tr>
