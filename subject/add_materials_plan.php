@@ -34,13 +34,12 @@ if (isset($_POST['action'])) {
         if (!empty($_POST["document_name"])) {
             $total_files = count($_POST["document_name"]);
             for ($key = 0; $key < $total_files; $key++) {
-
+                $is_download = 0;
                 $document_name  = mysql_real_escape_string($_POST["document_name"][$key]);
                 $document_link  = mysql_real_escape_string($_POST["document_link"][$key]);
                 $document_order = mysql_real_escape_string($_POST["document_order"][$key]);
                 $is_ebook       = $_POST['is_ebook'][$key] == "on" ? 1 : 0;
-                $is_download       = $_POST['is_download'][$key] == "on" ? 1 : 0;
-
+                $is_download = (int) $_POST['is_download'][$key];
 
                 $original_filename = $_FILES['fileUpload']['name'][$key];
                 $ext               = pathinfo($original_filename, PATHINFO_EXTENSION);
@@ -211,7 +210,10 @@ if (isset($_POST['action'])) {
              <td>\
             Order : <input class="document_order form-control" type="text" name="document_order[]"  placeholder="Order"  style="width:100px"  value=""> </td>\
                 <td>\
-                 <td> <br/> <input type="checkbox" name="is_download[]" /> Is Download</td>\
+                 <td> Download: <select name="is_download[]" id="" class="form-control">\
+                        <option value="0">No</option>\
+                        <option value="1">YES</option>\
+                    </select>\
                 <td>\
                 <td>\
                         <a href="#" class="remove_this btn btn-danger">Remove</a>\
@@ -458,8 +460,11 @@ if (isset($_POST['action'])) {
                                         value="">
                             </td>
                             <td>
-                                <br/>
-                                <input type="checkbox" name="is_download[]"/> Is Download
+                                <?php echo "Download"; ?> :
+                                <select name="is_download[]" id="" class="form-control">
+                                    <option value="0">No</option>
+                                    <option value="1">YES</option>
+                                </select>
                             </td>
                         </tr>
                         <tr>

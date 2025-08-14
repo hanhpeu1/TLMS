@@ -217,8 +217,11 @@ if (isset($_POST['action'])) {
                                     value="<? echo $objSyllabusDocument->document_order; ?>">
                         </td>
                         <td>
-                            <p ><? echo 'Is download'; ?> :</p>
-                            <input type="checkbox" name="is_download[]" <?php if ($objSyllabusDocument->is_download) { echo 'checked'; } ?> />
+                            <? echo 'Download'; ?> :
+                            <select name="is_download[]" id="" class="form-control">
+                                <option value="0" <?php echo $objSyllabusDocument->is_download == 0 ? 'selected' : '' ?> >NO</option>
+                                <option value="1" <?php echo $objSyllabusDocument->is_download == 1 ? 'selected' : '' ?>>YES</option>
+                            </select>
                         </td>
                     </tr>
                 </table>
