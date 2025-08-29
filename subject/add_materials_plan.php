@@ -124,7 +124,7 @@ if (isset($_POST['action'])) {
                     $sql = "INSERT INTO $db_common_database.syllabus_plan_document(syllabus_plan_id, subject_id, syllabus_id, document_name, document_link, document_file, is_ho,document_type,create_by,document_status,syllabus_code,document_order,is_ebook, folder_ebook, is_convert, is_download) "
                         . "VALUES ('" . $syllabus_plan_id . "','" . $subject_id . "','" . $syllabus_id . "','$document_name', '$document_link', '$document_file'"
                         . ", '1', '$document_type', '$create_by', '$document_status', '$syllabus_code', '$document_order', '$is_ebook', '$folderExtract', '$is_convert', '$is_download')  ON DUPLICATE KEY UPDATE subject_id='$subject_id'";
-                    echo '<pre>'; print_r($sql); echo '</pre>'; die;
+                    
                     $database->excute_non_query($sql);
                     $thongbao = $thongbao . "<p style=\"color:blue;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý thành công tài liệu tên $document_name.</p>";
                 } else {
