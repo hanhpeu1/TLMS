@@ -27,7 +27,6 @@ if ($t === 'spd') {
 
 $sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
 $audio = $database->excute_query_return_record($sql);
-
 if (!$audio) {
     http_response_code(404);
     exit("Audio not found.");

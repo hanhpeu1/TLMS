@@ -37,6 +37,10 @@ if($item['is_convert'] == 2) {
             <div id="overlayBlock" class="position-absolute" style="display: none; background: #313131; height: 73px; width: 50px; top: 18px; right: 28px;"></div>
             <div style="text-align: center; margin-top: 5px">
                 <a style="cursor: pointer;" id="toggleFullscreen">Bật/Tắt Fullscreen</a>
+                <?php if($item['is_download']) { ?>
+                     <span> | </span>
+                    <a href="/group/download_office.php?id=<?php echo $item['id'] ?>&t=spd">Download file</a>
+                <?php } ?>
             </div>
         </div>
     </div>

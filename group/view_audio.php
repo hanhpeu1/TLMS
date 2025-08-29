@@ -12,6 +12,22 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
 }
 $id = $_REQUEST['id'];
 $t = $_REQUEST['t'];
+if ($t === 'spd') {
+    $name_table = 'syllabus_plan_document';
+} elseif ($t === 'sd') {
+    $name_table = 'syllabus_document';
+} else {
+    http_response_code(404);
+    echo "404 Not Found";
+    exit;
+}
+
+$sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
+$audio = $database->excute_query_return_record($sql);
+if (!$audio) {
+    http_response_code(404);
+    exit("Audio not found.");
+}
 ?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <div class="container my-4">
@@ -24,28 +40,34 @@ $t = $_REQUEST['t'];
                 <source src="stream_audio.php?id=<?php echo $id; ?>&t=<?php echo $t ?>" type="audio/mpeg">
                 Your browser does not support the audio element.
             </audio>
+            <?php if($audio['is_download'] == 1) { ?>
+            <div class="mt-2">
+                <a href="/group/download_audio.php?id=<?php echo $audio['id'] ?>&t=spd">Download file</a>
+            </div>
+            <?php } ?>
         </div>
+
     </div>
 </div>
-<script>
-    document.addEventListener('contextmenu', function (e) {
-        e.preventDefault();
-    });
-</script>
-<script>
-    // Chặn phím F12, Ctrl+Shift+I, Ctrl+U, Ctrl+S
-    document.onkeydown = function (e) {
-        if (
-            e.keyCode == 123 || // F12
-            (e.ctrlKey && e.shiftKey && e.keyCode == 73) || // Ctrl+Shift+I
-            (e.ctrlKey && e.keyCode == 85) || // Ctrl+U
-            (e.ctrlKey && e.keyCode == 83) || // Ctrl+S
-            (e.ctrlKey && e.shiftKey && e.keyCode == 74) // Ctrl+Shift+J
-        ) {
-            return false;
-        }
-    };
-</script>
+<!--<script>-->
+<!--    document.addEventListener('contextmenu', function (e) {-->
+<!--        e.preventDefault();-->
+<!--    });-->
+<!--</script>-->
+<!--<script>-->
+<!--    // Chặn phím F12, Ctrl+Shift+I, Ctrl+U, Ctrl+S-->
+<!--    document.onkeydown = function (e) {-->
+<!--        if (-->
+<!--            e.keyCode == 123 || // F12-->
+<!--            (e.ctrlKey && e.shiftKey && e.keyCode == 73) || // Ctrl+Shift+I-->
+<!--            (e.ctrlKey && e.keyCode == 85) || // Ctrl+U-->
+<!--            (e.ctrlKey && e.keyCode == 83) || // Ctrl+S-->
+<!--            (e.ctrlKey && e.shiftKey && e.keyCode == 74) // Ctrl+Shift+J-->
+<!--        ) {-->
+<!--            return false;-->
+<!--        }-->
+<!--    };-->
+<!--</script>-->
 <?php
 
 print_footer();

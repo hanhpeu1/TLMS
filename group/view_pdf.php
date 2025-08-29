@@ -12,6 +12,17 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
 }
 $id = $_GET['id'];
 $t = $_GET['t'];
+if ($t === 'spd') {
+    $name_table = 'syllabus_plan_document';
+} elseif ($t === 'sd') {
+    $name_table = 'syllabus_document';
+} else {
+    http_response_code(404);
+    echo "404 Not Found";
+    exit;
+}
+$sql = "SELECT * FROM $db_common_database.$name_table WHERE id = $id";
+$item = $database->excute_query_return_record($sql);
 ?>
 <link rel="shortcut icon" href="https://tlms.scotsenglish.edu.vn/logoicon.png" type="image/x-icon">
 <!-- Thêm CSS Bootstrap -->
@@ -148,7 +159,9 @@ $t = $_GET['t'];
                 </div>
                 <button id="next-page" class="btn btn-primary" disabled>Trang tiếp</button>
                 <button id="print-page" class="btn btn-success">In trang này</button>
-
+                <?php if($item['is_download']) { ?>
+                    <a href="/group/download_pdf.php?id=<?php echo $item['id'] ?>&t=spd"0 class="btn btn-danger" style="border-radius: 30px;">Download</a>
+                <?php } ?>
             </div>
         </div>
     </div>
