@@ -39,7 +39,7 @@ if (isset($_POST['action'])) {
                 $document_name  = mysql_real_escape_string($_POST["document_name"][$key]);
                 $document_link  = mysql_real_escape_string($_POST["document_link"][$key]);
                 $document_order = mysql_real_escape_string($_POST["document_order"][$key]);
-                $is_download       = $_POST['is_download'][$key] == "on" ? 1 : 0;
+                $is_download = (int) $_POST['is_download'][$key];
 
                 $document_file   = "";
                 $create_by       = "";
