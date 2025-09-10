@@ -14,52 +14,52 @@ $UserName = $_SESSION['UserName'];
 
 global $db_common_host, $db_common_login, $db_common_password, $db_common_database;
 $syllabus_plan_id = mysql_real_escape_string($_REQUEST["id"]);
-$type             = mysql_real_escape_string($_REQUEST["type"]);
+$type = mysql_real_escape_string($_REQUEST["type"]);
 
-$sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition order by document_order asc";
+$sql = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition order by document_order asc";
 $listSyllabusDocument = $database->excute_query_return_array_list($sql);
 
 
-$sql                    = "select * from $db_common_database.t7_syllabus_plan where id ='" . $syllabus_plan_id . "'";
+$sql = "select * from $db_common_database.t7_syllabus_plan where id ='" . $syllabus_plan_id . "'";
 $InfoDetailSyllabusPlan = $database->excute_query_return_record($sql);
 
-$subject_id  = $InfoDetailSyllabusPlan["subject_id"];
+$subject_id = $InfoDetailSyllabusPlan["subject_id"];
 $syllabus_id = $InfoDetailSyllabusPlan["syllabus_id"];
 
 
 if (isset($_POST['action'])) {
     if ($_POST['action'] === 'dosave_document' && isset($_POST['update_plan_document']) && $_POST['update_plan_document'] == 1) {
         $target_dir = 'document/';
-        $thongbao   = "";
+        $thongbao = "";
         if (!empty($_POST["document_name"])) {
             $total_files = count($_POST["document_name"]);
             for ($key = 0; $key < $total_files; $key++) {
                 $is_download = 0;
-                $document_name  = mysql_real_escape_string($_POST["document_name"][$key]);
-                $document_link  = mysql_real_escape_string($_POST["document_link"][$key]);
+                $document_name = mysql_real_escape_string($_POST["document_name"][$key]);
+                $document_link = mysql_real_escape_string($_POST["document_link"][$key]);
                 $document_order = mysql_real_escape_string($_POST["document_order"][$key]);
-                $is_ebook       = $_POST['is_ebook'][$key] == "on" ? 1 : 0;
-                $is_download = (int) $_POST['is_download'][$key];
+                $is_ebook = $_POST['is_ebook'][$key] == "on" ? 1 : 0;
+                $is_download = (int)$_POST['is_download'][$key];
 
                 $original_filename = $_FILES['fileUpload']['name'][$key];
-                $ext               = pathinfo($original_filename, PATHINFO_EXTENSION);
-                $nameNotExt        = common::khongdau($_FILES['fileUpload']['name'][$key]) . "_" . strtotime("now");
-                $new_filename      = !empty($_FILES['fileUpload']['name'][$key]) ? ($nameNotExt . '.' . $ext) : "";
-                $new_filename      = str_replace(" ", "_", $new_filename);
-                $new_filename      = str_replace("'", "", $new_filename);
-                $maxFileSize       = 300 * 1024 * 1024; //300MB
-                $errors            = array();
+                $ext = pathinfo($original_filename, PATHINFO_EXTENSION);
+                $nameNotExt = common::khongdau($_FILES['fileUpload']['name'][$key]) . "_" . strtotime("now");
+                $new_filename = !empty($_FILES['fileUpload']['name'][$key]) ? ($nameNotExt . '.' . $ext) : "";
+                $new_filename = str_replace(" ", "_", $new_filename);
+                $new_filename = str_replace("'", "", $new_filename);
+                $maxFileSize = 300 * 1024 * 1024; //300MB
+                $errors = array();
                 if ($_FILES['fileUpload']['size'][$key] > $maxFileSize) {
                     $errors[$key] = 'File size is greater than allowed size';
                     echo 'File size is greater than allowed size';
                     exit;
                 }
 
-                $document_type   = $type;
-                $document_file   = "";
-                $create_by       = "";
+                $document_type = $type;
+                $document_file = "";
+                $create_by = "";
                 $document_status = 0;
-                $folderExtract   = "";
+                $folderExtract = "";
 
                 if ($document_link != "" && $_FILES['fileUpload']['name'][$key] != "") {
                     $thongbao = $thongbao . "<p style=\"color:red;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý không thành công tài liệu tên $document_name do chỉ được phép nhập Syllabus Link hoặc Upload file.</p>";
@@ -77,27 +77,27 @@ if (isset($_POST['action'])) {
 
                     if ($is_ebook == 1) {
                         $unzip = new ZipArchive;
-                        $out   = $unzip->open(getcwd() . "/document/" . $new_filename);
+                        $out = $unzip->open(getcwd() . "/document/" . $new_filename);
                         if ($out === TRUE) {
-                            $folderExtract = str_replace(".zip", "", $_FILES['fileUpload']['name'][$key]). rand();
+                            $folderExtract = str_replace(".zip", "", $_FILES['fileUpload']['name'][$key]) . rand();
                             $folderExtract = str_replace(".pptx", "", $folderExtract);
                             $folderExtract = str_replace(".ppt", "", $folderExtract);
                             $unzip->extractTo(getcwd() . "/document/ebook/" . $folderExtract . "/");
                             $unzip->close();
                             $includeFileCheckPermission = "<?php include '../checkpermission.php'; ?>";
-                            $fileContents               = file_get_contents(getcwd() . "/document/ebook/" . $folderExtract . "/index.html");
-                            $fh                         = fopen(getcwd() . "/document/ebook/" . $folderExtract . '/view.php', 'w+');
+                            $fileContents = file_get_contents(getcwd() . "/document/ebook/" . $folderExtract . "/index.html");
+                            $fh = fopen(getcwd() . "/document/ebook/" . $folderExtract . '/view.php', 'w+');
                             fputs($fh, $includeFileCheckPermission . $fileContents);
-                           // unlink(getcwd() . "/document/ebook/" . $folderExtract . "/index.html");
+                            // unlink(getcwd() . "/document/ebook/" . $folderExtract . "/index.html");
                             fclose($fh);
                         } else {
                             echo 'Error';
                         }
                     }
                     $is_convert = null;
-                    if((in_array(strtolower($ext), array('zip'))) && $is_check){
+                    if ((in_array(strtolower($ext), array('zip'))) && $is_check) {
                         $filename_no_ext = pathinfo($original_filename, PATHINFO_FILENAME);
-                        $nameNotExtNew        = common::khongdau($filename_no_ext) . "_" . strtotime("now");
+                        $nameNotExtNew = common::khongdau($filename_no_ext) . "_" . strtotime("now");
                         $destinationFolder = '/var/www/html/tlms/subject/document/';
                         $extractTo = $destinationFolder . $nameNotExtNew;
                         $zipFilePath = '../subject/document/' . $new_filename;
@@ -114,30 +114,30 @@ if (isset($_POST['action'])) {
                         if (file_exists($zipFilePath)) {
                             unlink($zipFilePath);                // Xóa file zip
                         }
-                        $document_file = $nameNotExtNew.'/'.$filename_no_ext.'/index.html';
+                        $document_file = $nameNotExtNew . '/' . $filename_no_ext . '/index.html';
                         $is_convert = 1;
                     }
                 }
-                $strsql        = "Select syllabus_code from $db_common_database.t7_grade_syllabus where id='$syllabus_id'";
+                $strsql = "Select syllabus_code from $db_common_database.t7_grade_syllabus where id='$syllabus_id'";
                 $syllabus_code = $database->excute_query_get_one_result($strsql);
                 if (!empty($syllabus_code)) {
                     $sql = "INSERT INTO $db_common_database.syllabus_plan_document(syllabus_plan_id, subject_id, syllabus_id, document_name, document_link, document_file, is_ho,document_type,create_by,document_status,syllabus_code,document_order,is_ebook, folder_ebook, is_convert, is_download) "
                         . "VALUES ('" . $syllabus_plan_id . "','" . $subject_id . "','" . $syllabus_id . "','$document_name', '$document_link', '$document_file'"
                         . ", '1', '$document_type', '$create_by', '$document_status', '$syllabus_code', '$document_order', '$is_ebook', '$folderExtract', '$is_convert', '$is_download')  ON DUPLICATE KEY UPDATE subject_id='$subject_id'";
-                    
+
                     $database->excute_non_query($sql);
                     $thongbao = $thongbao . "<p style=\"color:blue;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý thành công tài liệu tên $document_name.</p>";
                 } else {
                     $thongbao = $thongbao . "<p style=\"color:red;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý không thành công tài liệu tên $document_name.</p>";
                 }
             }
-            $sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition  order by document_order asc";
+            $sql = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition  order by document_order asc";
             $listSyllabusDocument = $database->excute_query_return_array_list($sql);
-            $dataMaterials        = "";
+            $dataMaterials = "";
             foreach ($listSyllabusDocument as $iSyllabusDocument) {
                 $link_file = $iSyllabusDocument->document_link != "" ? $iSyllabusDocument->document_link : ("document/" . $iSyllabusDocument->document_file);
                 if ($iSyllabusDocument->is_ebook == 1) {
-                    $linkEbook     = "document/ebook/" . $iSyllabusDocument->folder_ebook . "/view.php";
+                    $linkEbook = "document/ebook/" . $iSyllabusDocument->folder_ebook . "/view.php";
                     $dataMaterials = $dataMaterials . " <a href=" . $linkEbook . " target=\"_blank\">" . $iSyllabusDocument->document_name . "</a></br>";
                 } else {
                     $dataMaterials = $dataMaterials . " <a href=" . $link_file . " target=\"_blank\">" . $iSyllabusDocument->document_name . "</a></br>";
@@ -156,29 +156,29 @@ if (isset($_POST['action'])) {
     if ($_POST['action'] === 'doDelete') {
         $id_document = mysql_real_escape_string($_POST["id_document"]);
 
-        $sql                            = "select * from syllabus_plan_document where id ='" . $id_document . "'";
+        $sql = "select * from syllabus_plan_document where id ='" . $id_document . "'";
         $InfoDetailSyllabusPlanDocument = $database->excute_query_return_record($sql);
 
         $sql = "delete from $db_common_database.syllabus_plan_document where id = $id_document";
         $database->excute_non_query($sql);
-       // unlink('document/' . $_POST['url_upload']);
+        // unlink('document/' . $_POST['url_upload']);
 
         if (!empty($InfoDetailSyllabusPlanDocument) && !empty($InfoDetailSyllabusPlanDocument["is_ebook"])) {
             $folder_ebook = $InfoDetailSyllabusPlanDocument["folder_ebook"];
-            $oldname      = 'document/ebook/' . $folder_ebook;
-            $newname      = 'document/ebook/delete_' . $folder_ebook. rand();
+            $oldname = 'document/ebook/' . $folder_ebook;
+            $newname = 'document/ebook/delete_' . $folder_ebook . rand();
             rename($oldname, $newname);
         }
 
         echo "<h4 style='color:red; text-align:center;'> Đã xóa thành công</h4>";
-        $sql                  = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition order by document_order asc";
+        $sql = "SELECT * FROM $db_common_database.syllabus_plan_document where syllabus_plan_id = '$syllabus_plan_id' and document_type ='$type' $additionalCondition order by document_order asc";
         $listSyllabusDocument = $database->excute_query_return_array_list($sql);
-        $dataMaterials        = "";
+        $dataMaterials = "";
         foreach ($listSyllabusDocument as $iSyllabusDocument) {
             $link_file = $iSyllabusDocument->document_link != "" ? $iSyllabusDocument->document_link : ("document/" . $iSyllabusDocument->document_file);
 
             if ($iSyllabusDocument->is_ebook == 1) {
-                $linkEbook     = "document/ebook/" . $iSyllabusDocument->folder_ebook . "/view.php";
+                $linkEbook = "document/ebook/" . $iSyllabusDocument->folder_ebook . "/view.php";
                 $dataMaterials = $dataMaterials . " <a href=" . $linkEbook . " target=\"_blank\">" . $iSyllabusDocument->document_name . "</a></br>";
             } else {
                 $dataMaterials = $dataMaterials . " <a href=" . $link_file . " target=\"_blank\">" . $iSyllabusDocument->document_name . "</a></br>";
@@ -328,7 +328,7 @@ if (isset($_POST['action'])) {
         </tr>
 
         <tr>
-            <td width="200px"><?php echo $title_syllabus_section_no;?></td>
+            <td width="200px"><?php echo $title_syllabus_section_no; ?></td>
             <td><?php echo $InfoDetailSyllabusPlan["course_session"]; ?></td>
         </tr>
         <tr>
@@ -374,7 +374,7 @@ if (isset($_POST['action'])) {
                 $i = 0;
                 foreach ($listSyllabusDocument as $iSyllabusDocument) {
                     $link_file = $iSyllabusDocument->document_link != "" ? $iSyllabusDocument->document_link : ("document/" . $iSyllabusDocument->document_file);
-                    if($iSyllabusDocument->is_convert == 2){
+                    if ($iSyllabusDocument->is_convert == 2) {
                         $link_file = "document/" . $iSyllabusDocument->document_file_new;
                     }
                     ?>
@@ -395,7 +395,7 @@ if (isset($_POST['action'])) {
                         <td>
                             <?php if ($iSyllabusDocument->is_download == 1) {
                                 echo 'Yes';
-                            }else {
+                            } else {
                                 echo 'No';
                             }
                             ?>
@@ -430,7 +430,8 @@ if (isset($_POST['action'])) {
                     <table class="add-document-textbook table table-striped">
                         <tr>
                             <td>
-                               <?php echo $title_material_name; ?><span style="color: red;font-weight: bold;"> * </span> : <input
+                                <?php echo $title_material_name; ?><span
+                                        style="color: red;font-weight: bold;"> * </span> : <input
                                         class="document_name form-control" type="text" name="document_name[]"
                                         placeholder="<?php echo $title_material_name; ?>"
                                         style="width:250px"
