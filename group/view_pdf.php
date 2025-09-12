@@ -145,9 +145,9 @@ $item = $database->excute_query_return_record($sql);
 <div class="view-pdf">
     <div class="container pdf-container d-flex">
         <!-- Sidebar bên trái -->
-        <div id="page-list" class="me-4">
+<!--        <div id="page-list" class="me-4">-->
             <!-- Danh sách số trang sẽ được chèn vào đây -->
-        </div>
+<!--        </div>-->
 
         <!-- Vùng hiển thị PDF -->
         <div class="flex-grow-1">
