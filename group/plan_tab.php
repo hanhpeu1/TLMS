@@ -33,7 +33,7 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
     if ($iSyllabusDocumentPlan->is_convert == 1) {
         $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file);
     }
-    if ($iSyllabusDocumentPlan->is_convert == 2) {
+    if ($iSyllabusDocumentPlan->is_convert == 2 && isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
         $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file_new);
         $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"] = $iSyllabusDocumentPlan->document_name_new;
     }
