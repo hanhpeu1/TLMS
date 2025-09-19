@@ -80,7 +80,7 @@ if (isset($_POST['action'])) {
                             if (file_exists($zipFilePath)) {
                                 unlink($zipFilePath);                // Xóa file zip
                             }
-                            $document_file = $nameNotExtNew.'/'.$filename_no_ext.'/index.html';
+                            $document_file = $nameNotExtNew.'/index.html';
 
                             $is_convert = 1;
                         }
