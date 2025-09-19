@@ -11,11 +11,11 @@ $syl_id = $_REQUEST['syllabus_id'];
 $sql = "SELECT * FROM t7_syllabus_plan where syllabus_id = '$syl_id' order by course_session asc";
 $dsSyllabusPlan = $database->excute_query_return_array_list($sql);
 $checkPermissionConnectAllData = checkPermission("conect_all_data");
-$additionalCondition = "";
+$additionalCondition = "AND parent_id IS NULL";
 
-if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
-    $additionalCondition = " AND parent_id IS NULL";
-}
+//if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+//    $additionalCondition = " AND parent_id IS NULL";
+//}
 if ($checkPermissionConnectAllData) {
     $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' $additionalCondition order by document_order asc";
     $listSyllabusDocumentPlan = $database->excute_query_return_array_list($sql);
@@ -33,7 +33,7 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
     if ($iSyllabusDocumentPlan->is_convert == 1) {
         $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file);
     }
-    if ($iSyllabusDocumentPlan->is_convert == 2 && isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+    if ($iSyllabusDocumentPlan->is_convert == 2) {
         $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file_new);
         $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"] = $iSyllabusDocumentPlan->document_name_new;
     }
