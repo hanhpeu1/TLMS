@@ -1,7 +1,7 @@
 <?php
 include("resource.inc");
 $aut = getAuthorised();
-$additionalCondition = "AND parent_id IS NULL";
+$additionalCondition = "";
 $is_check = true;
 //if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
 //    $additionalCondition = " AND parent_id IS NULL";
