@@ -234,7 +234,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                             if ($is_ebook == 1) {
                                                 echo " <a href='../subject/document/ebook/" . $folder_ebook . "/view.php' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                             } else {
-                                                if(isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+//                                                if(isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
                                                     if ($file_ext == "mp4") {
                                                         echo "<a href='/group/view_video.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>
                                                         " . $iDocumentMaterial["name"] . "</a>
@@ -267,9 +267,9 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                         echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     }
 
-                                                }else {
-                                                    echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
-                                                }
+//                                                }else {
+//                                                    echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+//                                                }
                                             }
                                         } else {
                                             echo " <span>" . $iDocumentMaterial["name"] . "</span></br>";
