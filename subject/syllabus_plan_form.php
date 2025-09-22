@@ -1,10 +1,10 @@
 <?php
 include 'resource.inc';
 $aut = getAuthorised();
-$additionalCondition = "";
-if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
-    $additionalCondition = " AND parent_id IS NULL";
-}
+$additionalCondition = "AND parent_id IS NULL";
+//if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+//    $additionalCondition = " AND parent_id IS NULL";
+//}
 
 $database                      = new dbmodule($db_host, $db_login, $db_password, $db_database);
 $syl_id                        = $_REQUEST['syllabus_id'];
