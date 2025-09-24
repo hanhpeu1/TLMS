@@ -3,10 +3,10 @@ include("resource.inc");
 $aut = getAuthorised();
 $additionalCondition = "";
 $is_check = true;
-//if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
-//    $additionalCondition = " AND parent_id IS NULL";
-//    $is_check = false;
-//}
+if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+    $additionalCondition = " AND parent_id IS NULL";
+    $is_check = false;
+}
 $menu_array = array("../", "../subject/subject.showlist.php");
 print_header(array($title_scots, $title_level, $title_add), 'sortable', $aut[1]);
 checkPermissionAndExit("subject_add");
