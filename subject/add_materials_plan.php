@@ -159,7 +159,7 @@ if (isset($_POST['action'])) {
         $sql = "select * from syllabus_plan_document where id ='" . $id_document . "'";
         $InfoDetailSyllabusPlanDocument = $database->excute_query_return_record($sql);
 
-        $sql = "delete from $db_common_database.syllabus_plan_document where id = $id_document";
+        $sql = "delete from $db_common_database.syllabus_plan_document where id = $id_document OR parent_id = $id_document";
         $database->excute_non_query($sql);
         // unlink('document/' . $_POST['url_upload']);
 
