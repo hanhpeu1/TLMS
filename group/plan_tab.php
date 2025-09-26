@@ -237,7 +237,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                 if(isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
                                                     if ($file_ext == "mp4") {
                                                         echo "<a href='/group/view_video.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>
-                                                        " . $iDocumentMaterial["name"] . "</a>
+                                                        " . $iDocumentMaterial["name"] . "(video)</a>
                                                         </br>";
                                                     } else if ($file_ext === 'pdf') {
                                                         echo "<a href='/group/view_pdf.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
@@ -255,7 +255,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                         }
                                                     } else if ($file_ext === 'xlsx') {
                                                         echo "<a href='/group/view_xlsx_new.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
-                                                    } else if ($file_ext === 'mp3' || $file_ext === 'wav') {
+                                                    } else if ($file_ext === 'mp3' || $file_ext === 'wav'|| $file_ext === 'wma') {
                                                         echo "<a href='/group/view_audio.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     } else if ($file_ext === 'docx') {
                                                         echo "<a href='/group/view_docx.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
