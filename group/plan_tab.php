@@ -13,9 +13,9 @@ $dsSyllabusPlan = $database->excute_query_return_array_list($sql);
 $checkPermissionConnectAllData = checkPermission("conect_all_data");
 $additionalCondition = "";
 
-if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+//if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
     $additionalCondition = " AND parent_id IS NULL";
-}
+//}
 if ($checkPermissionConnectAllData) {
     $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' $additionalCondition order by document_order asc";
     $listSyllabusDocumentPlan = $database->excute_query_return_array_list($sql);
@@ -33,7 +33,8 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
     if ($iSyllabusDocumentPlan->is_convert == 1) {
         $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file);
     }
-    if ($iSyllabusDocumentPlan->is_convert == 2 && isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+//    if ($iSyllabusDocumentPlan->is_convert == 2 && isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+    if ($iSyllabusDocumentPlan->is_convert == 2) {
         $link_file = ("../subject/document/" . $iSyllabusDocumentPlan->document_file_new);
         $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"] = $iSyllabusDocumentPlan->document_name_new;
     }
@@ -234,7 +235,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                             if ($is_ebook == 1) {
                                                 echo " <a href='../subject/document/ebook/" . $folder_ebook . "/view.php' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                             } else {
-                                                if(isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
+//                                                if(isset($aut[1]) && $aut[1] == 'hanhdv@scotsenglish.vn') {
                                                     if ($file_ext == "mp4") {
                                                         echo "<a href='/group/view_video.php?id=" . $iDocumentMaterial['id'] . "&t=spd' target='_blank'>
                                                         " . $iDocumentMaterial["name"] . "(video)</a>
@@ -267,9 +268,9 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                                                         echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                                     }
 
-                                                }else {
-                                                    echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
-                                                }
+//                                                }else {
+//                                                    echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+//                                                }
                                             }
                                         } else {
                                             echo " <span>" . $iDocumentMaterial["name"] . "</span></br>";
