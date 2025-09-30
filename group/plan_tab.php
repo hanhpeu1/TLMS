@@ -14,7 +14,7 @@ $checkPermissionConnectAllData = checkPermission("conect_all_data");
 $additionalCondition = "";
 
 //if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
-    $additionalCondition = " AND parent_id IS NULL";
+//    $additionalCondition = " AND parent_id IS NULL";
 //}
 if ($checkPermissionConnectAllData) {
     $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' $additionalCondition order by document_order asc";
