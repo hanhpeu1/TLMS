@@ -12,7 +12,9 @@ observation_list::pageload(1000000);
     <thead>
     <tr>
         <th><?php echo $title_no; ?> </th>
-        <th><?php echo $title_teacher; ?></th>
+        <th><?php echo $title_teacher.' Name'; ?></th>
+        <th><?php echo $title_teacher.' Email'; ?></th>
+        <th><?php echo $title_teacher.' Code'; ?></th>
         <th><?php echo $title_observer; ?></th>
         <th><?php echo $title_observation_template; ?></th>
         <th><?php echo $title_class_name; ?> </th>
@@ -51,8 +53,10 @@ observation_list::pageload(1000000);
         $sql          = "SELECT * FROM fu_user";
         $dataUserList = $database->excute_query_return_array_list($sql);
         $aryUser      = array();
+        $aryCode      = array();
         foreach ($dataUserList as $iUser) {
             $aryUser[$iUser->user_login] = $iUser->user_surname . ' ' . $iUser->user_middlename . ' ' . $iUser->user_givenname;
+            $aryCode[$iUser->user_login] = $iUser->ma_nguoi_dung;
         }
 
         $stt = 0;
@@ -61,7 +65,9 @@ observation_list::pageload(1000000);
             ?>
             <tr>
                 <td class="center"><?php echo ++$stt; ?></td>
-                <td><?php echo $obj->teacher_login . " (" . $aryUser[$obj->teacher_login] . ")"; ?></td>
+                <td><?php echo $aryUser[$obj->teacher_login]; ?> - <?php echo $aryUser[$obj->teacher_login]; ?></td>
+                <td><?php echo $obj->teacher_login; ?></td>
+                <td><?php echo $aryCode[$obj->teacher_login]; ?></td>
                 <td><?php echo $obj->observer_name; ?></td>
                 <td> <?php
                     switch ($obj->observation_template) {

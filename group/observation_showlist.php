@@ -297,7 +297,7 @@ echo $msg;
                 $actual_link = str_replace("export_excel_observation_showlist.php&excel=1", "export_excel_observation_showlist.php?excel=1", $actual_link);
                 ?>
                 <a class="btn-link-add" href='<?php echo $actual_link; ?>'
-                   title='<?php echo _("Export Teacher Quality Report"); ?>'><?php echo "Export Teacher Quality Report"; ?></a>
+                   title='<?php echo _("Export Teacher Quality Report"); ?>'><?php echo "Export Teacher Quality Report"; ?> </a>
 
                 <a class="btn-link-add" href='report.php?campus_id=<?php echo $_REQUEST['campus_id']; ?>'
                    title='<?php echo _("Report Teacher Quality Report"); ?>'><?php echo $title_observation_export; ?></a>
@@ -312,7 +312,9 @@ echo $msg;
             <thead>
             <tr>
                 <th><?php echo $title_no; ?> </th>
-                <th><?php echo $title_teacher; ?></th>
+                <th><?php echo $title_teacher.' Name'; ?></th>
+                <th><?php echo $title_teacher.' Email'; ?></th>
+                <th><?php echo $title_teacher.' Code'; ?></th>
                 <th><?php echo $title_observer; ?></th>
                 <th><?php echo $title_observation_template; ?></th>
                 <th><?php echo $title_class_name; ?> </th>
@@ -357,8 +359,10 @@ echo $msg;
                 $sql          = "SELECT * FROM fu_user";
                 $dataUserList = $database->excute_query_return_array_list($sql);
                 $aryUser      = array();
+                $aryCode      = array();
                 foreach ($dataUserList as $iUser) {
                     $aryUser[$iUser->user_login] = $iUser->user_surname . ' ' . $iUser->user_middlename . ' ' . $iUser->user_givenname;
+                    $aryCode[$iUser->user_login] = $iUser->ma_nguoi_dung;
                 }
 
                 $stt = 0;
@@ -383,7 +387,9 @@ echo $msg;
                     ?>
                     <tr>
                         <td class="center"><?php echo ++$stt; ?></td>
-                        <td><?php echo $obj->teacher_login . " (" . $aryUser[$obj->teacher_login] . ")"; ?></td>
+                        <td><?php echo $obj->teacher_name; ?> - <?php echo $aryUser[$obj->teacher_login]; ?></td>
+                        <td><?php echo $obj->teacher_login; ?></td>
+                        <td><?php echo $aryCode[$obj->teacher_login]; ?></td>
                         <td><?php echo $obj->observer_name; ?></td>
                         <td> <?php
                             switch ($obj->observation_template) {
