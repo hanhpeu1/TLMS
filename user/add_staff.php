@@ -113,6 +113,7 @@ user_edit::pageload();
         var form = document.user_add;
         var user_level = form.user_level.value;
         var user_login = form.user_login.value;
+        var ma_nguoi_dung = form.ma_nguoi_dung.value;
         var user_pass = form.user_pass.value;
         var user_surname = form.user_surname.value;
         var user_givenname = form.user_givenname.value;
@@ -124,6 +125,11 @@ user_edit::pageload();
             if (user_login == "") {
                 alert("You must enter User Login!!!");
                 form.user_login.focus();
+                return false;
+            }
+            if (ma_nguoi_dung == "") {
+                alert("You must enter code staff!!!");
+                form.ma_nguoi_dung.focus();
                 return false;
             }
 
@@ -186,6 +192,12 @@ user_edit::pageload();
             if (user_login == "") {
                 alert("You must enter User Login!!!");
                 form.user_login.focus();
+                return false;
+            }
+
+            if (ma_nguoi_dung == "") {
+                alert("You must enter Code staff!!!");
+                form.ma_nguoi_dung.focus();
                 return false;
             }
 
@@ -333,6 +345,7 @@ user_edit::pageload();
         $styleRequeire = '';
         $renderName    = $htmlRender->name;
         if ($renderName == "user_login" || $renderName == "user_givenname" || $renderName == 'user_surname'
+            || $renderName == "ma_nguoi_dung"
             || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
             || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
             || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate"
@@ -378,6 +391,15 @@ user_edit::pageload();
                     baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->user_login, "", "class='form-control'", "edit");
                 }
                 echo "<span id='fullnameTextLeader' style='font-weight: bold;color:blue;padding-left: 5px;'></span>";
+                break;
+            case 'ma_nguoi_dung':
+                if ($aut[0] != 1) {
+                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "view");
+                    $ma_nguoi_dung = $obj_user->ma_nguoi_dung;
+                    echo "<input type='hidden' name='$renderName' value='ma_nguoi_dung' />";
+                } else {
+                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "edit");
+                }
                 break;
             case 'passport_no':
             case 'legal_documents':

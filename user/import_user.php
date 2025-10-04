@@ -304,7 +304,7 @@ if ($_POST['action'] == 'save') {
                 <?php echo _("Với điều kiện:"); ?>
                 <ul>
                     <li>
-                        <strong><?php echo _("UserType: 1: Staff  ; 2: Teacher"); ?></strong>
+                        <strong><?php echo _("UserType: 1: Staff  ; 2: Teacher; 3: TA"); ?></strong>
                     </li>
                     <li>
                         <strong><?php echo _("StaffType: 1: AS  ; 2: AF ; 3: CM"); ?></strong>

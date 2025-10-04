@@ -167,7 +167,9 @@ function pushError(&$arrs, $region, $center, $teacher, $code, $nationality, $hin
                 <br/>
                 <br/>
 
-                <?php echo _("Ghi chú: Nếu trường hợp user đã tồn tại trên hệ thống. Hệ thống sẽ tự động update lại mã người dùng đó theo email</strong>"); ?>
+                <?php echo _("Ghi chú: Nếu trường hợp user đã tồn tại trên hệ thống. Hệ thống sẽ tự động update lại mã người dùng đó theo email"); ?>
+                <br><?php echo _("Tải file mẫu tại đây: "); ?>
+                <a href="TemplateImportUserCode.xls">tại đây.</a>
                 <br/><br/>
                 <input name="csv" type="file" id="csv"/>
                 <input type="hidden" name="action" value=""/>
