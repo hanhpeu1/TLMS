@@ -113,7 +113,7 @@ user_edit::pageload();
         var form = document.user_add;
         var user_level = form.user_level.value;
         var user_login = form.user_login.value;
-        var ma_nguoi_dung = form.ma_nguoi_dung.value;
+        // var ma_nguoi_dung = form.ma_nguoi_dung.value;
         var user_pass = form.user_pass.value;
         var user_surname = form.user_surname.value;
         var user_givenname = form.user_givenname.value;
