@@ -5,10 +5,11 @@ $aut = getAuthorised();
 //$additionalCondition = "";
 $additionalCondition = "";
 $is_check = true;
-if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
-    $additionalCondition = " AND parent_id IS NULL";
-    $is_check = false;
-}
+//if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+//    $additionalCondition = " AND parent_id IS NULL";
+//    $is_check = false;
+//}
+
 
 $menu_array = array("../", "../subject/subject.showlist.php");
 print_header(array($title_scots, $title_scots, $title_add), 'sortable', $aut[1]);
@@ -60,7 +61,7 @@ if (isset($_POST['action'])) {
                         // code mới
                         $document_file = $new_filename;
                         $is_convert = $objSyllabusDocument->is_convert;
-                        if((in_array(strtolower($ext), array('zip'))) && $is_check) {
+                        if((in_array(strtolower($ext), array('zip'))) && $is_check && $syllabusDocument->document_type == 'materials') {
                             //echo '<pre>'; print_r('Duy'); echo '</pre>';die();
                             $filename_no_ext = pathinfo($original_filename, PATHINFO_FILENAME);
                             $nameNotExtNew        = common::khongdau($filename_no_ext) . "_" . strtotime("now");
