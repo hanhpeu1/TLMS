@@ -17,6 +17,7 @@ user_edit::pageload();
             changeYear: true, yearRange: "1960:2022"
         });
 
+
         $("#start_of_work").datepicker({
             dateFormat: "dd/mm/yy",
             changeMonth: true,
@@ -113,7 +114,7 @@ user_edit::pageload();
         var form = document.user_add;
         var user_level = form.user_level.value;
         var user_login = form.user_login.value;
-        // var ma_nguoi_dung = form.ma_nguoi_dung.value;
+        var ma_nguoi_dung = form.ma_nguoi_dung.value;
         var user_pass = form.user_pass.value;
         var user_surname = form.user_surname.value;
         var user_givenname = form.user_givenname.value;
@@ -127,11 +128,11 @@ user_edit::pageload();
                 form.user_login.focus();
                 return false;
             }
-            // if (ma_nguoi_dung == "") {
-            //     alert("You must enter code staff!!!");
-            //     form.ma_nguoi_dung.focus();
-            //     return false;
-            // }
+            if (ma_nguoi_dung == "") {
+                alert("You must enter code staff!!!");
+                form.ma_nguoi_dung.focus();
+                return false;
+            }
 
             if (user_pass == "") {
                 alert("You must enter Password !!!");
@@ -178,6 +179,7 @@ user_edit::pageload();
             var major = form.major.value;
             var teaching_certificate = form.teaching_certificate.value;
             var campus_in_charge = form.campus_in_charge.value;
+
             if (type_of_teaching_contract == "" || type_of_teaching_contract == 0) {
                 alert("You must enter User type_of_teaching_contract!!!");
                 form.type_of_teaching_contract.focus();
@@ -195,11 +197,11 @@ user_edit::pageload();
                 return false;
             }
 
-            // if (ma_nguoi_dung == "") {
-            //     alert("You must enter Code staff!!!");
-            //     form.ma_nguoi_dung.focus();
-            //     return false;
-            // }
+            if (ma_nguoi_dung == "") {
+                alert("You must enter Code staff!!!");
+                form.ma_nguoi_dung.focus();
+                return false;
+            }
 
             if (user_pass == "") {
                 alert("You must enter Password !!!");
@@ -267,7 +269,7 @@ user_edit::pageload();
                 return false;
             }
         }
-
+        console.log(ma_nguoi_dung,"mã người dùng")
         form.action.value = action;
         form.submit();
     }
