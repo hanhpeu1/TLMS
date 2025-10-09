@@ -17,6 +17,7 @@ user_edit::pageload();
             changeYear: true, yearRange: "1960:2022"
         });
 
+
         $("#start_of_work").datepicker({
             dateFormat: "dd/mm/yy",
             changeMonth: true,
@@ -178,6 +179,8 @@ user_edit::pageload();
             var major = form.major.value;
             var teaching_certificate = form.teaching_certificate.value;
             var campus_in_charge = form.campus_in_charge.value;
+            var ma_nguoi_dung = form.ma_nguoi_dung.value;
+
             if (type_of_teaching_contract == "" || type_of_teaching_contract == 0) {
                 alert("You must enter User type_of_teaching_contract!!!");
                 form.type_of_teaching_contract.focus();
@@ -267,7 +270,7 @@ user_edit::pageload();
                 return false;
             }
         }
-
+        console.log(ma_nguoi_dung,"mã người dùng")
         form.action.value = action;
         form.submit();
     }
