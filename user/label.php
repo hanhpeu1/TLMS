@@ -5,7 +5,7 @@ $fieldCBNVArray[] = (object)array("name" => "staff_type", "label" => $title_staf
 $fieldCBNVArray[] = (object)array("name" => "type_of_teaching_contract", "label" => $title_user_type_of_teaching_contract, "type" => 'text', "edit" => "normal", "list" => "1");
 $fieldCBNVArray[] = (object)array("name" => "start_of_work", "label" => $title_user_start_of_work, "type" => 'text', "edit" => "normal", "list" => "1");
 $fieldCBNVArray[] = (object)array("name" => "user_login", "label" => $title_user_login, "type" => 'text', "edit" => "readonly", "list" => "1");
-$fieldCBNVArray[] = (object)array("name" => "ma_nguoi_dung", "label" => 'Code Staff', "type" => 'text', "edit" => "readonly", "list" => "1");
+//$fieldCBNVArray[] = (object)array("name" => "ma_nguoi_dung", "label" => 'Code Staff', "type" => 'text', "edit" => "readonly", "list" => "1");
 $fieldCBNVArray[] = (object)array("name" => "user_pass", "label" => $title_user_password, "type" => 'password', "edit" => "normal", "list" => "1");
 $fieldCBNVArray[] = (object)array("name" => "user_email", "label" => $title_user_email, "type" => 'text', "edit" => "normal", "list" => "1");
 $fieldCBNVArray[] = (object)array("name" => "user_surname", "label" => $title_user_surname, "type" => 'text', "edit" => "normal", "list" => "1");

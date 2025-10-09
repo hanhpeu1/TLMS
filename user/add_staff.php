@@ -114,7 +114,7 @@ user_edit::pageload();
         var form = document.user_add;
         var user_level = form.user_level.value;
         var user_login = form.user_login.value;
-        var ma_nguoi_dung = form.ma_nguoi_dung.value;
+        // var ma_nguoi_dung = form.ma_nguoi_dung.value;
         var user_pass = form.user_pass.value;
         var user_surname = form.user_surname.value;
         var user_givenname = form.user_givenname.value;
@@ -128,11 +128,11 @@ user_edit::pageload();
                 form.user_login.focus();
                 return false;
             }
-            if (ma_nguoi_dung == "") {
-                alert("You must enter code staff!!!");
-                form.ma_nguoi_dung.focus();
-                return false;
-            }
+            // if (ma_nguoi_dung == "") {
+            //     alert("You must enter code staff!!!");
+            //     form.ma_nguoi_dung.focus();
+            //     return false;
+            // }
 
             if (user_pass == "") {
                 alert("You must enter Password !!!");
@@ -198,11 +198,11 @@ user_edit::pageload();
                 return false;
             }
 
-            if (ma_nguoi_dung == "") {
-                alert("You must enter Code staff!!!");
-                form.ma_nguoi_dung.focus();
-                return false;
-            }
+            // if (ma_nguoi_dung == "") {
+            //     alert("You must enter Code staff!!!");
+            //     form.ma_nguoi_dung.focus();
+            //     return false;
+            // }
 
             if (user_pass == "") {
                 alert("You must enter Password !!!");
@@ -395,15 +395,15 @@ user_edit::pageload();
                 }
                 echo "<span id='fullnameTextLeader' style='font-weight: bold;color:blue;padding-left: 5px;'></span>";
                 break;
-            case 'ma_nguoi_dung':
-                if ($aut[0] != 1) {
-                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "view");
-                    $ma_nguoi_dung = $obj_user->ma_nguoi_dung;
-                    echo "<input type='hidden' name='$renderName' value='ma_nguoi_dung' />";
-                } else {
-                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "edit");
-                }
-                break;
+//            case 'ma_nguoi_dung':
+//                if ($aut[0] != 1) {
+//                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "view");
+//                    $ma_nguoi_dung = $obj_user->ma_nguoi_dung;
+//                    echo "<input type='hidden' name='$renderName' value='ma_nguoi_dung' />";
+//                } else {
+//                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "edit");
+//                }
+//                break;
             case 'passport_no':
             case 'legal_documents':
                 if (!$checkPermissionConnectAllData) {

@@ -3,10 +3,10 @@ include("resource.inc");
 $aut = getAuthorised();
 $additionalCondition = "";
 $is_check = true;
-if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
-    $additionalCondition = " AND parent_id IS NULL";
-    $is_check = false;
-}
+//if (isset($aut[1]) && $aut[1] != 'hanhdv@scotsenglish.vn') {
+//    $additionalCondition = " AND parent_id IS NULL";
+//    $is_check = false;
+//}
 $menu_array = array("../", "../subject/subject.showlist.php");
 print_header(array($title_scots, $title_level, $title_add), 'sortable', $aut[1]);
 checkPermissionAndExit("subject_add");
@@ -31,6 +31,7 @@ if (isset($_POST['action'])) {
     if ($_POST['action'] === 'dosave_document' && isset($_POST['update_plan_document']) && $_POST['update_plan_document'] == 1) {
         $target_dir = 'document/';
         $thongbao = "";
+
         if (!empty($_POST["document_name"])) {
             $total_files = count($_POST["document_name"]);
             for ($key = 0; $key < $total_files; $key++) {
@@ -95,7 +96,7 @@ if (isset($_POST['action'])) {
                         }
                     }
                     $is_convert = null;
-                    if ((in_array(strtolower($ext), array('zip'))) && $is_check) {
+                    if ((in_array(strtolower($ext), array('zip'))) && $is_check && $document_type == 'materials') {
                         $filename_no_ext = pathinfo($original_filename, PATHINFO_FILENAME);
                         $nameNotExtNew = common::khongdau($filename_no_ext) . "_" . strtotime("now");
                         $destinationFolder = '/var/www/html/tlms/subject/document/';
@@ -113,6 +114,29 @@ if (isset($_POST['action'])) {
                         }
                         if (file_exists($zipFilePath)) {
                             unlink($zipFilePath);                // Xóa file zip
+                        }
+                        $htmlFilePath = $extractTo . '/index.html';
+
+                        if (file_exists($htmlFilePath)) {
+                            $htmlContent = file_get_contents($htmlFilePath);
+
+                            // đoạn CSS muốn chèn
+                            $cssToInsert = "
+                                <style>
+                                    .outline-info-panel .notes .notes-text p,
+                                    .outline-info-panel .notes .notes-text span {
+                                        user-select: text !important;
+                                        -webkit-user-select: text !important;
+                                        -moz-user-select: text !important;
+                                    }
+                                </style>
+                                ";
+
+                            // chèn trước </head>
+                            if (strpos($htmlContent, '</head>') !== false) {
+                                $htmlContent = str_replace('</head>', $cssToInsert . "\n</head>", $htmlContent);
+                                file_put_contents($htmlFilePath, $htmlContent);
+                            }
                         }
                         $document_file = $nameNotExtNew . '/index.html';
                         $is_convert = 1;
