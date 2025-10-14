@@ -195,6 +195,7 @@ class observation_edit
         $actual_score = mysql_real_escape_string(trim($_REQUEST['actual_score']));
         $rating = mysql_real_escape_string(trim($_REQUEST['rating']));
         $ranking = mysql_real_escape_string(trim($_REQUEST['ranking']));
+        $ta_email = mysql_real_escape_string(trim($_REQUEST['ta_email']));
         $version = 1;
 
 
@@ -216,7 +217,8 @@ class observation_edit
                               rating,
                               ranking,
                               is_read,
-                              version
+                              version,
+                              ta_email
                     
                 ) VALUES (
                     '$ta_name','$observer_name','$date_observed','$campus_id','$group_id',$observation_type,
@@ -224,7 +226,7 @@ class observation_edit
                     '$professionalism', '$attitude_communication','$language_proficiency',
                     '$support_cooperation', '$student_support', '$strengths',
                     '$areas_of_improvement','$observation_template','$ta_login','$ta_code','$status',
-                    '$observer_login','$total_score','$actual_score','$rating','$ranking','$is_read','$version'
+                    '$observer_login','$total_score','$actual_score','$rating','$ranking','$is_read','$version','$ta_email'
                 )";
             $database->excute_non_query($sql);
             $observationId = mysql_insert_id();

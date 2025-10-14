@@ -568,6 +568,7 @@ if (!empty($_REQUEST['insert'])) {
                 document.getElementById("ta_name").value = ui.item.label;
                 document.getElementById("ta_login").value = ui.item.id;
                 document.getElementById("ta_code").value = ui.item.user_code;
+                document.getElementById("ta_email").value = ui.item.user_email;
                 var taLogin = ui.item.id;
 
                 if (taLogin) {
@@ -775,6 +776,8 @@ if (!empty($_REQUEST['insert'])) {
                            autocomplete="off" required/></td>
                     <input type="hidden" name="ta_login" id="ta_login"
                            value="<?php echo $obiObservation->ta_login ?>"/>
+                    <input type="hidden" name="ta_email" id="ta_email"
+                           value="<?php echo $obiObservation->ta_email ?>"/>
                 </div>
             </div>
             <div class="info-row">
