@@ -75,6 +75,7 @@ class observation
         $db->excute_non_query($strsql);
     }
 
+
     function Load(&$db)
     {
         $tbl_name = $this->tbl_name;
