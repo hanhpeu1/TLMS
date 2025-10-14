@@ -519,8 +519,8 @@ if (!empty($_REQUEST['insert'])) {
 
         function calculateTotal() {
             let total = 0;
-
             scoreInputs.forEach(input => {
+                checkValue(input)
                 total += parseFloat(input.value) || 0;
             });
             totalDisplay.textContent = total;
@@ -738,6 +738,13 @@ if (!empty($_REQUEST['insert'])) {
         }
     }
 
+    function checkValue(el) {
+        if (parseFloat(el.value) > 2) {
+            alert("You must enter Score Valid");
+            el.value = 0;
+        }
+    }
+
 </script>
 
 <form name="ta_report" method='post' class="form_add needs-validation" style="width: 80%!important;">
@@ -899,7 +906,7 @@ if (!empty($_REQUEST['insert'])) {
                 <td class="score-cell">Displays professionalism consistently and does not always adhere to Scots standard. (time, dress code, phone uset, etc.) | Tác phong chưa tốt, chưa tuân thủ đầy đủ tuân thủ quy định Scots.</td>
                 <td class="score-cell">Consistently demonstrates professionalism, maintains positive and approachable demeanor and fully follows Scots standard (dress code, phone use, etc.) | Tuân thủ quy định và đảm bảo công việc thực hiện hiệu quả</td>
                 <td class="content_center">
-                    <input class="form-control score" type="number" name="professionalism" id="professionalism" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" value="<?php echo $obiObservation->professionalism ?>">
+                    <input class="form-control score input_score" type="number" name="professionalism" id="professionalism"  value="<?php echo $obiObservation->professionalism ?>">
                 </td>
             </tr>
             <tr>
@@ -908,7 +915,7 @@ if (!empty($_REQUEST['insert'])) {
                 <td class="score-cell">Generally acceptable but sometimes passive, limited engagement. | Thái độ làm việc nhìn chung chưa tốt, chưa chủ động, nhưng đôi lúc còn thụ động, chưa chủ động cải thiện</td>
                 <td class="score-cell">Positive, receptive to feedback, communicates respectfully with staff and parents | Thái độ làm việc tích cực, tiếp thu và cải thiện. Giao tiếp với nhân sự và phụ huynh đúng mực</td>
                 <td class="content_center">
-                    <input class="form-control score" type="number" name="attitude_communication" id="attitude_communication" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" value="<?php echo $obiObservation->attitude_communication ?>">
+                    <input class="form-control score input_score" type="number" name="attitude_communication" id="attitude_communication"  value="<?php echo $obiObservation->attitude_communication ?>">
                 </td>
             </tr>
             <tr>
@@ -918,7 +925,7 @@ if (!empty($_REQUEST['insert'])) {
                 <td class="score-cell">Limited use of English, unclear pronunciation, frequent errors | Sử dụng tiếng Anh còn hạn chế, phát âm chưa rõ còn nhiều lỗi. Có nỗ lực sử dụng Tiếng Anh với học viên</td>
                 <td class="score-cell">Communicates clearly and appropriately in English, prioritizes use with students | Giao tiếp tự tin, rõi chuẩn và sử dụng Tiếng Anh trong lớp phù hợp. Ưu tiên sử dụng Tiếng Anh với học viên</td>
                 <td class="content_center">
-                    <input class="form-control score" type="number" name="language_proficiency" id="language_proficiency" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" value="<?php echo $obiObservation->language_proficiency ?>">
+                    <input class="form-control score input_score" type="number" name="language_proficiency" id="language_proficiency"  value="<?php echo $obiObservation->language_proficiency ?>">
                 </td>
             </tr>
 
@@ -929,7 +936,7 @@ if (!empty($_REQUEST['insert'])) {
                 <td class="score-cell">Some cooperation but inconsistent and not effective | Có hỗ trợ nhưng chưa xuyên suốt, chưa hiệu quả, chưa chủ động trong tác modelling những không thường xuyên hoặc thiếu tác với AF</td>
                 <td class="score-cell">Proactive and effective cooperation, supports teacher in managing class and weaker students, uses positive language, models appropriate behavior | Có hỗ trợ tốt hơn cho học viên yếu trong lớp. Phối hợp modelling với giáo viên hiệu quả</td>
                 <td class="content_center">
-                    <input class="form-control score" type="number" name="support_cooperation" id="support_cooperation" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" value="<?php echo $obiObservation->support_cooperation ?>">
+                    <input class="form-control score input_score" type="number" name="support_cooperation" id="support_cooperation" value="<?php echo $obiObservation->support_cooperation ?>">
                 </td>
             </tr>
             <tr>
@@ -938,7 +945,7 @@ if (!empty($_REQUEST['insert'])) {
                 <td class="score-cell">Some support but inconsistent, language not always positive, student management during pick-up/drop off and break time needs improvement. | Có hỗ trợ nhưng chưa bao quát hết học viên trong lớp, ngôn ngữ sử dụng chưa tích cực, chưa hiệu quả, quản lý học viên trong lúc đón – trả và ra chơi còn hạn chế</td>
                 <td class="score-cell">Actively supports all students, especially weaker ones, uses positive and encouraging language, proactively manages students during pick-up/drop off and break time | hỗ trợ tất cả học viên, đặc biệt là học viên yếu hoặc cần hỗ trợ thêm, sử dụng ngôn ngữ tích cực, thân thiện, quản lý học viên hiệu quả trong lúc đón – trả và ra chơi.</td>
                 <td class="content_center">
-                    <input class="form-control score" type="number" name="student_support" id="student_support" max="2" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"  value="<?php echo $obiObservation->student_support ?>">
+                    <input class="form-control score input_score" type="number" name="student_support" id="student_support"  value="<?php echo $obiObservation->student_support ?>">
                 </td>
             </tr>
 
