@@ -7,15 +7,13 @@ $menu_array = array("../index.php", "../group/observation_showlist.php");
 print_header(array($title_scots, $title_observation, $title_view), 'sortable', $aut[1]);
 $observationId = mysql_real_escape_string(trim($_REQUEST['id']));
 observation_edit::pageload();
-if (!empty($_REQUEST['insert'])) {
-    $msg = "<span style='color:green;text-align: center;display: block'>Update successful.</span>";
-}
+
 $UserName = $_SESSION['UserName'];
 $sql = "SELECT * FROM fu_user where user_login = '$UserName'";
 $infoUser = $database->excute_query_return_record($sql);
 $userLevel = 1;
-if ($infoUser && $infoUser['user_level'] == 2) {
-    $userLevel = 2;
+if ($infoUser && $infoUser['user_level'] == 3) {
+    $userLevel = 3;
 }
 ?>
 
