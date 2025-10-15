@@ -387,7 +387,7 @@ echo $msg;
                     ?>
                     <tr>
                         <td class="center"><?php echo ++$stt; ?></td>
-                        <td><?php echo $obj->teacher_name; ?> - <?php echo $aryUser[$obj->teacher_login]; ?></td>
+                        <td><?php echo $aryUser[$obj->teacher_login]; ?></td>
                         <td><?php echo $obj->teacher_login; ?></td>
                         <td><?php echo $aryCode[$obj->teacher_login]; ?></td>
                         <td><?php echo $obj->observer_name; ?></td>
