@@ -211,9 +211,6 @@ echo $msg;
             <li><a name="tab4" id="tab4"
                    href="javascript:doSelected(4);"><span><?php echo $title_teacher; ?><br>&nbsp;</span></a>
             </li>
-            <li><a name="tab8" id="tab8"
-                   href="javascript:doSelected(8);"><span><?php echo $title_ta; ?><br>&nbsp;</span></a>
-            </li>
 
             <li><a name="tab5" id="tab5"
                    href="javascript:doSelected(5);"><span><?php echo $title_observation; ?><br>&nbsp;</span></a>
