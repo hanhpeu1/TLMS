@@ -39,7 +39,7 @@ class user
         = array(
             "user_login", "staff_type", "user_pass", "user_level", "user_surname", "user_middlename", "user_givenname", "user_code", "user_DOB", "user_email", "user_address", "gender", 'user_image', 'user_telephone',
             "is_delete", "nick_name", "nationality", "passport_no", "qegree_qualification", "major", "type_of_contract", "legal_documents",  "teaching_apability", "available_teaching_days",
-            "type_of_teaching_contract", "start_of_work", "teaching_certificate", "campus_in_charge"
+            "type_of_teaching_contract", "start_of_work", "teaching_certificate", "campus_in_charge","ma_nguoi_dung"
         );
 
     function user($user_login = 0)

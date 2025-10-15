@@ -21,3 +21,4 @@ $fieldCBNVArray[] = (object)array("name" => "legal_documents", "label" => $title
 $fieldCBNVArray[] = (object)array("name" => "qegree_qualification", "label" => $title_user_qegree_qualification, "type" => 'text', "edit" => "normal", "list" => "1");
 $fieldCBNVArray[] = (object)array("name" => "major", "label" => $title_user_major, "type" => 'text', "edit" => "normal", "list" => "1");
 $fieldCBNVArray[] = (object)array("name" => "teaching_certificate", "label" => $title_user_teaching_certificate, "type" => 'text', "edit" => "normal", "list" => "1");
+

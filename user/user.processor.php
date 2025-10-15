@@ -174,13 +174,11 @@ class user_edit
     function pageload($user_type = null)
     {
         global $login, $role, $database, $obj_user;
-
         $role->tableName  = "fu_user_level";
         $role->fieldName  = "name";
         $role->fieldValue = "number";
         $role->getList($database);
         $obj_user = new user();
-
         $login = get_form_var('login', 'string');
         if (!isset($login) or (strlen($login) == 0)) {
             $login = $_POST['user_login'];
@@ -209,7 +207,6 @@ class user_edit
 
     function dosave_user_staff($user_type = null)
     {
-
         global $database, $obj_user, $msg;
         $login         = get_form_var('user_login', 'string');
         $imageFileLink = "";
@@ -221,7 +218,8 @@ class user_edit
             $imageFileLink = "images/" . $file['name'];
         }
         $user_email = $_POST["user_email"];
-        $sql        = "select * from fu_user where user_login='$login' or user_email = '$user_email'";
+        $ma_nguoi_dung = $_POST["ma_nguoi_dung"];
+        $sql        = "select * from fu_user where user_login='$login' or user_email = '$user_email' or ma_nguoi_dung = '$ma_nguoi_dung'";
         $userInfo   = $database->excute_query_return_record($sql);
         if (!empty($userInfo) && $_POST["isInsert"] == 1) {
             $msg = _("<span style='color:red'>Tài khoản này đã tồn tại, không thể tạo mới</span>");
