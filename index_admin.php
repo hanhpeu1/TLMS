@@ -155,6 +155,9 @@ if ($aut[0] > 0) {
                                             <a href="group/observation_showlist.php"><?php echo $title_index_admin_Manage_Quality; ?></a>
                                         </li>
                                         <li>
+                                            <a href="group/observation_showlist_ta.php"><?php echo 'Manage TA Quality'; ?></a>
+                                        </li>
+                                        <li>
                                             <a href="group/attend_teacher_showlist.php"><?php echo "Visit Campus Report"; ?></a>
                                         </li>
                                         <li>
