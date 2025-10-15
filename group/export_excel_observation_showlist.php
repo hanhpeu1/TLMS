@@ -1,8 +1,17 @@
 <?php
 include "observation.processor.php";
+
+// HTTP headers for Excel export
 header('Content-type: text/html; charset=UTF-8');
 header("Content-Type: application/vnd.ms-excel");
 header("Content-Disposition: attachment; filename=Observation_List.xls");
+header("Pragma: public");
+header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
+header("Expires: 0");
+
+// Add UTF-8 BOM to ensure Excel detects encoding correctly (fixes Vietnamese font issues)
+echo "\xEF\xBB\xBF";
+
 $aut        = getAuthorised();
 checkPermissionAndExit("group_view_list");
 observation_list::pageload(1000000);
