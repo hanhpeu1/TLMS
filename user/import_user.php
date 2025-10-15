@@ -28,84 +28,91 @@ function chuanhoa($content)
     return $matches[0];
 }
 
-$fileType         = 'Excel5';
-$fileName         = 'testFile.xls';
-$objReader        = PHPExcel_IOFactory::createReader($fileType);
-$thongbao         = "";
-$login            = "";
-$sql              = "SELECT role_id FROM dra_t1_user_role WHERE user_login = '" . trim(($aut[1])) . "'";
+$fileType = 'Excel5';
+$fileName = 'testFile.xls';
+$objReader = PHPExcel_IOFactory::createReader($fileType);
+$thongbao = "";
+$login = "";
+$sql = "SELECT role_id FROM dra_t1_user_role WHERE user_login = '" . trim(($aut[1])) . "'";
 $ds_role_one_user = $database->excute_query_return_array_list($sql);
-$UserName         = $_SESSION['UserName'];
+$UserName = $_SESSION['UserName'];
 if ($_POST['action'] == 'save') {
-    $filename_up     = $_REQUEST["filename"];
-    $objPHPExcel     = $objReader->load("newuser/$filename_up");
-    $sheetNames      = $objPHPExcel->getSheetNames();
-    $worksheet       = $objPHPExcel->setActiveSheetIndex(0);
-    $objWorksheet    = $objPHPExcel->getActiveSheet();
-    $highestRow      = $objWorksheet->getHighestRow();
-    $first_col       = 0;
-    $first_row       = 2;
-    $number_col      = 10;
-    $current_col     = $first_col;
-    $current_row     = $first_row;
+    $filename_up = $_REQUEST["filename"];
+    $objPHPExcel = $objReader->load("newuser/$filename_up");
+    $sheetNames = $objPHPExcel->getSheetNames();
+    $worksheet = $objPHPExcel->setActiveSheetIndex(0);
+    $objWorksheet = $objPHPExcel->getActiveSheet();
+    $highestRow = $objWorksheet->getHighestRow();
+    $first_col = 0;
+    $first_row = 2;
+    $number_col = 10;
+    $current_col = $first_col;
+    $current_row = $first_row;
     $current_session = $worksheet->getCellByColumnAndRow($first_col, $first_row)->getValue();
-    $i               = 0;
+    $i = 0;
 
     do {
         $i++;
-        $UserType       = $worksheet->getCellByColumnAndRow($current_col, $current_row)->getValue();
-        $StaffType      = $worksheet->getCellByColumnAndRow($current_col + 1, $current_row)->getValue();
-        $UserLogin      = $worksheet->getCellByColumnAndRow($current_col + 2, $current_row)->getValue();
-        $Password       = $worksheet->getCellByColumnAndRow($current_col + 3, $current_row)->getValue();
-        $Email          = $worksheet->getCellByColumnAndRow($current_col + 4, $current_row)->getValue();
-        $Surname        = $worksheet->getCellByColumnAndRow($current_col + 5, $current_row)->getValue();
-        $MiddleName     = $worksheet->getCellByColumnAndRow($current_col + 6, $current_row)->getValue();
-        $GivenName      = $worksheet->getCellByColumnAndRow($current_col + 7, $current_row)->getValue();
-        $Sex            = $worksheet->getCellByColumnAndRow($current_col + 8, $current_row)->getValue();
-        $DateOfBirth    = $worksheet->getCellByColumnAndRow($current_col + 9, $current_row)->getValue();
-        $Phone          = $worksheet->getCellByColumnAndRow($current_col + 10, $current_row)->getValue();
+        $UserType = $worksheet->getCellByColumnAndRow($current_col, $current_row)->getValue();
+        $StaffType = $worksheet->getCellByColumnAndRow($current_col + 1, $current_row)->getValue();
+        $UserLogin = $worksheet->getCellByColumnAndRow($current_col + 2, $current_row)->getValue();
+        $Password = $worksheet->getCellByColumnAndRow($current_col + 3, $current_row)->getValue();
+        $Email = $worksheet->getCellByColumnAndRow($current_col + 4, $current_row)->getValue();
+        $Surname = $worksheet->getCellByColumnAndRow($current_col + 5, $current_row)->getValue();
+        $MiddleName = $worksheet->getCellByColumnAndRow($current_col + 6, $current_row)->getValue();
+        $GivenName = $worksheet->getCellByColumnAndRow($current_col + 7, $current_row)->getValue();
+        $Sex = $worksheet->getCellByColumnAndRow($current_col + 8, $current_row)->getValue();
+        $DateOfBirth = $worksheet->getCellByColumnAndRow($current_col + 9, $current_row)->getValue();
+        $Phone = $worksheet->getCellByColumnAndRow($current_col + 10, $current_row)->getValue();
         $TypeOfContract = $worksheet->getCellByColumnAndRow($current_col + 11, $current_row)->getValue();
-        $WorkLocation   = $worksheet->getCellByColumnAndRow($current_col + 12, $current_row)->getValue();
+        $WorkLocation = $worksheet->getCellByColumnAndRow($current_col + 12, $current_row)->getValue();
+        $code = $worksheet->getCellByColumnAndRow($current_col + 13, $current_row)->getValue();
 
-
-        $current_row     = get_next_row($current_session, $current_col, $current_row, $worksheet);
-        $last_row        = $current_row;
-        $UserType        = mysql_real_escape_string(trim($UserType));
-        $StaffType       = mysql_real_escape_string(trim($StaffType));
-        $UserLogin       = mysql_real_escape_string(trim($UserLogin));
-        $Password        = mysql_real_escape_string(trim($Password));
-        $Password        = md5($Password);
-        $Email           = mysql_real_escape_string(trim($Email));
-        $Surname         = mysql_real_escape_string(trim($Surname));
-        $MiddleName      = mysql_real_escape_string(trim($MiddleName));
-        $GivenName       = mysql_real_escape_string($GivenName);
-        $Sex             = mysql_real_escape_string($Sex);
-        $DateOfBirth     = mysql_real_escape_string($DateOfBirth);
-        $DateOfBirth            = common::ConvertDateXuoi($DateOfBirth);
-        $Phone           = mysql_real_escape_string($Phone);
-        $TypeOfContract  = mysql_real_escape_string($TypeOfContract);
-        $WorkLocation    = mysql_real_escape_string($WorkLocation);
+        $current_row = get_next_row($current_session, $current_col, $current_row, $worksheet);
+        $last_row = $current_row;
+        $UserType = mysql_real_escape_string(trim($UserType));
+        $StaffType = mysql_real_escape_string(trim($StaffType));
+        $UserLogin = mysql_real_escape_string(trim($UserLogin));
+        $Password = mysql_real_escape_string(trim($Password));
+        $Password = md5($Password);
+        $Email = mysql_real_escape_string(trim($Email));
+        $Surname = mysql_real_escape_string(trim($Surname));
+        $MiddleName = mysql_real_escape_string(trim($MiddleName));
+        $GivenName = mysql_real_escape_string($GivenName);
+        $Sex = mysql_real_escape_string($Sex);
+        $DateOfBirth = mysql_real_escape_string($DateOfBirth);
+        $DateOfBirth = common::ConvertDateXuoi($DateOfBirth);
+        $Phone = mysql_real_escape_string($Phone);
+        $TypeOfContract = mysql_real_escape_string($TypeOfContract);
+        $WorkLocation = mysql_real_escape_string($WorkLocation);
         $aryWorkLocation = explode(",", $WorkLocation);
+        $code = mysql_real_escape_string($code);
 
         $TypeOfContractInsert = $TypeOfContract == 1 ? "full_time" : "part_time";
 
         $duplicationUser = "";
 
-        $sql             = "SELECT user_login FROM fu_user WHERE user_login = '$UserLogin'";
+        $sql = "SELECT user_login, ma_nguoi_dung FROM fu_user WHERE user_login = '$UserLogin' or ma_nguoi_dung = '$code'";
         $duplicationUser = $database->excute_query_get_one_result($sql);
         if ($duplicationUser != "") {
-            $thongbao = $thongbao . sprintf(_("<p style ='color:red;'>%s - Người dùng có tên đăng nhập <b>%s</b> đã tồn tại trên hệ thống.</p><br>"), $i, $UserLogin);
+            $thongbao .= sprintf(
+                    _("<p style='color:red;'>%s - Người dùng có tên đăng nhập <b>%s</b> hoặc mã người dùng <b>%s</b> đã tồn tại trên hệ thống.</p><br>"),
+                    $i,
+                    $UserLogin,
+                    $code
+            );
+
         } else {
 
-            $sql = "INSERT INTO fu_user(staff_type, user_level, user_code, user_login,user_pass, user_email, user_surname, user_middlename, user_givenname, gender, user_DOB, user_telephone, type_of_contract)"
-                . " VALUES('$UserType', '$UserType', '$UserLogin', '$UserLogin', '$Password', '$Email', '$Surname', '$MiddleName',"
-                . " '$GivenName', '$Sex', '$DateOfBirth', '$Phone', '$TypeOfContractInsert')";
+            $sql = "INSERT INTO fu_user(staff_type, user_level, user_code, user_login,user_pass, user_email, user_surname, user_middlename, user_givenname, gender, user_DOB, user_telephone, type_of_contract,ma_nguoi_dung)"
+                    . " VALUES('$UserType', '$UserType', '$UserLogin', '$UserLogin', '$Password', '$Email', '$Surname', '$MiddleName',"
+                    . " '$GivenName', '$Sex', '$DateOfBirth', '$Phone', '$TypeOfContractInsert','$code')";
             $database->excute_non_query($sql);
             $sql = "delete from fu_user_campus where user_login = '$UserLogin'";
             $database->excute_non_query($sql);
             foreach ($aryWorkLocation as $icampus) {
                 $campusID = $database->excute_query_get_one_result("select id from fu_campus where campus_code = '$icampus'");
-                $sql      = "insert into fu_user_campus(campus_id,user_login)
+                $sql = "insert into fu_user_campus(campus_id,user_login)
                 values('$campusID','$UserLogin') ON DUPLICATE KEY UPDATE campus_id = $campusID";
                 $database->excute_non_query($sql);
             }
@@ -148,18 +155,18 @@ if ($_POST['action'] == 'save') {
                 exit;
             }
         }
-        $objPHPExcel     = $objReader->load("newuser/$name");
-        $sheetNames      = $objPHPExcel->getSheetNames();
-        $worksheet       = $objPHPExcel->setActiveSheetIndex(0);
-        $objWorksheet    = $objPHPExcel->getActiveSheet();
-        $highestRow      = $objWorksheet->getHighestRow();
-        $first_col       = 0;
-        $first_row       = 2;
-        $number_col      = 10;
-        $current_col     = $first_col;
-        $current_row     = $first_row;
+        $objPHPExcel = $objReader->load("newuser/$name");
+        $sheetNames = $objPHPExcel->getSheetNames();
+        $worksheet = $objPHPExcel->setActiveSheetIndex(0);
+        $objWorksheet = $objPHPExcel->getActiveSheet();
+        $highestRow = $objWorksheet->getHighestRow();
+        $first_col = 0;
+        $first_row = 2;
+        $number_col = 10;
+        $current_col = $first_col;
+        $current_row = $first_row;
         $current_session = $worksheet->getCellByColumnAndRow($first_col, $first_row)->getValue();
-        $i               = 0;
+        $i = 0;
         ?>
         <table>
             <tr>
@@ -177,99 +184,105 @@ if ($_POST['action'] == 'save') {
                 <th style="width: 5%;"><?php echo _("Phone"); ?></th>
                 <th style="width: 5%;"><?php echo _("TypeOfContract"); ?></th>
                 <th style="width: 5%;"><?php echo _("WorkLocation"); ?></th>
+                <th style="width: 5%;"><?php echo 'Mã người dùng'; ?></th>
             </tr>
 
             <?php
             do {
-                $i++;
-                $UserType       = $worksheet->getCellByColumnAndRow($current_col, $current_row)->getValue();
-                $StaffType      = $worksheet->getCellByColumnAndRow($current_col + 1, $current_row)->getValue();
-                $UserLogin      = $worksheet->getCellByColumnAndRow($current_col + 2, $current_row)->getValue();
-                $Password       = $worksheet->getCellByColumnAndRow($current_col + 3, $current_row)->getValue();
-                $Email          = $worksheet->getCellByColumnAndRow($current_col + 4, $current_row)->getValue();
-                $Surname        = $worksheet->getCellByColumnAndRow($current_col + 5, $current_row)->getValue();
-                $MiddleName     = $worksheet->getCellByColumnAndRow($current_col + 6, $current_row)->getValue();
-                $GivenName      = $worksheet->getCellByColumnAndRow($current_col + 7, $current_row)->getValue();
-                $Sex            = $worksheet->getCellByColumnAndRow($current_col + 8, $current_row)->getValue();
-                $DateOfBirth    = $worksheet->getCellByColumnAndRow($current_col + 9, $current_row)->getValue();
-                $Phone          = $worksheet->getCellByColumnAndRow($current_col + 10, $current_row)->getValue();
-                $TypeOfContract = $worksheet->getCellByColumnAndRow($current_col + 11, $current_row)->getValue();
-                $WorkLocation   = $worksheet->getCellByColumnAndRow($current_col + 12, $current_row)->getValue();
+            $i++;
+            $UserType = $worksheet->getCellByColumnAndRow($current_col, $current_row)->getValue();
+            $StaffType = $worksheet->getCellByColumnAndRow($current_col + 1, $current_row)->getValue();
+            $UserLogin = $worksheet->getCellByColumnAndRow($current_col + 2, $current_row)->getValue();
+            $Password = $worksheet->getCellByColumnAndRow($current_col + 3, $current_row)->getValue();
+            $Email = $worksheet->getCellByColumnAndRow($current_col + 4, $current_row)->getValue();
+            $Surname = $worksheet->getCellByColumnAndRow($current_col + 5, $current_row)->getValue();
+            $MiddleName = $worksheet->getCellByColumnAndRow($current_col + 6, $current_row)->getValue();
+            $GivenName = $worksheet->getCellByColumnAndRow($current_col + 7, $current_row)->getValue();
+            $Sex = $worksheet->getCellByColumnAndRow($current_col + 8, $current_row)->getValue();
+            $DateOfBirth = $worksheet->getCellByColumnAndRow($current_col + 9, $current_row)->getValue();
+            $Phone = $worksheet->getCellByColumnAndRow($current_col + 10, $current_row)->getValue();
+            $TypeOfContract = $worksheet->getCellByColumnAndRow($current_col + 11, $current_row)->getValue();
+            $WorkLocation = $worksheet->getCellByColumnAndRow($current_col + 12, $current_row)->getValue();
+            $code = $worksheet->getCellByColumnAndRow($current_col + 13, $current_row)->getValue();
 
 
-                $current_row    = get_next_row($current_session, $current_col, $current_row, $worksheet);
-                $last_row       = $current_row;
-                $UserType       = mysql_real_escape_string(trim($UserType));
-                $StaffType      = mysql_real_escape_string(trim($StaffType));
-                $UserLogin      = mysql_real_escape_string(trim($UserLogin));
-                $Password       = mysql_real_escape_string(trim($Password));
-                $Email          = mysql_real_escape_string(trim($Email));
-                $Surname        = mysql_real_escape_string(trim($Surname));
-                $MiddleName     = mysql_real_escape_string(trim($MiddleName));
-                $GivenName      = mysql_real_escape_string($GivenName);
-                $Sex            = mysql_real_escape_string($Sex);
-                $DateOfBirth    = mysql_real_escape_string($DateOfBirth);
-                $Phone          = mysql_real_escape_string($Phone);
-                $TypeOfContract = mysql_real_escape_string($TypeOfContract);
-                $WorkLocation   = mysql_real_escape_string($WorkLocation);
-
-                ?>
-                <tr>
-                    <td><?php echo $i; ?></td>
-                    <td><?php
-                        switch ($UserType) {
-                            case 1:
-                                echo "Staff";
-                                break;
-                            case 2:
-                                echo "Teacher";
-                                break;
-                            default:
-                                return "N/A";
-                        }
-                        ?></td>
-                    <td><?php  
-                        switch ($StaffType) {
-                            case 1:
-                                echo "AS";
-                                break;
-                            case 2:
-                                echo "AF";
-                                break;
-                            case 3:
-                                echo "CM";
-                                break;
-                            default:
-                                return "N/A";
-                        }
-                        ?></td>
-                    <td><?php echo $UserLogin; ?></td>
-                    <td><?php echo $Password; ?></td>
-                    <td><?php echo $Email; ?></td>
-                    <td><?php echo $Surname; ?></td>
-                    <td><?php echo $MiddleName; ?></td>
-                    <td><?php echo $GivenName; ?></td>
-                    <td><?php echo $Sex == 1 ? "Nam" : "Nữ"; ?></td>
-                    <td><?php echo $DateOfBirth; ?></td>
-                    <td><?php echo $Phone; ?></td>
-                    <td><?php
-                        switch ($TypeOfContract) {
-                            case 1:
-                                echo "Full-time";
-                                break;
-                            case 2:
-                                echo "Part-time";
-                                break;
-
-                            default:
-                                return "N/A";
-                        }
-                        ?></td>
-                    <td><?php echo $WorkLocation; ?></td>
-                </tr>
-                <?php
-            } while ($current_row > 0);
+            $current_row = get_next_row($current_session, $current_col, $current_row, $worksheet);
+            $last_row = $current_row;
+            $UserType = mysql_real_escape_string(trim($UserType));
+            $StaffType = mysql_real_escape_string(trim($StaffType));
+            $UserLogin = mysql_real_escape_string(trim($UserLogin));
+            $Password = mysql_real_escape_string(trim($Password));
+            $Email = mysql_real_escape_string(trim($Email));
+            $Surname = mysql_real_escape_string(trim($Surname));
+            $MiddleName = mysql_real_escape_string(trim($MiddleName));
+            $GivenName = mysql_real_escape_string($GivenName);
+            $Sex = mysql_real_escape_string($Sex);
+            $DateOfBirth = mysql_real_escape_string($DateOfBirth);
+            $Phone = mysql_real_escape_string($Phone);
+            $TypeOfContract = mysql_real_escape_string($TypeOfContract);
+            $WorkLocation = mysql_real_escape_string($WorkLocation);
+            $code = mysql_real_escape_string($code);
             ?>
+            <tr>
+                <td><?php echo $i; ?></td>
+                <td><?php
+                    switch ($UserType) {
+                        case 1:
+                            echo "Staff";
+                            break;
+                        case 2:
+                            echo "Teacher";
+                            break;
+
+                        case 3:
+                            echo "TA";
+                            break;
+                        default:
+                            return "N/A";
+                    }
+                    ?></td>
+                <td><?php
+                    switch ($StaffType) {
+                        case 1:
+                            echo "AS";
+                            break;
+                        case 2:
+                            echo "AF";
+                            break;
+                        case 3:
+                            echo "CM";
+                            break;
+                        default:
+                            return "N/A";
+                    }
+                    ?></td>
+                <td><?php echo $UserLogin; ?></td>
+                <td><?php echo $Password; ?></td>
+                <td><?php echo $Email; ?></td>
+                <td><?php echo $Surname; ?></td>
+                <td><?php echo $MiddleName; ?></td>
+                <td><?php echo $GivenName; ?></td>
+                <td><?php echo $Sex == 1 ? "Nam" : "Nữ"; ?></td>
+                <td><?php echo $DateOfBirth; ?></td>
+                <td><?php echo $Phone; ?></td>
+                <td><?php
+                    switch ($TypeOfContract) {
+                        case 1:
+                            echo "Full-time";
+                            break;
+                        case 2:
+                            echo "Part-time";
+                            break;
+
+                        default:
+                            return "N/A";
+                    }
+                    ?></td>
+                <td><?php echo $WorkLocation; ?></td>
+                <td><?php echo $code; ?></td>
+                <?php
+                } while ($current_row > 0);
+                ?>
             <tr>
                 <td colspan="8">
                     <form action="" method="post" enctype="multipart/form-data" name="form2" id="form2">

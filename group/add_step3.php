@@ -93,7 +93,7 @@ $taList    = $database->excute_query_return_array_list("SELECT * FROM fu_user u 
             });
 
             $("#ta_name").autocomplete({
-                source: 'searchTA.php?campusID=<?php echo $obj_group->campus_id ?>',
+                source: 'search_teaching_assistant.php?campusID=<?php echo $obj_group->campus_id ?>',
                 select: function (event, ui) {
                     document.getElementById("ta_name").value = ui.item.full_name;
                     document.getElementById("ta_login").value = ui.item.id;
