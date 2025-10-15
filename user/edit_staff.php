@@ -623,7 +623,7 @@ $login = get_form_var('login', 'string');
                 teachingRow.style.display = 'none';
             }
 
-            // Ẩn available_teaching_days nếu không có checked
+
             var availableRow = document.querySelector('div.mb-3.row:has(input[name="available_teaching_days[]"])');
             if (availableRow && !document.querySelector('input[name="available_teaching_days[]"]:checked')) {
                 availableRow.style.display = 'none';
