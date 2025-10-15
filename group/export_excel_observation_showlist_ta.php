@@ -117,7 +117,7 @@ observation_list_ta::pageload(1000000);
         <tr>
             <td class="center"><?php echo ++$stt; ?></td>
             <td><?php echo htmlspecialchars($obj->ta_name, ENT_QUOTES, 'UTF-8'); ?></td>
-            <td><?php echo htmlspecialchars($obj->ta_login, ENT_QUOTES, 'UTF-8'); ?></td>
+            <td><?php echo htmlspecialchars($obj->ta_email, ENT_QUOTES, 'UTF-8'); ?></td>
             <td><?php echo htmlspecialchars($aryCode[$obj->ta_login], ENT_QUOTES, 'UTF-8'); ?></td>
             <td><?php echo htmlspecialchars($obj->observer_name, ENT_QUOTES, 'UTF-8'); ?></td>
             <td><?php echo $template; ?></td>
