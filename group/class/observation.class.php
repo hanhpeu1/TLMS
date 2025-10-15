@@ -5,6 +5,7 @@ class observation
 
     //Buoc 1: Liet Ke Ten Bang va Khoa
     var $tbl_name = "observation_teacher";
+    var $tbl_ta = "observation_ta";
     var $key = "id";
     var $isInsert = "1";
     var $id = null;
@@ -65,6 +66,15 @@ class observation
         $strsql   = "DELETE FROM $tbl_name WHERE `$key` = " . $db->Quote($keyValue);
         $db->excute_non_query($strsql);
     }
+    function Delete_ta(&$db)
+    {
+        $tbl_ta = $this->tbl_ta;
+        $key      = $this->key;
+        $keyValue = $this->$key;
+        $strsql   = "DELETE FROM $tbl_ta WHERE `$key` = " . $db->Quote($keyValue);
+        $db->excute_non_query($strsql);
+    }
+
 
     function Load(&$db)
     {
@@ -104,6 +114,87 @@ class observation
         $aliasOfPages = 0;
         $ds           = array();
         $strsql       = " FROM observation_teacher WHERE 1=1 ";
+
+        if (is_array($Cretiria)) {
+            for ($i = 0, $n = count($Cretiria); $i < $n; $i++) {
+                $obj_Cretiria = &$Cretiria[$i];
+                $Type         = $obj_Cretiria->Type;
+                $Fieldtitle   = $obj_Cretiria->FieldName;
+                $FieldValue   = $obj_Cretiria->FieldValue;
+                if (($FieldValue != null) && ($FieldValue != "") && ($FieldValue != "null")) {
+                    if (($Type == '') || ($Type == 'eq'))
+                        $strsql .= " AND  $Fieldtitle  = '$FieldValue' ";
+                    if ($Type == "gt")
+                        $strsql .= " AND  $Fieldtitle  >= $FieldValue ";
+                    if ($Type == "lt")
+                        $strsql .= " AND  $Fieldtitle  <= $FieldValue ";
+                    if ($Type == "like")
+                        $strsql .= " AND  $Fieldtitle  like '%$FieldValue%' ";
+                    if ($Type == "IN")
+                        $strsql .= " AND  $Fieldtitle  IN ($FieldValue) ";
+                    if ($Type == "NOT IN")
+                        $strsql .= " AND  $Fieldtitle  NOT IN ($FieldValue) ";
+                    if ($Type == "<>")
+                        $strsql .= " AND  $Fieldtitle  <> '$FieldValue' ";
+                }
+            }
+        }
+
+        if ((is_array($Cretiria_OR) && count($Cretiria_OR) > 0)) {
+            $strsql_OR = "";
+            for ($i = 0, $n = count($Cretiria_OR); $i < $n; $i++) {
+                $obj_Cretiria = &$Cretiria_OR[$i];
+                $Type         = $obj_Cretiria->Type;
+                $Fieldtitle   = $obj_Cretiria->FieldName;
+                $FieldValue   = $obj_Cretiria->FieldValue;
+
+                if (($FieldValue != null) && ($FieldValue != "") && ($FieldValue != "null")) {
+                    if ($i > 0)
+                        $strsql_OR .= " OR ";
+                    if (($Type == '') || ($Type == 'eq'))
+                        $strsql_OR .= "  $Fieldtitle  = $FieldValue ";
+                    if ($Type == "gt")
+                        $strsql_OR .= " $Fieldtitle  >= $FieldValue ";
+                    if ($Type == "lt")
+                        $strsql_OR .= "  $Fieldtitle  <= $FieldValue ";
+                    if ($Type == "like")
+                        $strsql_OR .= " $Fieldtitle  like N'%$FieldValue%' ";
+                }
+            }
+            if ($strsql_OR)
+                $strsql .= " AND ($strsql_OR) ";
+        }
+
+
+        if ($OrderBy != '') {
+            $strsql .= " ORDER BY $OrderBy ";
+        }
+        $NumberOfPages = $db->excute_query_get_one_result("SELECT Count(*)" . $strsql);
+        $total_number  = $NumberOfPages;
+        if ($NumOfItemsPerPage > 0) {
+            $NumberOfPages = floor($NumberOfPages / $NumOfItemsPerPage) + 1;
+
+            $offset = ($PageNo <= 0 ? 0 : ($PageNo - 1)) * $NumOfItemsPerPage;
+            $limit  = $NumOfItemsPerPage;
+            if ($offset == 0)
+                $strsql .= " LIMIT $limit";
+            else
+                $strsql .= " LIMIT $offset, $limit";
+        }
+        if (!$strFields)
+            $strFields = "*";
+        if (!empty($teacher)) {
+            $strFields = "observation_teacher.*";
+        }
+        $strsql = "SELECT $strFields " . $strsql;
+        $ds     = $db->excute_query_return_array_list($strsql);
+    }
+    function GetListTa($strFields = "*", $fu_group = "fu_user", $Cretiria = "", $Cretiria_OR = "", $OrderBy = '', $NumOfItemsPerPage = 0, $PageNo = 0, &$NumberOfPages, &$ds, &$db, &$total_number)
+    {
+        global $aut;
+        $aliasOfPages = 0;
+        $ds           = array();
+        $strsql       = " FROM observation_ta WHERE 1=1 ";
 
         if (is_array($Cretiria)) {
             for ($i = 0, $n = count($Cretiria); $i < $n; $i++) {

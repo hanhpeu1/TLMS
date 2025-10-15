@@ -315,27 +315,27 @@ $login = get_form_var('login', 'string');
         $styleRequeire = '';
         $renderName    = $htmlRender->name;
         if ($renderName == "user_login" || $renderName == "user_givenname" || $renderName == 'user_surname'
-            || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
-            || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
-            || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate" || $renderName == "user_DOB"
-            || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days"
+                || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
+                || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
+                || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate" || $renderName == "user_DOB"
+                || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days"
         ) {
             $styleRequeire = "<span style='color:red'> (*) </span>";
         }
 
         $styleLevel = $obj_user->user_level == 1 && (
-            $htmlRender->name == 'nationality' || $htmlRender->name == 'passport_no' || $htmlRender->name == 'nick_name' || $htmlRender->name == 'qegree_qualification'
+                $htmlRender->name == 'nationality' || $htmlRender->name == 'passport_no' || $htmlRender->name == 'nick_name' || $htmlRender->name == 'qegree_qualification'
         ) ? " style='display:none;' " : "";
 
         $styleRow = (($obj_user->user_level == 2 && $htmlRender->name == "staff_type")
-            || ($obj_user->user_level == 1 && ($htmlRender->name == "type_of_teaching_contract" || $htmlRender->name == "start_of_work"
-                    || $htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
-                    || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_image"
-                ))
-        || ($obj_user->user_level == 2 && ($obj_user->type_of_teaching_contract == 5 || $obj_user->type_of_teaching_contract == 6 || $obj_user->type_of_teaching_contract == 7) && ($htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
-                    || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_DOB"))
+                || ($obj_user->user_level == 1 && ($htmlRender->name == "type_of_teaching_contract" || $htmlRender->name == "start_of_work"
+                                || $htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
+                                || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_image"
+                        ))
+                || ($obj_user->user_level == 2 && ($obj_user->type_of_teaching_contract == 5 || $obj_user->type_of_teaching_contract == 6 || $obj_user->type_of_teaching_contract == 7) && ($htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
+                                || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_DOB"))
         )
-            ? "style='display: none;'" : "";
+                ? "style='display: none;'" : "";
         echo "<div  id = 'row-$htmlRender->name' $styleRow class='mb-3 row'><label for='' class='col-sm-3 col-form-label'>" . $htmlRender->label . $styleRequeire . "</label>";
         echo "<div class='col-sm-9'>";
         switch ($htmlRender->name) {
@@ -344,10 +344,10 @@ $login = get_form_var('login', 'string');
                 break;
             case 'staff_type':
                 $staff_type_list = array(
-                    (object)array('name' => 'Select', 'value' => 0),
-                    (object)array('name' => 'AS', 'value' => 1),
-                    (object)array('name' => 'AF', 'value' => 2),
-                    (object)array('name' => 'CM', 'value' => 3),
+                        (object)array('name' => 'Select', 'value' => 0),
+                        (object)array('name' => 'AS', 'value' => 1),
+                        (object)array('name' => 'AF', 'value' => 2),
+                        (object)array('name' => 'CM', 'value' => 3),
                 );
 
                 baseHTMLcontrol::genDropDownList($htmlRender->name, $obj_user->staff_type, $staff_type_list, "name", "value", "", "class='form-select'");
@@ -577,6 +577,71 @@ $login = get_form_var('login', 'string');
     <input type="hidden" name="isInsert" value="0">
     <input name='save' class="form-btn-link-add" type='button' value='<?php echo "Save" ?>'
            onclick="dosubmit('dosave_user_staff')"/>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ẩn các trường không có dữ liệu trong vòng lặp
+            <?php
+            foreach ($arrayList as $objList) {
+                $htmlRender = $objList;
+                $renderName = $htmlRender->name;
+                echo "var row" . $renderName . " = document.getElementById('row-" . $renderName . "');\n";
+                if (in_array($renderName, ['qegree_qualification', 'teaching_apability', 'available_teaching_days'])) {
+                    // Đối với checkbox groups
+                    echo "if (row" . $renderName . " && !row" . $renderName . ".querySelector('input[type=\"checkbox\"]:checked')) {\n";
+                    echo "  row" . $renderName . ".style.display = 'none';\n";
+                    echo "}\n";
+                } elseif ($renderName == 'user_image') {
+                    // Đối với user_image, kiểm tra src của img
+                    echo "if (row" . $renderName . " && row" . $renderName . ".querySelector('img').src.trim() === '') {\n";
+                    echo "  row" . $renderName . ".style.display = 'none';\n";
+                    echo "}\n";
+                } else {
+                    // Đối với input/select khác, đặc biệt xử lý select để ẩn nếu chưa chọn option (value rỗng hoặc mặc định)
+                    echo "if (row" . $renderName . ") {\n";
+                    echo "  var input = row" . $renderName . ".querySelector('input, select');\n";
+                    echo "  if (input) {\n";
+                    echo "    var val = input.value.trim();\n";
+                    echo "    if (val === '' || val === '0') {  // Ẩn nếu rỗng hoặc 0 (chưa chọn)\n";
+                    echo "      row" . $renderName . ".style.display = 'none';\n";
+                    echo "    }\n";
+                    echo "  }\n";
+                    echo "}\n";
+                }
+            }
+            ?>
+
+            // Ẩn type_of_contract nếu không có checked
+            var typeContractRow = document.querySelector('div.mb-3.row:has(input[name="type_of_contract"])');
+            if (typeContractRow && !document.querySelector('input[name="type_of_contract"]:checked')) {
+                typeContractRow.style.display = 'none';
+            }
+
+            // Ẩn teaching_apability nếu không có checked
+            var teachingRow = document.querySelector('div.mb-3.row:has(input[name="teaching_apability[]"])');
+            if (teachingRow && !document.querySelector('input[name="teaching_apability[]"]:checked')) {
+                teachingRow.style.display = 'none';
+            }
+
+
+            var availableRow = document.querySelector('div.mb-3.row:has(input[name="available_teaching_days[]"])');
+            if (availableRow && !document.querySelector('input[name="available_teaching_days[]"]:checked')) {
+                availableRow.style.display = 'none';
+            }
+
+            // Ẩn campus_in_charge nếu value rỗng (chưa chọn)
+            var campusChargeRow = document.querySelector('div.mb-3.row:has(#campus_in_charge)');
+            if (campusChargeRow && document.getElementById('campus_in_charge').value === '') {
+                campusChargeRow.style.display = 'none';
+            }
+
+            // Ẩn working_location nếu không có checked
+            var workingRow = document.querySelector('div.mb-3.row:has(input[name="campus[]"])');
+            if (workingRow && !document.querySelector('input[name="campus[]"]:checked')) {
+                workingRow.style.display = 'none';
+            }
+        });
+    </script>
 </form>
 
 <?php

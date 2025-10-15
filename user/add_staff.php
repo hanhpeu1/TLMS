@@ -40,7 +40,7 @@ user_edit::pageload();
 
     function changeUserLevel() {
         var user_level = document.getElementById("user_level");
-        if (user_level.value == "1") {
+        if (user_level.value == "1" || user_level.value == "3") {
             document.getElementById("user_image").parentNode.parentNode.style.display = "none";
             document.getElementById("nick_name").parentNode.parentNode.style.display = "none";
             document.getElementById("nationality").parentNode.parentNode.style.display = "none";
@@ -55,6 +55,10 @@ user_edit::pageload();
             document.getElementById("start_of_work").parentNode.parentNode.style.display = "none";
             document.getElementById("teaching_certificate").parentNode.parentNode.style.display = "none";
             document.getElementById("row-staff_type").removeAttribute("style");
+            if(user_level.value == "3"){
+                document.getElementById("staff_type").parentNode.parentNode.style.display = "none";
+            }
+
 
             var checkboxesCampus = document.getElementsByClassName('campus');
             for (var i = 0; i < checkboxesCampus.length; i++) {
@@ -309,7 +313,7 @@ user_edit::pageload();
                     <path fill="currentColor"
                           d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
                 </svg>
-                <!-- <i class="fas fa-star"></i> -->
+
             </li>
             <li>
                 <svg class="svg-inline--fa fa-star fa-w-18" aria-hidden="true" focusable="false"

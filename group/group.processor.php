@@ -1,3 +1,4 @@
+
 <?php
 include "../log/class/log.class.php";
 include 'class/group.class.php';
@@ -227,6 +228,7 @@ class group_edit
         $syllabusClass->getList($database);
 
         $action = $_REQUEST['action'] ? $_REQUEST['action'] : ($_POST['action'] ? $_POST['action'] : $action);
+
         switch ($action) {
             case 'dosave':
                 $obj_group->Load($database);
@@ -242,7 +244,11 @@ class group_edit
             case 'doadd':
                 group_edit::do_add_teacher();
                 break;
+            case 'doadd_ta':
+                group_edit::do_add_ta();
+                break;
         }
+
     }
 
     function do_add_teacher()
@@ -262,6 +268,34 @@ class group_edit
             $sql = "update  fu_group_teacher a, fu_group b set a.campus_id = b.campus_id where a.groupid = b.id and a.groupid = '$group_id'";
             $database->excute_non_query($sql);
         }
+        header("Location: " . $_SERVER['REQUEST_URI']);
+        exit;
+    }
+
+    function do_add_ta()
+    {
+        global $database, $msg;
+
+        $msg = "";
+        $ta_login = trim($_POST['ta_login']);
+        $group_id = trim($_POST['group_id']);
+        $sql = "SELECT COUNT(1) FROM fu_user WHERE user_login='$ta_login'";
+        $ta_count = $database->excute_query_get_one_result($sql);
+        if ($ta_count == 0 || empty($ta_count)) {
+            $msg .= "Không tìm thấy TA nào có Userlogin là <font color=red>$ta_login</font>.<br>";
+        } else {
+
+            $sql = "INSERT INTO fu_group_ta (groupid, ta_login, date)
+                VALUES ('$group_id', '$ta_login', NOW())";
+            $database->excute_non_query($sql);
+            $sql = "UPDATE fu_group_ta a, fu_group b 
+                SET a.campus_id = b.campus_id 
+                WHERE a.groupid = b.id 
+                AND a.groupid = '$group_id'";
+            $database->excute_non_query($sql);
+        }
+        header("Location: " . $_SERVER['REQUEST_URI']);
+        exit;
     }
 
     function dosave()
