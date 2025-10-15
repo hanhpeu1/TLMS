@@ -17,6 +17,7 @@ user_edit::pageload();
             changeYear: true, yearRange: "1960:2022"
         });
 
+
         $("#start_of_work").datepicker({
             dateFormat: "dd/mm/yy",
             changeMonth: true,
@@ -39,7 +40,7 @@ user_edit::pageload();
 
     function changeUserLevel() {
         var user_level = document.getElementById("user_level");
-        if (user_level.value == "1") {
+        if (user_level.value == "1" || user_level.value == "3") {
             document.getElementById("user_image").parentNode.parentNode.style.display = "none";
             document.getElementById("nick_name").parentNode.parentNode.style.display = "none";
             document.getElementById("nationality").parentNode.parentNode.style.display = "none";
@@ -54,6 +55,10 @@ user_edit::pageload();
             document.getElementById("start_of_work").parentNode.parentNode.style.display = "none";
             document.getElementById("teaching_certificate").parentNode.parentNode.style.display = "none";
             document.getElementById("row-staff_type").removeAttribute("style");
+            if(user_level.value == "3"){
+                document.getElementById("staff_type").parentNode.parentNode.style.display = "none";
+            }
+
 
             var checkboxesCampus = document.getElementsByClassName('campus');
             for (var i = 0; i < checkboxesCampus.length; i++) {
@@ -178,6 +183,7 @@ user_edit::pageload();
             var major = form.major.value;
             var teaching_certificate = form.teaching_certificate.value;
             var campus_in_charge = form.campus_in_charge.value;
+
             if (type_of_teaching_contract == "" || type_of_teaching_contract == 0) {
                 alert("You must enter User type_of_teaching_contract!!!");
                 form.type_of_teaching_contract.focus();
@@ -267,7 +273,7 @@ user_edit::pageload();
                 return false;
             }
         }
-
+        console.log(ma_nguoi_dung,"mã người dùng")
         form.action.value = action;
         form.submit();
     }
@@ -392,15 +398,15 @@ user_edit::pageload();
                 }
                 echo "<span id='fullnameTextLeader' style='font-weight: bold;color:blue;padding-left: 5px;'></span>";
                 break;
-            case 'ma_nguoi_dung':
-                if ($aut[0] != 1) {
-                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "view");
-                    $ma_nguoi_dung = $obj_user->ma_nguoi_dung;
-                    echo "<input type='hidden' name='$renderName' value='ma_nguoi_dung' />";
-                } else {
-                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "edit");
-                }
-                break;
+//            case 'ma_nguoi_dung':
+//                if ($aut[0] != 1) {
+//                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "view");
+//                    $ma_nguoi_dung = $obj_user->ma_nguoi_dung;
+//                    echo "<input type='hidden' name='$renderName' value='ma_nguoi_dung' />";
+//                } else {
+//                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "edit");
+//                }
+//                break;
             case 'passport_no':
             case 'legal_documents':
                 if (!$checkPermissionConnectAllData) {
