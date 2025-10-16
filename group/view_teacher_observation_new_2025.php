@@ -11569,10 +11569,10 @@ if ($infoUser && $infoUser['user_level'] == 2) {
     <div class="mb-3">
 
         <!--        <a class="btn-link-add" onclick="PrintDiv();">--><?php //echo $title_print; ?><!--</a>-->
-        <?php if($userLevel == 2) { ?>
+        <?php if(($userLevel == 2 )) { ?>
             <a class="btn-link-add" onclick="agree()" style="cursor: pointer;">Approve</a>
         <?php } ?>
-        <?php if($obiObservation->teacher_feedback_status == 2) { ?>
+        <?php if(empty($obiObservation->teacher_feedback_status)||$obiObservation->teacher_feedback_status == 2) { ?>
             <a class="btn-link-add" onclick="reject()" style="cursor: pointer;">Submit feedback</a>
         <?php } ?>
     </div>
@@ -11612,9 +11612,11 @@ $campus_name = $database->excute_query_get_one_result($sql);
             $('#divToPrint').submit();
         }
     }
-    // $(document).ready(function() {
-    //     $('.feedback_container').hide();
-    // });
+    $(document).ready(function(){
+        $('#teacher_feedback_status').val("")
+        $('#teacher_feedback_content').val("");
+        $('#observer_feedback_content').val("");
+    });
 </script>
 <?php
 print_footer();
