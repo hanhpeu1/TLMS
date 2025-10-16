@@ -14,7 +14,24 @@ $table = "";
 $ds = array();
 $res = null;
 $login = get_form_var('login', 'string');
-
+if(isset($_POST['teacher_feedback_content']) && !empty($_POST['teacher_feedback_content'])){
+    $observationId = mysql_real_escape_string(trim($_REQUEST['id']));
+    $feedback = $_POST['teacher_feedback_content'];
+    $sql = "update observation_teacher set teacher_feedback_content = '$feedback' where id = $observationId";
+    $database->excute_non_query($sql);
+}
+if(isset($_POST['observer_feedback_content']) && !empty($_POST['observer_feedback_content'])){
+    $observationId = mysql_real_escape_string(trim($_REQUEST['id']));
+    $feedback = $_POST['observer_feedback_content'];
+    $sql = "update observation_teacher set observer_feedback_content = '$feedback' where id = $observationId";
+    $database->excute_non_query($sql);
+}
+if(isset($_POST['teacher_feedback_status']) && !empty($_POST['teacher_feedback_status'])){
+    $observationId = mysql_real_escape_string(trim($_REQUEST['id']));
+    $status = $_POST['teacher_feedback_status'];
+    $sql = "update observation_teacher set teacher_feedback_status = '$status' where id = $observationId";
+    $database->excute_non_query($sql);
+}
 class observation_list
 {
 

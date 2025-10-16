@@ -22,6 +22,18 @@ if ($infoUser && $infoUser['user_level'] == 2) {
     .hidden {
         display: none;
     }
+    .status_feedback {
+        background-color: #0abb87;
+        border-radius: 5px;
+        padding: 0 6px;
+        color: white;
+    }
+    .status_done {
+        width: 60%;
+        padding: 0 20px;
+        display: block;
+        margin: 2px auto;
+    }
 </style>
 <div class="title-title">
 
@@ -30,7 +42,9 @@ if ($infoUser && $infoUser['user_level'] == 2) {
     <!--        <h2 class="title-primary">--><?php //echo $title_observation_add_title; ?><!--</h2>-->
     <!--        <h5 class="title-noti">--><?php //echo $title_observation_report_warning;?><!--</h5>-->
     <a class="btn-link-add" onclick="PrintDiv();"><?php echo $title_print; ?></a>
+
 </div>
+
 <form id="divToPrint" name="group" method='post' class="form_add needs-validation">
     <style type="text/css">
         @charset "UTF-8";
@@ -11408,6 +11422,22 @@ if ($infoUser && $infoUser['user_level'] == 2) {
     ?>
     <h2 style="display:none;text-align: center;"
         class="title-primary show-title"><?php echo $title_observation_add_title; ?></h2>
+    <?php if($userLevel == 1 && ($obiObservation->teacher_feedback_status == 1 || $obiObservation->teacher_feedback_status == 2) ) { ?>
+        <div class="mb-3 row" id="status_feedback">
+            <div class="col-sm-6">
+                <label for="" class="col-sm-3 col-form-label"><strong>Status : </strong></label>
+                <div class="col-sm-9" style="display: contents">
+                    <?php if($obiObservation->teacher_feedback_status == 1 & $userLevel == 1) { ?>
+                        <span class="status_feedback">Done</span>
+                    <?php } ?>
+
+                    <?php if($obiObservation->teacher_feedback_status == 2 & $userLevel == 1) { ?>
+                        <span class="status_feedback" style="background-color: red">Reject</span>
+                    <?php } ?>
+                </div>
+            </div>
+        </div>
+    <?php } ?>
 
     <div class="mb-3 row">
         <div class="col-sm-6">
@@ -11430,8 +11460,6 @@ if ($infoUser && $infoUser['user_level'] == 2) {
                 </div>
             </div>
         </div>
-
-
     </div>
     <div class="mb-3 row">
         <div class="col-sm-6">
@@ -11479,7 +11507,7 @@ if ($infoUser && $infoUser['user_level'] == 2) {
                 <strong>Time and date:</strong></label>
             <div class="col-sm-9 col-form-label" style="display: contents">
                 <?php
-                    echo $obiObservation->date_observed
+                echo $obiObservation->date_observed
                 ?>
             </div>
         </div>
@@ -11504,10 +11532,49 @@ if ($infoUser && $infoUser['user_level'] == 2) {
             <span style="display: block;float:left; margin-left: 300px"><?php echo $title_observation_teacher_signature; ?></span>
         </label>
     </div>
+    <input type="hidden" id="teacher_feedback_status" name="teacher_feedback_status">
+    <input type="hidden" id="teacher_feedback_content" name="teacher_feedback_content">
+    <input type="hidden" id="observer_feedback_content" name="observer_feedback_content">
 </form>
+
+<div class="feedback_container form_add">
+    <div class="d-flex" style="border-top: 1px solid #e9ecef; padding-top: 15px;">
+        <div class="observer_feedback col-lg-6 p-2">
+            <div class="form-group">
+                <label class="mb-1" style="font-weight: bold">
+                    Observer feedback</label>
+                <textarea spellcheck="false" style="height:100pt" rows="5"
+                          class="form-control input-info"
+                          name="observer_feedback"
+                          id="o_observer_feedback"
+                        <?= ($userLevel == 2) ? 'disabled' : '' ?>><?php echo $obiObservation->observer_feedback_content ?></textarea>
+            </div>
+        </div>
+        <div class="teacher_feedback col-lg-6 p-2">
+            <div class="form-group">
+                <label class="mb-1" style="font-weight: bold">
+                    Teacher feedback</label>
+                <textarea spellcheck="false" style="height:100pt" row="5"
+                          class="form-control input-info"
+                          type="text"
+                          name="teacher_feedback"
+                          id="t_teacher_feedback"
+                        <?= ($userLevel == 1) ? 'disabled' : '' ?>><?php echo $obiObservation->teacher_feedback_content ?></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
 <center>
     <div class="mb-3">
-        <a class="btn-link-add" onclick="PrintDiv();"><?php echo $title_print; ?></a>
+
+        <!--        <a class="btn-link-add" onclick="PrintDiv();">--><?php //echo $title_print; ?><!--</a>-->
+        <?php if($userLevel == 2) { ?>
+            <a class="btn-link-add" onclick="agree()" style="cursor: pointer;">Approve</a>
+        <?php } ?>
+        <?php if($obiObservation->teacher_feedback_status == 2) { ?>
+            <a class="btn-link-add" onclick="reject()" style="cursor: pointer;">Submit feedback</a>
+        <?php } ?>
     </div>
 </center>
 <br><br>
@@ -11520,6 +11587,7 @@ $campus_name = $database->excute_query_get_one_result($sql);
 ?>
 <script type="text/javascript">
     function PrintDiv() {
+        $("#status_feedback").remove();
         $(".show-title").show()
         var divToPrint = document.getElementById('divToPrint');
         var popupWin = window.open('', '_blank', 'width=800,height=800');
@@ -11528,6 +11596,25 @@ $campus_name = $database->excute_query_get_one_result($sql);
         popupWin.document.close();
         $(".show-title").hide()
     }
+    function agree(){
+        $('#teacher_feedback_status').val(1);
+        if (confirm("Are you sure you want to approve?")) {
+            $('#divToPrint').submit();
+        }
+    }
+    function reject(){
+        $('#teacher_feedback_status').val(2)
+        let value_t = $('#t_teacher_feedback').val();
+        let value_o = $('#o_observer_feedback').val();
+        $('#teacher_feedback_content').val(value_t);
+        $('#observer_feedback_content').val(value_o);
+        if (confirm("Are you sure you want to Submit feedback?")) {
+            $('#divToPrint').submit();
+        }
+    }
+    // $(document).ready(function() {
+    //     $('.feedback_container').hide();
+    // });
 </script>
 <?php
 print_footer();

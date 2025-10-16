@@ -296,6 +296,14 @@ if ($aut[0] == 2) {
                     $stt = 0;
                     for ($i = 0, $n = count($observationlist); $i < $n; $i++) {
                         $obj = &$observationlist[$i];
+                        $link = "group/view_teacher_observation.php?id=" . $obj->id;
+                        if ($obj->version == 2) {
+                            $link = "group/view_teacher_observation_new.php?id=" . $obj->id;
+                        } elseif ($obj->version == 3) {
+                            $link = "group/view_teacher_observation_new_2024.php?id=" . $obj->id;
+                        } elseif ($obj->version == 4) {
+                            $link = "group/view_teacher_observation_new_2025.php?id=" . $obj->id;
+                        }
                         ?>
                         <tr <?php echo $obj->is_read == 0 ? "style='font-weight: bold'; font-size:11px;" : ""; ?>>
                             <td class="center"><?php echo ++$stt; ?></td>
@@ -314,16 +322,7 @@ if ($aut[0] == 2) {
                                         break;
                                 }
                                  ?> |
-                                <?php
-                                    $link = "group/view_teacher_observation_new.php?id=" . $obj->id;
-                                    if($obj->version == 3){
-                                        $link = "group/view_teacher_observation_new_2024.php?id=" . $obj->id;
-                                    }elseif($obj->version == 4){
-                                        $link = "group/view_teacher_observation_new_2025.php?id=" . $obj->id;
-                                    }
 
-
-                                ?>
                                 <a target="_blank"
                                    class="link"
                                    onclick="updateStatusObservation(<?php echo $obj->id; ?>)"
