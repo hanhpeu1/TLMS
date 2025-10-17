@@ -366,7 +366,7 @@ echo $msg;
             for ($i = 0, $n = count($ds); $i < $n; $i++) {
                 $obj = &$ds[$i];
                 $link = "view_ta_observation_new_2025.php?id=" . $obj->id;
-                $link_edit = "add_teacher_observation.php?id=" . $obj->id;
+                $link_edit = "add_ta_observation_new_2025.php?id=" . $obj->id;
                 if ($obj->version == 2) {
                     $link = "view_teacher_observation_new.php?id=" . $obj->id;
                     $link_edit = "add_teacher_observation_new.php?id=" . $obj->id;

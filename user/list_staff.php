@@ -169,6 +169,7 @@ user_list::pageload();
             </div>
         </div>
 
+
         <div class="mt-5 mb-3 row">
             <div class="col-sm-3">
                 <div class="row">
@@ -186,7 +187,7 @@ user_list::pageload();
                 $level        = 1;
                 $search_value = $_REQUEST['search_value'];
                 ?>
-                <a href="export.php?user_level=<?php echo $level; ?>&search_value=<?php echo $search_value; ?>"
+                <a  href="export.php?user_level=<?php echo $level; ?>&search_value=<?php echo $search_value; ?>"
                    title='<?php echo $title_export_excel; ?>'><?php echo $title_export_excel; ?></a>
             </div>
         </div>

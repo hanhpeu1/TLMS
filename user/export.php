@@ -15,12 +15,23 @@ if ($search_value !== null && $search_value !== '') {
 header("Content-Type: application/vnd.ms-excel");
 header("Content-Disposition: attachment; filename=Danh_Sach_Nguoi_Dung.xls");
 header('Content-type: text/html; charset=UTF-8');
+echo "\xEF\xBB\xBF";
 $sql = "select * from fu_user where $where ORDER BY user_code ASC";
 $ds  = $database->excute_query_return_array_list($sql);
 ?>
+<style>
+    table, th, td {
+        border: 1px solid black;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 5px;
+        text-align: left;
+    }
+</style>
 <table>
     <thead>
-    <tr>
+    <tr >
         <th>#</th>
         <th><?php echo "User Login"; ?></th>
         <th><?php echo "Email"; ?></th>
