@@ -553,42 +553,6 @@ user_edit::pageload();
            onclick="dosubmit('dosave_user_staff')"/>
 </form>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const checkBtn = document.getElementById('check_ma_btn');
-        const checkResult = document.getElementById('check_result');
-        const maInput = document.querySelector('input[name="ma_nguoi_dung"]');  // Giả sử ID hoặc selector đúng
-
-        checkBtn.addEventListener('click', function(e) {
-            e.preventDefault();  // Ngăn submit nếu có
-            const maValue = maInput.value.trim();
-            if (!maValue) {
-                checkResult.innerHTML = "<span style='color:red'>Vui lòng nhập ma_nguoi_dung để kiểm tra.</span>";
-                checkResult.style.display = 'block';
-                return;
-            }
-
-            // AJAX fetch đến add_staff.php với action=check_staff_code
-            fetch('add_staff.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'  // THÊM: Header để pageload detect AJAX
-                },
-                body: 'action=check_staff_code&ma_nguoi_dung=' + encodeURIComponent(maValue)
-            })
-                .then(response => response.text())  // Trả về text (chỉ $msg)
-                .then(data => {
-                    checkResult.innerHTML = data;  // Hiển thị chỉ dòng msg (không toàn trang)
-                    checkResult.style.display = 'block';
-                })
-                .catch(error => {
-                    checkResult.innerHTML = "<span style='color:red'>Lỗi kiểm tra: " + error + "</span>";
-                    checkResult.style.display = 'block';
-                });
-        });
-    });
-</script>
 
 <?php
 print_footer();
