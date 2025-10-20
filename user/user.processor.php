@@ -173,102 +173,35 @@ class user_edit
 
     function pageload($user_type = null)
     {
-        global $login, $role, $database, $obj_user, $msg;
+        global $login, $role, $database, $obj_user;
         $role->tableName  = "fu_user_level";
         $role->fieldName  = "name";
         $role->fieldValue = "number";
         $role->getList($database);
         $obj_user = new user();
         $login = get_form_var('login', 'string');
-
-        if (!isset($login) || strlen($login) == 0) {
-            $login = isset($_POST['user_login']) ? $_POST['user_login'] : '';
+        if (!isset($login) or (strlen($login) == 0)) {
+            $login = $_POST['user_login'];
         }
         $obj_user->user_login = $login;
 
-        $action = trim(isset($_POST["action"]) ? $_POST["action"] : (isset($_REQUEST["action"]) ? $_REQUEST["action"] : ''));
-
-        if (isset($_GET['msg'])) {
-            $msg = $_GET['msg'];
-        } elseif (isset($_POST['msg'])) {
-            $msg = $_POST['msg'];
-        }
-
+        $action = trim(($_POST["action"] ? $_POST["action"] : ($_REQUEST["action"] ? $_REQUEST["action"] : '')));
         switch ($action) {
-            case 'check_staff_code':
-                $ma_nguoi_dung = isset($_POST["ma_nguoi_dung"]) ? trim($_POST["ma_nguoi_dung"]) : '';
-                if (empty($ma_nguoi_dung)) {
-                    $msg = "<span style='color:red; font-size: 12px'>Vui lòng nhập mã để kiểm tra.</span>";
-                } else {
-                    $escaped_ma = addslashes($ma_nguoi_dung);
-                    $sql = "SELECT * FROM fu_user WHERE ma_nguoi_dung = '" . $escaped_ma . "'";
-                    $userInfo = $database->excute_query_return_record($sql);
-
-                    if (!empty($userInfo)) {
-                        $msg = "<span style='color:red; font-size: 12px'>Mã người dùng đã tồn tại.</span>";
-                    } else {
-                        $msg = "<span style='color:green; font-size: 12px'>Mã người dùng hợp lệ.</span>";
-                    }
-                }
-
-
-                $xhr = isset($_SERVER['HTTP_X_REQUESTED_WITH']) ? strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) : '';
-                if ($xhr === 'xmlhttprequest') {
-
-                    if (ob_get_level()) ob_end_clean();
-                    header('Content-Type: text/html; charset=utf-8');
-                    echo $msg;
-                    exit;
-                }
-                break;
-
             case 'change_pass_staff':
-                if (!empty($login)) {
-                    $obj_user->Load($database);
-                }
+                $obj_user->Load($database);
                 user_edit::change_pass_staff($user_type);
                 break;
             case 'dosave_user_staff':
-                if (!empty($login)) {
-                    $obj_user->Load($database);
-                }
+                $obj_user->Load($database);
                 user_edit::dosave_user_staff($user_type);
                 break;
             case 'doedit':
-                if (!empty($login)) {
+                if ($obj_user->user_login != null)
                     $obj_user->Load($database);
-                }
                 break;
             default :
-                if (empty($login)) {
-                } else {
-                    $obj_user->Load($database);
-                }
+                $obj_user->Load($database);
                 break;
-        }
-        if (empty($login) && $_SERVER['REQUEST_METHOD'] === 'POST' && $action !== 'dosave_user_staff') {
-            $arrayField = isset($obj_user->fieldList) ? $obj_user->fieldList : [];
-            foreach ($arrayField as $field) {
-                if (isset($_POST[$field])) {
-                    $postValue = $_POST[$field];
-                    if ($field !== 'user_pass' && !is_array($postValue)) {
-                        $obj_user->$field = trim($postValue);
-                    } elseif (is_array($postValue)) {
-                        $obj_user->$field = $postValue;
-                    }
-                }
-            }
-            if (isset($_POST['teaching_apability']) && is_array($_POST['teaching_apability'])) {
-                $obj_user->teaching_apability = implode(',', $_POST['teaching_apability']);
-            }
-            if (isset($_POST['available_teaching_days']) && is_array($_POST['available_teaching_days'])) {
-                $obj_user->available_teaching_days = implode(',', $_POST['available_teaching_days']);
-            }
-            if (isset($_POST['qegree_qualification']) && is_array($_POST['qegree_qualification'])) {
-                $obj_user->qegree_qualification = implode(',', $_POST['qegree_qualification']);
-            }
-            if (isset($_POST['campus']) && is_array($_POST['campus'])) {
-            }
         }
     }
 

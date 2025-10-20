@@ -34,6 +34,7 @@ $ds  = $database->excute_query_return_array_list($sql);
     <tr >
         <th>#</th>
         <th><?php echo "User Login"; ?></th>
+        <th><?php echo "Mã Người Dùng"; ?></th>
         <th><?php echo "Email"; ?></th>
         <th><?php echo "Surname"; ?></th>
         <th><?php echo "Middle Name"; ?></th>
@@ -52,6 +53,7 @@ $ds  = $database->excute_query_return_array_list($sql);
         <tr>
             <td><?php echo $i; ?></td>
             <td><?php echo $obj->user_login ?></td>
+            <td><?php echo $obj->ma_nguoi_dung ?></td>
             <td><?php echo $obj->user_email ?></td>
             <td><?php echo htmlspecialchars($obj->user_surname) ?></td>
             <td><?php echo htmlspecialchars($obj->user_middlename) ?></td>

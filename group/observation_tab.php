@@ -99,7 +99,7 @@ $ds = $database->excute_query_return_array_list("SELECT * FROM observation_teach
                     </td>
                     <td>
                         <a target="_blank"
-                           href="view_teacher_observation.php?id=<?php echo $obj->id; ?>">
+                           href="view_teacher_observation_new_2025.php?id=<?php echo $obj->id; ?>">
                             Detail</a>
                     </td>
                 </tr>
