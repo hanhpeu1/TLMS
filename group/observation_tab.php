@@ -109,7 +109,7 @@ $ds = $database->excute_query_return_array_list("SELECT * FROM observation_teach
                     <td>
                         <a target="_blank"
                            href="<?php echo  $link; ?>">
-                            Detail 123</a>
+                            Detail</a>
                     </td>
                 </tr>
                 <?php
