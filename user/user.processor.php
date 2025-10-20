@@ -219,7 +219,7 @@ class user_edit
         }
         $user_email = $_POST["user_email"];
         $ma_nguoi_dung = $_POST["ma_nguoi_dung"];
-        $sql        = "select * from fu_user where user_login='$login' or user_email = '$user_email' or ma_nguoi_dung = '$ma_nguoi_dung'";
+        $sql        = "select * from fu_user where user_login='$login' or user_email = '$user_email'";
         $userInfo   = $database->excute_query_return_record($sql);
         if (!empty($userInfo) && $_POST["isInsert"] == 1) {
             $msg = _("<span style='color:red'>Tài khoản này đã tồn tại, không thể tạo mới</span>");
