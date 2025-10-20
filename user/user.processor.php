@@ -220,7 +220,7 @@ class user_edit
         $user_level = $_POST["user_level"];
         $user_email = $_POST["user_email"];
         $ma_nguoi_dung = $_POST["ma_nguoi_dung"];
-        if(user_lever==1){
+        if($user_level==1){
             $sql        = "select * from fu_user where user_login='$login' or user_email = '$user_email'";
             $userInfo   = $database->excute_query_return_record($sql);
         }
