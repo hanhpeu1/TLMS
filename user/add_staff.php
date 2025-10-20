@@ -341,7 +341,18 @@ user_edit::pageload();
     <strong style="font-size: 20px; color: #0e9042;"><?php echo $msg; ?></strong>
 </div>
 <form name="user_add" id="user_edit" action='add_staff.php' method='post' enctype="multipart/form-data"
-      class="form_add needs-validation">
+      class="form_add needs-validation" novalidate>  <!-- THÊM: novalidate để disable Bootstrap validation tạm cho toàn form nếu cần; hoặc chỉ cho nút check -->
+    <?php
+    // THÊM MỚI: Hiển thị thông báo nếu có từ POST/GET (sửa để tránh lỗi strpos nếu $msg rỗng)
+    $msg = isset($_POST['msg']) ? $_POST['msg'] : (isset($_GET['msg']) ? $_GET['msg'] : '');
+    if (!empty($msg)):
+        $alert_class = (strpos($msg, 'color:red') !== false) ? 'alert-danger' : 'alert-success';
+        ?>
+        <div class="alert <?php echo $alert_class; ?>" role="alert">
+            <?php echo $msg; ?>
+        </div>
+    <?php endif; ?>
+
     <?php
     $sql       = "SELECT CONCAT(TRIM(user_surname),' ', TRIM(user_middlename),' ', TRIM(user_givenname)) as full_name, user_code, user_login FROM fu_user order by user_code asc";
     $cbnv_list = $database->excute_query_return_array_list($sql);
@@ -351,11 +362,11 @@ user_edit::pageload();
         $styleRequeire = '';
         $renderName    = $htmlRender->name;
         if ($renderName == "user_login" || $renderName == "user_givenname" || $renderName == 'user_surname'
-            || $renderName == "ma_nguoi_dung"
-            || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
-            || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
-            || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate"
-            || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days" || $renderName == "user_DOB"
+                || $renderName == "ma_nguoi_dung"
+                || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
+                || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
+                || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate"
+                || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days" || $renderName == "user_DOB"
         ) {
             $styleRequeire = "<span style='color:red'> (*) </span>";
         }
@@ -368,10 +379,10 @@ user_edit::pageload();
                 break;
             case 'staff_type':
                 $staff_type_list = array(
-                    (object)array('name' => 'Select', 'value' => 0),
-                    (object)array('name' => 'AS', 'value' => 1),
-                    (object)array('name' => 'AF', 'value' => 2),
-                    (object)array('name' => 'CM', 'value' => 3),
+                        (object)array('name' => 'Select', 'value' => 0),
+                        (object)array('name' => 'AS', 'value' => 1),
+                        (object)array('name' => 'AF', 'value' => 2),
+                        (object)array('name' => 'CM', 'value' => 3),
                 );
 
                 baseHTMLcontrol::genDropDownList($htmlRender->name, $obj_user->staff_type, $staff_type_list, "name", "value", "", "class='form-select'");
@@ -389,7 +400,7 @@ user_edit::pageload();
                 baseHTMLcontrol::genDropDownList($htmlRender->name, $obj_user->nationality_list, $nationality_list, "name", "value", "", "class='form-select'");
                 break;
             case 'user_login':
-                if ($aut[0] != 1) {
+                if (isset($aut) && isset($aut[0]) && $aut[0] != 1) {
                     baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->user_login, "", "class='form-control'", "view");
                     $user_login = $obj_user->user_login;
                     echo "<input type='hidden' name='$renderName' value='$user_login' />";
@@ -398,22 +409,27 @@ user_edit::pageload();
                 }
                 echo "<span id='fullnameTextLeader' style='font-weight: bold;color:blue;padding-left: 5px;'></span>";
                 break;
-//            case 'ma_nguoi_dung':
-//                if ($aut[0] != 1) {
-//                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "view");
-//                    $ma_nguoi_dung = $obj_user->ma_nguoi_dung;
-//                    echo "<input type='hidden' name='$renderName' value='ma_nguoi_dung' />";
-//                } else {
-//                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->ma_nguoi_dung, "", "class='form-control'", "edit");
-//                }
-//                break;
+            case 'ma_nguoi_dung':
+                $ma_value = isset($obj_user->ma_nguoi_dung) ? $obj_user->ma_nguoi_dung : '';
+                if (isset($aut) && isset($aut[0]) && $aut[0] != 1) {
+                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $ma_value, "", "class='form-control'", "view");
+                    echo "<input type='hidden' name='$renderName' value='$ma_value' />";
+                } else {
+                    baseHTMLcontrol::genInputTextbox($htmlRender->name, $ma_value, "", "class='form-control'", "edit");
+                }
+                echo "<div style='display: flex; align-items: center; gap: 10px; margin-top: 10px;'>";
+                echo "    <button type='button' id='check_ma_btn' class='btn btn-primary' style=' display: none; padding: 5px 10px; font-size: 10px;'>Kiểm tra mã</button>";
+                echo "    <div id='check_result' style='display: none; font-size: 10px;'></div>";
+                echo "</div>";
+                break;
             case 'passport_no':
             case 'legal_documents':
                 if (!$checkPermissionConnectAllData) {
                     continue;
                 }
                 $name = $htmlRender->name;
-                baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->$name, "", "class='form-control'");
+                $prop_value = isset($obj_user->$name) ? $obj_user->$name : '';  // Tránh undefined property
+                baseHTMLcontrol::genInputTextbox($htmlRender->name, $prop_value, "", "class='form-control'");
                 break;
 
             case 'qegree_qualification':
@@ -424,7 +440,8 @@ user_edit::pageload();
                 break;
             default :
                 $name = $htmlRender->name;
-                baseHTMLcontrol::genInputTextbox($htmlRender->name, $obj_user->$name, "", "class='form-control'");
+                $default_value = isset($obj_user->$name) ? $obj_user->$name : '';  // Tránh undefined property cho tất cả default
+                baseHTMLcontrol::genInputTextbox($htmlRender->name, $default_value, "", "class='form-control'");
                 break;
         }
         echo "</div>";
@@ -433,6 +450,7 @@ user_edit::pageload();
     ?>
     </div>
 
+    <!-- Phần còn lại giữ nguyên... -->
     <div class="mb-3 row">
         <label for="" class="col-sm-3 col-form-label"><?php echo $title_user_teaching_apability; ?><span
                     style='color:red'> (*) </span></label>
@@ -534,6 +552,43 @@ user_edit::pageload();
     <input name='save' class="form-btn-link-add" type='button' value='<?php echo $title_save ?>'
            onclick="dosubmit('dosave_user_staff')"/>
 </form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkBtn = document.getElementById('check_ma_btn');
+        const checkResult = document.getElementById('check_result');
+        const maInput = document.querySelector('input[name="ma_nguoi_dung"]');  // Giả sử ID hoặc selector đúng
+
+        checkBtn.addEventListener('click', function(e) {
+            e.preventDefault();  // Ngăn submit nếu có
+            const maValue = maInput.value.trim();
+            if (!maValue) {
+                checkResult.innerHTML = "<span style='color:red'>Vui lòng nhập ma_nguoi_dung để kiểm tra.</span>";
+                checkResult.style.display = 'block';
+                return;
+            }
+
+            // AJAX fetch đến add_staff.php với action=check_staff_code
+            fetch('add_staff.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'  // THÊM: Header để pageload detect AJAX
+                },
+                body: 'action=check_staff_code&ma_nguoi_dung=' + encodeURIComponent(maValue)
+            })
+                .then(response => response.text())  // Trả về text (chỉ $msg)
+                .then(data => {
+                    checkResult.innerHTML = data;  // Hiển thị chỉ dòng msg (không toàn trang)
+                    checkResult.style.display = 'block';
+                })
+                .catch(error => {
+                    checkResult.innerHTML = "<span style='color:red'>Lỗi kiểm tra: " + error + "</span>";
+                    checkResult.style.display = 'block';
+                });
+        });
+    });
+</script>
 
 <?php
 print_footer();

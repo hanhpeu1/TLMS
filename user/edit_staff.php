@@ -1,6 +1,6 @@
 <?php
 include "user.processor.php";
-$aut        = getAuthorised();
+$aut = getAuthorised();
 $menu_array = array("../index.php", "list_staff.php");
 print_header(array($title_scots, $title_user_list_menu, $title_edit), '', $aut[1]);
 checkPermissionAndExit("user_add");
@@ -40,7 +40,7 @@ $login = get_form_var('login', 'string');
 
     function changeUserLevel() {
         var user_level = document.getElementById("user_level");
-        if (user_level.value == "1") {
+        if (user_level.value == "1" || user_level.value == "3") {
             document.getElementById("user_image").parentNode.parentNode.style.display = "none";
             document.getElementById("nick_name").parentNode.parentNode.style.display = "none";
             document.getElementById("nationality").parentNode.parentNode.style.display = "none";
@@ -120,7 +120,7 @@ $login = get_form_var('login', 'string');
         var user_email = form.user_email.value;
         var user_telephone = form.user_telephone.value;
 
-        if (user_level == 1) {
+        if (user_level == 1 || user_level == 3) {
             if (user_login == "") {
                 alert("You must enter User Login!!!");
                 form.user_login.focus();
@@ -206,7 +206,7 @@ $login = get_form_var('login', 'string');
                 return false;
             }
 
-            if ((nationality == "" || nationality == 0) && type_of_teaching_contract != "5" && type_of_teaching_contract != "6" && type_of_teaching_contract != "7"){
+            if ((nationality == "" || nationality == 0) && type_of_teaching_contract != "5" && type_of_teaching_contract != "6" && type_of_teaching_contract != "7") {
                 alert("You must enter nationality !!!");
                 form.nationality.focus();
                 return false;
@@ -307,13 +307,13 @@ $login = get_form_var('login', 'string');
 <form name="user_add" id="user_edit" action='edit_staff.php' method='post' enctype="multipart/form-data"
       class="form_add needs-validation">
     <?php
-    $sql       = "SELECT CONCAT(TRIM(user_surname),' ', TRIM(user_middlename),' ', TRIM(user_givenname)) as full_name, user_code, user_login FROM fu_user  order by user_code asc";
+    $sql = "SELECT CONCAT(TRIM(user_surname),' ', TRIM(user_middlename),' ', TRIM(user_givenname)) as full_name, user_code, user_login FROM fu_user  order by user_code asc";
     $cbnv_list = $database->excute_query_return_array_list($sql);
     $arrayList = $fieldCBNVArray;
     foreach ($arrayList as $objList) {
-        $htmlRender    = &$objList;
+        $htmlRender = &$objList;
         $styleRequeire = '';
-        $renderName    = $htmlRender->name;
+        $renderName = $htmlRender->name;
         if ($renderName == "user_login" || $renderName == "user_givenname" || $renderName == 'user_surname'
                 || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
                 || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
@@ -323,17 +323,27 @@ $login = get_form_var('login', 'string');
             $styleRequeire = "<span style='color:red'> (*) </span>";
         }
 
-        $styleLevel = $obj_user->user_level == 1 && (
+        $styleLevel = ($obj_user->user_level == 1 || $obj_user->user_level == 3) && (
                 $htmlRender->name == 'nationality' || $htmlRender->name == 'passport_no' || $htmlRender->name == 'nick_name' || $htmlRender->name == 'qegree_qualification'
         ) ? " style='display:none;' " : "";
 
-        $styleRow = (($obj_user->user_level == 2 && $htmlRender->name == "staff_type")
-                || ($obj_user->user_level == 1 && ($htmlRender->name == "type_of_teaching_contract" || $htmlRender->name == "start_of_work"
+        $styleRow = (
+                (($obj_user->user_level == 1) && $htmlRender->name == "ma_nguoi_dung")||
+                (($obj_user->user_level == 2 || $obj_user->user_level == 3) && $htmlRender->name == "staff_type")
+                || (($obj_user->user_level == 1 || $obj_user->user_level == 3) && (
+                                $htmlRender->name == "type_of_teaching_contract" || $htmlRender->name == "start_of_work"
                                 || $htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
-                                || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_image"
+                                || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_image" || $htmlRender->name == "qegree_qualification"
                         ))
-                || ($obj_user->user_level == 2 && ($obj_user->type_of_teaching_contract == 5 || $obj_user->type_of_teaching_contract == 6 || $obj_user->type_of_teaching_contract == 7) && ($htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
-                                || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_DOB"))
+                || ($obj_user->user_level == 2
+                        && in_array($obj_user->type_of_teaching_contract, [5, 6, 7])
+                        && (
+                                $htmlRender->name == "nationality" || $htmlRender->name == "passport_no"
+                                || $htmlRender->name == "legal_documents" || $htmlRender->name == "major"
+                                || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name"
+                                || $htmlRender->name == "user_DOB"
+                        )
+                )
         )
                 ? "style='display: none;'" : "";
         echo "<div  id = 'row-$htmlRender->name' $styleRow class='mb-3 row'><label for='' class='col-sm-3 col-form-label'>" . $htmlRender->label . $styleRequeire . "</label>";
@@ -426,7 +436,7 @@ $login = get_form_var('login', 'string');
         </div>
     </div>
 
-    <div class="mb-3 row" <? if ($obj_user->user_level == 1) {
+    <div class="mb-3 row" <? if ($obj_user->user_level == 1 || $obj_user->user_level == 3) {
         echo "style='display:none;'";
     } ?>>
         <label for="" class="col-sm-3 col-form-label"><?php echo $title_user_teaching_apability; ?><span
@@ -464,7 +474,7 @@ $login = get_form_var('login', 'string');
         </div>
     </div>
 
-    <div class="mb-3 row" <? if ($obj_user->user_level == 1) {
+    <div class="mb-3 row" <? if ($obj_user->user_level == 1 || $obj_user->user_level == 3) {
         echo "style='display:none;'";
     } ?>>
         <label for="" class="col-sm-3 col-form-label"><?php echo $title_user_available_teaching_days; ?><span
@@ -524,14 +534,14 @@ $login = get_form_var('login', 'string');
         </div>
     </div>
 
-    <div class="mb-3 row" <? if ($obj_user->user_level == 1) {
+    <div class="mb-3 row" <? if ($obj_user->user_level == 1 || $obj_user->user_level == 3) {
         echo "style='display:none;'";
     } ?>>
         <label for="" class="col-sm-3 col-form-label"><?php echo $title_user_campus_in_charge; ?><span
                     style='color:red'>*</span></label>
         <div class="col-sm-9">
             <?
-            $sql            = "SELECT * FROM fu_campus  where is_deleted < 1 order by id asc ";
+            $sql = "SELECT * FROM fu_campus  where is_deleted < 1 order by id asc ";
             $dataListCampus = $database->excute_query_return_array_list($sql);
             echo "<select name='campus_in_charge' class='form-select' id='campus_in_charge'><option value=''  selected=selected>Chọn</option>";
             foreach ($dataListCampus as $iCampus) {
@@ -548,12 +558,12 @@ $login = get_form_var('login', 'string');
                     style='color:red'>*</span></label>
         <div class="col-sm-9">
             <?php
-            $sql            = "SELECT * FROM fu_campus   where is_deleted < 1 order by id asc";
+            $sql = "SELECT * FROM fu_campus   where is_deleted < 1 order by id asc";
             $dataListCampus = $database->excute_query_return_array_list($sql);
 
-            $sql              = "SELECT * FROM fu_user_campus where user_login='$login' ";
+            $sql = "SELECT * FROM fu_user_campus where user_login='$login' ";
             $dataCampusOfUser = $database->excute_query_return_array_list($sql);
-            $aryCampusID      = array();
+            $aryCampusID = array();
             foreach ($dataCampusOfUser as $campusOfUser) {
                 array_push($aryCampusID, $campusOfUser->campus_id);
             }
@@ -578,70 +588,6 @@ $login = get_form_var('login', 'string');
     <input name='save' class="form-btn-link-add" type='button' value='<?php echo "Save" ?>'
            onclick="dosubmit('dosave_user_staff')"/>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Ẩn các trường không có dữ liệu trong vòng lặp
-            <?php
-            foreach ($arrayList as $objList) {
-                $htmlRender = $objList;
-                $renderName = $htmlRender->name;
-                echo "var row" . $renderName . " = document.getElementById('row-" . $renderName . "');\n";
-                if (in_array($renderName, ['qegree_qualification', 'teaching_apability', 'available_teaching_days'])) {
-                    // Đối với checkbox groups
-                    echo "if (row" . $renderName . " && !row" . $renderName . ".querySelector('input[type=\"checkbox\"]:checked')) {\n";
-                    echo "  row" . $renderName . ".style.display = 'none';\n";
-                    echo "}\n";
-                } elseif ($renderName == 'user_image') {
-                    // Đối với user_image, kiểm tra src của img
-                    echo "if (row" . $renderName . " && row" . $renderName . ".querySelector('img').src.trim() === '') {\n";
-                    echo "  row" . $renderName . ".style.display = 'none';\n";
-                    echo "}\n";
-                } else {
-                    // Đối với input/select khác, đặc biệt xử lý select để ẩn nếu chưa chọn option (value rỗng hoặc mặc định)
-                    echo "if (row" . $renderName . ") {\n";
-                    echo "  var input = row" . $renderName . ".querySelector('input, select');\n";
-                    echo "  if (input) {\n";
-                    echo "    var val = input.value.trim();\n";
-                    echo "    if (val === '' || val === '0') {  // Ẩn nếu rỗng hoặc 0 (chưa chọn)\n";
-                    echo "      row" . $renderName . ".style.display = 'none';\n";
-                    echo "    }\n";
-                    echo "  }\n";
-                    echo "}\n";
-                }
-            }
-            ?>
-
-            // Ẩn type_of_contract nếu không có checked
-            var typeContractRow = document.querySelector('div.mb-3.row:has(input[name="type_of_contract"])');
-            if (typeContractRow && !document.querySelector('input[name="type_of_contract"]:checked')) {
-                typeContractRow.style.display = 'none';
-            }
-
-            // Ẩn teaching_apability nếu không có checked
-            var teachingRow = document.querySelector('div.mb-3.row:has(input[name="teaching_apability[]"])');
-            if (teachingRow && !document.querySelector('input[name="teaching_apability[]"]:checked')) {
-                teachingRow.style.display = 'none';
-            }
-
-
-            var availableRow = document.querySelector('div.mb-3.row:has(input[name="available_teaching_days[]"])');
-            if (availableRow && !document.querySelector('input[name="available_teaching_days[]"]:checked')) {
-                availableRow.style.display = 'none';
-            }
-
-            // Ẩn campus_in_charge nếu value rỗng (chưa chọn)
-            var campusChargeRow = document.querySelector('div.mb-3.row:has(#campus_in_charge)');
-            if (campusChargeRow && document.getElementById('campus_in_charge').value === '') {
-                campusChargeRow.style.display = 'none';
-            }
-
-            // Ẩn working_location nếu không có checked
-            var workingRow = document.querySelector('div.mb-3.row:has(input[name="campus[]"])');
-            if (workingRow && !document.querySelector('input[name="campus[]"]:checked')) {
-                workingRow.style.display = 'none';
-            }
-        });
-    </script>
 </form>
 
 <?php
