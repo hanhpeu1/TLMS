@@ -11570,11 +11570,12 @@ if ($infoUser && $infoUser['user_level'] == 2) {
 
         <!--        <a class="btn-link-add" onclick="PrintDiv();">--><?php //echo $title_print; ?><!--</a>-->
         <?php if(($userLevel == 2 )) { ?>
-            <a class="btn-link-add" onclick="agree()" style="cursor: pointer;">Approve</a>
+            <a class="btn-link-add" id="approve_btn" onclick="agree()" style="cursor: pointer;">Approve</a>
         <?php } ?>
         <?php if(empty($obiObservation->teacher_feedback_status)||$obiObservation->teacher_feedback_status == 2) { ?>
             <a class="btn-link-add" onclick="reject()" style="cursor: pointer;">Submit feedback</a>
         <?php } ?>
+        <input type="hidden" id="tc_status" value="<?php echo $obiObservation->teacher_feedback_status ?>">
     </div>
 </center>
 <br><br>
@@ -11616,6 +11617,9 @@ $campus_name = $database->excute_query_get_one_result($sql);
         $('#teacher_feedback_status').val("")
         $('#teacher_feedback_content').val("");
         $('#observer_feedback_content').val("");
+        if($('#tc_status').val() == 1) {
+            $('#approve_btn').hide()
+        }
     });
 </script>
 <?php
