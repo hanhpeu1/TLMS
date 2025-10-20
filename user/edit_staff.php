@@ -55,7 +55,13 @@ $login = get_form_var('login', 'string');
             document.getElementById("start_of_work").parentNode.parentNode.style.display = "none";
             document.getElementById("teaching_certificate").parentNode.parentNode.style.display = "none";
             document.getElementById("row-staff_type").removeAttribute("style");
-
+            document.getElementById("ma_nguoi_dung").parentNode.parentNode.removeAttribute("style");
+            if(user_level.value == "3"){
+                document.getElementById("staff_type").parentNode.parentNode.style.display = "none";
+            }
+            if(user_level.value == "1"){
+                document.getElementById("ma_nguoi_dung").parentNode.parentNode.style.display = "none";
+            }
             var checkboxesCampus = document.getElementsByClassName('campus');
             for (var i = 0; i < checkboxesCampus.length; i++) {
                 if (checkboxesCampus[i].type == 'checkbox') {
@@ -77,6 +83,7 @@ $login = get_form_var('login', 'string');
             document.getElementById("campus_in_charge").parentNode.parentNode.removeAttribute("style");
             document.getElementById("start_of_work").parentNode.parentNode.removeAttribute("style");
             document.getElementById("teaching_certificate").parentNode.parentNode.removeAttribute("style");
+            document.getElementById("ma_nguoi_dung").parentNode.parentNode.removeAttribute("style");
             var checkboxesCampus = document.getElementsByClassName('campus');
             for (var i = 0; i < checkboxesCampus.length; i++) {
                 if (checkboxesCampus[i].type == 'checkbox') {
