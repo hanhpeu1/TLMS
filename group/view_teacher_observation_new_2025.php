@@ -23,10 +23,9 @@ if ($infoUser && $infoUser['user_level'] == 2) {
         display: none;
     }
     .status_feedback {
-        background-color: #0abb87;
+        color: #0abb87;
         border-radius: 5px;
         padding: 0 6px;
-        color: white;
     }
     .status_done {
         width: 60%;
@@ -11422,17 +11421,17 @@ if ($infoUser && $infoUser['user_level'] == 2) {
     ?>
     <h2 style="display:none;text-align: center;"
         class="title-primary show-title"><?php echo $title_observation_add_title; ?></h2>
-    <?php if($userLevel == 1 && ($obiObservation->teacher_feedback_status == 1 || $obiObservation->teacher_feedback_status == 2) ) { ?>
+    <?php if($obiObservation->teacher_feedback_status == 1 || $obiObservation->teacher_feedback_status == 2 ) { ?>
         <div class="mb-3 row" id="status_feedback">
             <div class="col-sm-6">
                 <label for="" class="col-sm-3 col-form-label"><strong>Status : </strong></label>
                 <div class="col-sm-9" style="display: contents">
-                    <?php if($obiObservation->teacher_feedback_status == 1 & $userLevel == 1) { ?>
-                        <span class="status_feedback">Done</span>
+                    <?php if($obiObservation->teacher_feedback_status == 1) { ?>
+                        <span class="status_feedback">Giáo viên đã duyệt</span>
                     <?php } ?>
 
-                    <?php if($obiObservation->teacher_feedback_status == 2 & $userLevel == 1) { ?>
-                        <span class="status_feedback" style="background-color: red">Reject</span>
+                    <?php if($obiObservation->teacher_feedback_status == 2) { ?>
+                        <span class="status_feedback" style="color: red">Reject</span>
                     <?php } ?>
                 </div>
             </div>
@@ -11588,7 +11587,7 @@ $campus_name = $database->excute_query_get_one_result($sql);
 ?>
 <script type="text/javascript">
     function PrintDiv() {
-        $("#status_feedback").remove();
+        // $("#status_feedback").remove();
         $(".show-title").show()
         var divToPrint = document.getElementById('divToPrint');
         var popupWin = window.open('', '_blank', 'width=800,height=800');
