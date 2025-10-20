@@ -367,16 +367,6 @@ echo $msg;
                 $obj = &$ds[$i];
                 $link = "view_ta_observation_new_2025.php?id=" . $obj->id;
                 $link_edit = "add_ta_observation_new_2025.php?id=" . $obj->id;
-                if ($obj->version == 2) {
-                    $link = "view_teacher_observation_new.php?id=" . $obj->id;
-                    $link_edit = "add_teacher_observation_new.php?id=" . $obj->id;
-                } elseif ($obj->version == 3) {
-                    $link = "view_teacher_observation_new_2024.php?id=" . $obj->id;
-                    $link_edit = "add_teacher_observation_new_2024.php?id=" . $obj->id;
-                } elseif ($obj->version == 4) {
-                    $link = "view_teacher_observation_new_2025.php?id=" . $obj->id;
-                    $link_edit = "add_teacher_observation_new_2025.php?id=" . $obj->id;
-                }
                 ?>
                 <tr>
                     <td class="center"><?php echo ++$stt; ?></td>

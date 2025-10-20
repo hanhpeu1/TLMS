@@ -80,6 +80,15 @@ $ds = $database->excute_query_return_array_list("SELECT * FROM observation_teach
 
             for ($i = 0; $i < count($ds); $i++) {
                 $obj = &$ds[$i];
+                $link = "view_teacher_observation.php?id=" . $obj->id;
+                if ($obj->version == 2) {
+                    $link = "view_teacher_observation_new.php?id=" . $obj->id;
+                } elseif ($obj->version == 3) {
+                    $link = "view_teacher_observation_new_2024.php?id=" . $obj->id;
+                } elseif ($obj->version == 4) {
+                    $link = "view_teacher_observation_new_2025.php?id=" . $obj->id;
+                }
+                ?>
                 ?>
                 <tr>
                     <td><?php echo($i + 1); ?></td>
@@ -99,8 +108,8 @@ $ds = $database->excute_query_return_array_list("SELECT * FROM observation_teach
                     </td>
                     <td>
                         <a target="_blank"
-                           href="view_teacher_observation_new_2025.php?id=<?php echo $obj->id; ?>">
-                            Detail</a>
+                           href="<?php echo  $link; ?>">
+                            Detail 123</a>
                     </td>
                 </tr>
                 <?php
