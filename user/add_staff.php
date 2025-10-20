@@ -55,8 +55,12 @@ user_edit::pageload();
             document.getElementById("start_of_work").parentNode.parentNode.style.display = "none";
             document.getElementById("teaching_certificate").parentNode.parentNode.style.display = "none";
             document.getElementById("row-staff_type").removeAttribute("style");
+            document.getElementById("ma_nguoi_dung").parentNode.parentNode.removeAttribute("style");
             if(user_level.value == "3"){
                 document.getElementById("staff_type").parentNode.parentNode.style.display = "none";
+            }
+            if(user_level.value == "1"){
+                document.getElementById("ma_nguoi_dung").parentNode.parentNode.style.display = "none";
             }
 
 
@@ -81,6 +85,7 @@ user_edit::pageload();
             document.getElementById("campus_in_charge").parentNode.parentNode.removeAttribute("style");
             document.getElementById("start_of_work").parentNode.parentNode.removeAttribute("style");
             document.getElementById("teaching_certificate").parentNode.parentNode.removeAttribute("style");
+            document.getElementById("ma_nguoi_dung").parentNode.parentNode.removeAttribute("style");
             var checkboxesCampus = document.getElementsByClassName('campus');
             for (var i = 0; i < checkboxesCampus.length; i++) {
                 if (checkboxesCampus[i].type == 'checkbox') {
@@ -132,11 +137,11 @@ user_edit::pageload();
                 form.user_login.focus();
                 return false;
             }
-            if (ma_nguoi_dung == "") {
-                alert("You must enter code staff!!!");
-                form.ma_nguoi_dung.focus();
-                return false;
-            }
+            // if (ma_nguoi_dung == "") {
+            //     alert("You must enter code staff!!!");
+            //     form.ma_nguoi_dung.focus();
+            //     return false;
+            // }
 
             if (user_pass == "") {
                 alert("You must enter Password !!!");
@@ -417,10 +422,7 @@ user_edit::pageload();
                 } else {
                     baseHTMLcontrol::genInputTextbox($htmlRender->name, $ma_value, "", "class='form-control'", "edit");
                 }
-                echo "<div style='display: flex; align-items: center; gap: 10px; margin-top: 10px;'>";
-                echo "    <button type='button' id='check_ma_btn' class='btn btn-primary' style=' display: none; padding: 5px 10px; font-size: 10px;'>Kiểm tra mã</button>";
-                echo "    <div id='check_result' style='display: none; font-size: 10px;'></div>";
-                echo "</div>";
+
                 break;
             case 'passport_no':
             case 'legal_documents':
@@ -552,6 +554,7 @@ user_edit::pageload();
     <input name='save' class="form-btn-link-add" type='button' value='<?php echo $title_save ?>'
            onclick="dosubmit('dosave_user_staff')"/>
 </form>
+
 
 
 <?php
