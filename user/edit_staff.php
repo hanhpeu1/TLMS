@@ -1,6 +1,6 @@
 <?php
 include "user.processor.php";
-$aut        = getAuthorised();
+$aut = getAuthorised();
 $menu_array = array("../index.php", "list_staff.php");
 print_header(array($title_scots, $title_user_list_menu, $title_edit), '', $aut[1]);
 checkPermissionAndExit("user_add");
@@ -40,7 +40,7 @@ $login = get_form_var('login', 'string');
 
     function changeUserLevel() {
         var user_level = document.getElementById("user_level");
-        if (user_level.value == "1") {
+        if (user_level.value == "1" || user_level.value == "3") {
             document.getElementById("user_image").parentNode.parentNode.style.display = "none";
             document.getElementById("nick_name").parentNode.parentNode.style.display = "none";
             document.getElementById("nationality").parentNode.parentNode.style.display = "none";
@@ -55,7 +55,13 @@ $login = get_form_var('login', 'string');
             document.getElementById("start_of_work").parentNode.parentNode.style.display = "none";
             document.getElementById("teaching_certificate").parentNode.parentNode.style.display = "none";
             document.getElementById("row-staff_type").removeAttribute("style");
-
+            document.getElementById("ma_nguoi_dung").parentNode.parentNode.removeAttribute("style");
+            if(user_level.value == "3"){
+                document.getElementById("staff_type").parentNode.parentNode.style.display = "none";
+            }
+            if(user_level.value == "1"){
+                document.getElementById("ma_nguoi_dung").parentNode.parentNode.style.display = "none";
+            }
             var checkboxesCampus = document.getElementsByClassName('campus');
             for (var i = 0; i < checkboxesCampus.length; i++) {
                 if (checkboxesCampus[i].type == 'checkbox') {
@@ -77,6 +83,7 @@ $login = get_form_var('login', 'string');
             document.getElementById("campus_in_charge").parentNode.parentNode.removeAttribute("style");
             document.getElementById("start_of_work").parentNode.parentNode.removeAttribute("style");
             document.getElementById("teaching_certificate").parentNode.parentNode.removeAttribute("style");
+            document.getElementById("ma_nguoi_dung").parentNode.parentNode.removeAttribute("style");
             var checkboxesCampus = document.getElementsByClassName('campus');
             for (var i = 0; i < checkboxesCampus.length; i++) {
                 if (checkboxesCampus[i].type == 'checkbox') {
@@ -120,7 +127,7 @@ $login = get_form_var('login', 'string');
         var user_email = form.user_email.value;
         var user_telephone = form.user_telephone.value;
 
-        if (user_level == 1) {
+        if (user_level == 1 || user_level == 3) {
             if (user_login == "") {
                 alert("You must enter User Login!!!");
                 form.user_login.focus();
@@ -206,7 +213,7 @@ $login = get_form_var('login', 'string');
                 return false;
             }
 
-            if ((nationality == "" || nationality == 0) && type_of_teaching_contract != "5" && type_of_teaching_contract != "6" && type_of_teaching_contract != "7"){
+            if ((nationality == "" || nationality == 0) && type_of_teaching_contract != "5" && type_of_teaching_contract != "6" && type_of_teaching_contract != "7") {
                 alert("You must enter nationality !!!");
                 form.nationality.focus();
                 return false;
@@ -307,35 +314,45 @@ $login = get_form_var('login', 'string');
 <form name="user_add" id="user_edit" action='edit_staff.php' method='post' enctype="multipart/form-data"
       class="form_add needs-validation">
     <?php
-    $sql       = "SELECT CONCAT(TRIM(user_surname),' ', TRIM(user_middlename),' ', TRIM(user_givenname)) as full_name, user_code, user_login FROM fu_user  order by user_code asc";
+    $sql = "SELECT CONCAT(TRIM(user_surname),' ', TRIM(user_middlename),' ', TRIM(user_givenname)) as full_name, user_code, user_login FROM fu_user  order by user_code asc";
     $cbnv_list = $database->excute_query_return_array_list($sql);
     $arrayList = $fieldCBNVArray;
     foreach ($arrayList as $objList) {
-        $htmlRender    = &$objList;
+        $htmlRender = &$objList;
         $styleRequeire = '';
-        $renderName    = $htmlRender->name;
+        $renderName = $htmlRender->name;
         if ($renderName == "user_login" || $renderName == "user_givenname" || $renderName == 'user_surname'
-            || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
-            || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
-            || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate" || $renderName == "user_DOB"
-            || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days"
+                || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
+                || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
+                || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate" || $renderName == "user_DOB"
+                || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days"
         ) {
             $styleRequeire = "<span style='color:red'> (*) </span>";
         }
 
-        $styleLevel = $obj_user->user_level == 1 && (
-            $htmlRender->name == 'nationality' || $htmlRender->name == 'passport_no' || $htmlRender->name == 'nick_name' || $htmlRender->name == 'qegree_qualification'
+        $styleLevel = ($obj_user->user_level == 1 || $obj_user->user_level == 3) && (
+                $htmlRender->name == 'nationality' || $htmlRender->name == 'passport_no' || $htmlRender->name == 'nick_name' || $htmlRender->name == 'qegree_qualification'
         ) ? " style='display:none;' " : "";
 
-        $styleRow = (($obj_user->user_level == 2 && $htmlRender->name == "staff_type")
-            || ($obj_user->user_level == 1 && ($htmlRender->name == "type_of_teaching_contract" || $htmlRender->name == "start_of_work"
-                    || $htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
-                    || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_image"
-                ))
-        || ($obj_user->user_level == 2 && ($obj_user->type_of_teaching_contract == 5 || $obj_user->type_of_teaching_contract == 6 || $obj_user->type_of_teaching_contract == 7) && ($htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
-                    || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_DOB"))
+        $styleRow = (
+                (($obj_user->user_level == 1) && $htmlRender->name == "ma_nguoi_dung")||
+                (($obj_user->user_level == 2 || $obj_user->user_level == 3) && $htmlRender->name == "staff_type")
+                || (($obj_user->user_level == 1 || $obj_user->user_level == 3) && (
+                                $htmlRender->name == "type_of_teaching_contract" || $htmlRender->name == "start_of_work"
+                                || $htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
+                                || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_image" || $htmlRender->name == "qegree_qualification"
+                        ))
+                || ($obj_user->user_level == 2
+                        && in_array($obj_user->type_of_teaching_contract, [5, 6, 7])
+                        && (
+                                $htmlRender->name == "nationality" || $htmlRender->name == "passport_no"
+                                || $htmlRender->name == "legal_documents" || $htmlRender->name == "major"
+                                || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name"
+                                || $htmlRender->name == "user_DOB"
+                        )
+                )
         )
-            ? "style='display: none;'" : "";
+                ? "style='display: none;'" : "";
         echo "<div  id = 'row-$htmlRender->name' $styleRow class='mb-3 row'><label for='' class='col-sm-3 col-form-label'>" . $htmlRender->label . $styleRequeire . "</label>";
         echo "<div class='col-sm-9'>";
         switch ($htmlRender->name) {
@@ -344,10 +361,10 @@ $login = get_form_var('login', 'string');
                 break;
             case 'staff_type':
                 $staff_type_list = array(
-                    (object)array('name' => 'Select', 'value' => 0),
-                    (object)array('name' => 'AS', 'value' => 1),
-                    (object)array('name' => 'AF', 'value' => 2),
-                    (object)array('name' => 'CM', 'value' => 3),
+                        (object)array('name' => 'Select', 'value' => 0),
+                        (object)array('name' => 'AS', 'value' => 1),
+                        (object)array('name' => 'AF', 'value' => 2),
+                        (object)array('name' => 'CM', 'value' => 3),
                 );
 
                 baseHTMLcontrol::genDropDownList($htmlRender->name, $obj_user->staff_type, $staff_type_list, "name", "value", "", "class='form-select'");
@@ -426,7 +443,7 @@ $login = get_form_var('login', 'string');
         </div>
     </div>
 
-    <div class="mb-3 row" <? if ($obj_user->user_level == 1) {
+    <div class="mb-3 row" <? if ($obj_user->user_level == 1 || $obj_user->user_level == 3) {
         echo "style='display:none;'";
     } ?>>
         <label for="" class="col-sm-3 col-form-label"><?php echo $title_user_teaching_apability; ?><span
@@ -464,7 +481,7 @@ $login = get_form_var('login', 'string');
         </div>
     </div>
 
-    <div class="mb-3 row" <? if ($obj_user->user_level == 1) {
+    <div class="mb-3 row" <? if ($obj_user->user_level == 1 || $obj_user->user_level == 3) {
         echo "style='display:none;'";
     } ?>>
         <label for="" class="col-sm-3 col-form-label"><?php echo $title_user_available_teaching_days; ?><span
@@ -524,14 +541,14 @@ $login = get_form_var('login', 'string');
         </div>
     </div>
 
-    <div class="mb-3 row" <? if ($obj_user->user_level == 1) {
+    <div class="mb-3 row" <? if ($obj_user->user_level == 1 || $obj_user->user_level == 3) {
         echo "style='display:none;'";
     } ?>>
         <label for="" class="col-sm-3 col-form-label"><?php echo $title_user_campus_in_charge; ?><span
                     style='color:red'>*</span></label>
         <div class="col-sm-9">
             <?
-            $sql            = "SELECT * FROM fu_campus  where is_deleted < 1 order by id asc ";
+            $sql = "SELECT * FROM fu_campus  where is_deleted < 1 order by id asc ";
             $dataListCampus = $database->excute_query_return_array_list($sql);
             echo "<select name='campus_in_charge' class='form-select' id='campus_in_charge'><option value=''  selected=selected>Chọn</option>";
             foreach ($dataListCampus as $iCampus) {
@@ -548,12 +565,12 @@ $login = get_form_var('login', 'string');
                     style='color:red'>*</span></label>
         <div class="col-sm-9">
             <?php
-            $sql            = "SELECT * FROM fu_campus   where is_deleted < 1 order by id asc";
+            $sql = "SELECT * FROM fu_campus   where is_deleted < 1 order by id asc";
             $dataListCampus = $database->excute_query_return_array_list($sql);
 
-            $sql              = "SELECT * FROM fu_user_campus where user_login='$login' ";
+            $sql = "SELECT * FROM fu_user_campus where user_login='$login' ";
             $dataCampusOfUser = $database->excute_query_return_array_list($sql);
-            $aryCampusID      = array();
+            $aryCampusID = array();
             foreach ($dataCampusOfUser as $campusOfUser) {
                 array_push($aryCampusID, $campusOfUser->campus_id);
             }
@@ -577,6 +594,7 @@ $login = get_form_var('login', 'string');
     <input type="hidden" name="isInsert" value="0">
     <input name='save' class="form-btn-link-add" type='button' value='<?php echo "Save" ?>'
            onclick="dosubmit('dosave_user_staff')"/>
+
 </form>
 
 <?php

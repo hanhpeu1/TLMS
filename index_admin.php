@@ -110,6 +110,9 @@ if ($aut[0] > 0) {
                                         <li>
                                             <a href="user/import_user.php"><?php echo "Import User"; ?></a>
                                         </li>
+                                        <li>
+                                            <a href="user/import_code_user.php"><?php echo "Import Code User"; ?></a>
+                                        </li>
                                     <?php } ?>
                                     <li>
                                         <a href="user/change_pass_staff.php"><?php echo $title_index_admin_Manage_PassWord; ?></a>
@@ -153,6 +156,9 @@ if ($aut[0] > 0) {
                                         </li>
                                         <li>
                                             <a href="group/observation_showlist.php"><?php echo $title_index_admin_Manage_Quality; ?></a>
+                                        </li>
+                                        <li>
+                                            <a href="group/observation_showlist_ta.php"><?php echo 'Manage TA Quality'; ?></a>
                                         </li>
                                         <li>
                                             <a href="group/attend_teacher_showlist.php"><?php echo "Visit Campus Report"; ?></a>

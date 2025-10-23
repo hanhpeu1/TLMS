@@ -936,7 +936,7 @@ class observation_edit
                                            '$ranking',
                                            '0', 
                                            '4', 
-                                           '30',
+                                           '20',
                                            '$rd_only_core', 
                                            '$observation_type');";
             $database->excute_non_query($sql);
@@ -1118,7 +1118,7 @@ class observation_edit
                                            '$ranking',
                                            '1', 
                                            '4', 
-                                           '30',
+                                           '20',
                                            '$rd_only_core',
                                            '$observation_type');";
             $database->excute_non_query($sql);

@@ -1,4 +1,5 @@
 <?php
+$title_ta = "TA";
 include "group.processor.php";
 $aut        = getAuthorised();
 $menu_array = array("../index.php", "../group/group_showlist.php");
@@ -32,6 +33,7 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
     { ?>
     urlArray[7] = "../log/log_showlist.php?tab_name=tabpanel&object_name=group&object_id=<?php echo $obj_group->id ? $obj_group->id : '-1'; ?>";
     <?php } ?>
+
     function doSelected(tabid) {
 
         if (mouseClick == 0 || <?php echo $obj_group->id ? 'true' : 'false'; ?>) {
@@ -209,9 +211,11 @@ echo $msg;
             <li><a name="tab4" id="tab4"
                    href="javascript:doSelected(4);"><span><?php echo $title_teacher; ?><br>&nbsp;</span></a>
             </li>
+
             <li><a name="tab5" id="tab5"
                    href="javascript:doSelected(5);"><span><?php echo $title_observation; ?><br>&nbsp;</span></a>
             </li>
+
             <li><a name="tab6" id="tab6"
                    href="javascript:doSelected(6);"><span><?php echo $title_escot_grade; ?><br>&nbsp;</span></a>
             </li>

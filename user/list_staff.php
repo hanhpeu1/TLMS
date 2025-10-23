@@ -169,6 +169,7 @@ user_list::pageload();
             </div>
         </div>
 
+
         <div class="mt-5 mb-3 row">
             <div class="col-sm-3">
                 <div class="row">
@@ -186,7 +187,7 @@ user_list::pageload();
                 $level        = 1;
                 $search_value = $_REQUEST['search_value'];
                 ?>
-                <a href="export.php?user_level=<?php echo $level; ?>&search_value=<?php echo $search_value; ?>"
+                <a  href="export.php?user_level=<?php echo $level; ?>&search_value=<?php echo $search_value; ?>"
                    title='<?php echo $title_export_excel; ?>'><?php echo $title_export_excel; ?></a>
             </div>
         </div>
@@ -199,6 +200,7 @@ user_list::pageload();
             <th><?php echo $title_user_type; ?></th>
             <th><?php echo $title_user_avatar; ?></th>
             <th><?php echo $title_user_login; ?></th>
+            <th><?php echo " Mã User "; ?></th>
             <th><?php echo "Email"; ?></th>
             <th><?php echo $title_user_surname; ?></th>
             <th><?php echo $title_user_middle_name; ?></th>
@@ -229,13 +231,17 @@ user_list::pageload();
                         }
                     } else if ($obj->user_level == 2) {
                         echo "Teacher";
-                    } ?></td>
+                    }
+                    else if ($obj->user_level == 3) {
+                        echo "TA";
+                    }?></td>
                 <td>
                     <?php if (!empty($obj->user_image)) { ?>
                     <img src='<?php echo $obj->user_image; ?>' class='zoom-mage'/></td>
                 <? } ?>
                 </td>
                 <td><?php echo $obj->user_login ?></td>
+                <td><?php echo $obj->ma_nguoi_dung ?></td>
                 <td><?php echo $obj->user_email ?></td>
                 <td><?php echo htmlspecialchars($obj->user_surname) ?></td>
                 <td><?php echo htmlspecialchars($obj->user_middlename) ?></td>
