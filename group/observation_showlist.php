@@ -326,7 +326,6 @@ echo $msg;
                 <th><?php echo "RANKING"; ?></th>
                 <th><?php echo "AVG RANKING"; ?></th>
                 <th><?php echo $title_report_status; ?></th>
-                <th>Status Teacher</th>
                 <th><?php echo $title_action; ?></th>
                 <th><?php echo "Lesson Objectives"; ?></th>
                 <th><?php echo "Lesson Sequence"; ?></th>
@@ -452,14 +451,6 @@ echo $msg;
                         </td>
                         <td> <?php echo($obj->status == 1 ? "Sent" : "Save as draft") ?>
                         </td>
-                        <td>
-                            <?php
-                            echo $obj->teacher_feedback_status == 1
-                                ? "Approve"
-                                : ($obj->teacher_feedback_status == 2 ? "Reject" : "");
-                            ?>
-                        </td>
-
 
                         <td style="text-align: center">
                             <?php
@@ -471,11 +462,10 @@ echo $msg;
                             }
                             if (checkPermission("group_delete") && (empty($obj->teacher_feedback_status) || $obj->teacher_feedback_status == 2)) {
                                 ?>
-
                                 <a href="javascript:dodelete(<?php echo $obj->id ?>)"><?php echo $title_delete; ?> </a>
                                 <?php
                             }
-                            ?>
+                             echo $obj->teacher_feedback_status == 1 ? "Approve": ""; ?>
                         </td>
                         <td style="text-align: center"><?php echo($obj->lesson_objective) ?></td>
                         <td style="text-align: center"><?php echo($obj->lesson_sequence) ?></td>
