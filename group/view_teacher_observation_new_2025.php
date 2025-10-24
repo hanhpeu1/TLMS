@@ -11427,7 +11427,7 @@ if ($infoUser && $infoUser['user_level'] == 2) {
                 <label for="" class="col-sm-3 col-form-label"><strong>Status : </strong></label>
                 <div class="col-sm-9" style="display: contents">
                     <?php if($obiObservation->teacher_feedback_status == 1) { ?>
-                        <span class="status_feedback">Giáo viên đã duyệt</span>
+                        <span class="status_feedback">Approve</span>
                     <?php } ?>
 
                     <?php if($obiObservation->teacher_feedback_status == 2) { ?>

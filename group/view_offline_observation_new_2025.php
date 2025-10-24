@@ -446,8 +446,6 @@
 <div>
     <p style="margin-top: 35px">* The Academic Supervisor is required to discuss in person with the teacher on how to
         improve his/her teaching right after the lesson observation.</p>
-    <p>* Within 24 hours after the observation or no later than the next lesson, AS prints out the report PDF file and
-        gives it to the teacher for writing feedback and signature.</p>
 </div>
 <!--<div>-->
 <!--    <p>Bản đánh giá này bao gồm 2 phần: (1) Đánh giá tài liệu giảng dạy; (2) Đánh giá giáo viên/ This assessment form includes of 2 parts: (1) Lesson assessment; (2) Teacher Professionalism & Teacher Professional Practice</p>-->

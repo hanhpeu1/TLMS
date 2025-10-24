@@ -459,7 +459,7 @@ echo $msg;
                                 |||
                                 <?php
                             }
-                            if (checkPermission("group_delete")) {
+                            if (checkPermission("group_delete") && (empty($obj->teacher_feedback_status) || $obj->teacher_feedback_status == 2)) {
                                 ?>
 
                                 <a href="javascript:dodelete(<?php echo $obj->id ?>)"><?php echo $title_delete; ?> </a>
