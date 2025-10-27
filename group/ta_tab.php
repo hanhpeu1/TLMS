@@ -3,7 +3,6 @@
 include "group.processor.php";
 include "../includes/function_database.php";
 $groupID         = mysql_real_escape_string(trim($_REQUEST['id']));
-$require_teacher = mysql_real_escape_string(trim($_REQUEST['require_teacher']));
 $now             = date('Y-m-d H:i:s');
 group_edit::pageload();
 $ds = $database->excute_query_return_array_list("SELECT * FROM fu_user u inner join fu_group_ta g on u.user_login=g.ta_login WHERE g.groupid = '$groupID'");
@@ -72,7 +71,7 @@ $ds = $database->excute_query_return_array_list("SELECT * FROM fu_user u inner j
         </tr>
         </thead>
         <tbody>
-        <form action="member_tab.php" name="member_group" method="get">
+        <form action="ta_tab.php" name="member_group" method="get">
             <input type="hidden" name="id" id="id"/>
             <input type="hidden" name="member_id" id="member_id"/>
             <input type="hidden" name="action" id="action">
