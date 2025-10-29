@@ -33,7 +33,6 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
     { ?>
     urlArray[7] = "../log/log_showlist.php?tab_name=tabpanel&object_name=group&object_id=<?php echo $obj_group->id ? $obj_group->id : '-1'; ?>";
     <?php } ?>
-    urlArray[8] = "./ta_tab.php?id=<?php echo $obj_group->id ?>&action_class=<? echo $action_class; ?>&campusID=<? echo $obj_group->campus_id; ?>";
 
 
     function doSelected(tabid) {
@@ -215,9 +214,7 @@ echo $msg;
             <li><a name="tab4" id="tab4"
                    href="javascript:doSelected(4);"><span><?php echo $title_teacher; ?><br>&nbsp;</span></a>
             </li>
-            <li><a name="tab8" id="tab8"
-                   href="javascript:doSelected(8);"><span><?php echo "TA" ?><br>&nbsp;</span></a>
-            </li>
+
 
             <li><a name="tab5" id="tab5"
                    href="javascript:doSelected(5);"><span><?php echo $title_observation; ?><br>&nbsp;</span></a>
