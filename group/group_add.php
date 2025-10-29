@@ -29,9 +29,11 @@ if ($_SESSION['UserName'] == 'Coverteacher@scotsenglish.vn') {
     urlArray[4] = "./member_tab.php?id=<?php echo $obj_group->id ?>&action_class=<? echo $action_class; ?>&campusID=<? echo $obj_group->campus_id; ?>&require_teacher=<? echo $require_teacher; ?>";
     urlArray[5] = "./observation_tab.php?id=<?php echo $obj_group->id ?>&action_class=<? echo $action_class; ?>&campusID=<? echo $obj_group->campus_id; ?>&require_teacher=<? echo $require_teacher; ?>";
     urlArray[6] = "./escots_tab.php?id=<?php echo $obj_group->id ?>";
+    urlArray[7] = "./ta_tab.php?id=<?php echo $obj_group->id ?>&action_class=<? echo $action_class; ?>&campusID=<? echo $obj_group->campus_id; ?>";
+
     <?php if($aut[0] != 2)
     { ?>
-    urlArray[7] = "../log/log_showlist.php?tab_name=tabpanel&object_name=group&object_id=<?php echo $obj_group->id ? $obj_group->id : '-1'; ?>";
+    urlArray[8] = "../log/log_showlist.php?tab_name=tabpanel&object_name=group&object_id=<?php echo $obj_group->id ? $obj_group->id : '-1'; ?>";
     <?php } ?>
 
 
@@ -214,7 +216,9 @@ echo $msg;
             <li><a name="tab4" id="tab4"
                    href="javascript:doSelected(4);"><span><?php echo $title_teacher; ?><br>&nbsp;</span></a>
             </li>
-
+            <li><a name="tab7" id="tab7"
+                   href="javascript:doSelected(7);"><span><?php echo "TA" ?><br>&nbsp;</span></a>
+            </li>
 
             <li><a name="tab5" id="tab5"
                    href="javascript:doSelected(5);"><span><?php echo $title_observation; ?><br>&nbsp;</span></a>
@@ -224,8 +228,8 @@ echo $msg;
                    href="javascript:doSelected(6);"><span><?php echo $title_escot_grade; ?><br>&nbsp;</span></a>
             </li>
             <?php if ($aut[0] != 2) { ?>
-                <li><a name="tab7" id="tab7"
-                       href="javascript:doSelected(7);"><span><?php echo $title_log_history; ?><br><br></span></a>
+                <li><a name="tab8" id="tab8"
+                       href="javascript:doSelected(8);"><span><?php echo $title_log_history; ?><br><br></span></a>
                 </li>
             <?php } ?>
         </ul>
