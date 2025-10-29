@@ -11421,7 +11421,7 @@ if ($infoUser && $infoUser['user_level'] == 2) {
     ?>
     <h2 style="display:none;text-align: center;"
         class="title-primary show-title"><?php echo $title_observation_add_title; ?></h2>
-    <?php if($obiObservation->teacher_feedback_status == 1 || $obiObservation->teacher_feedback_status == 2 ) { ?>
+    <?php if(!empty($obiObservation->teacher_feedback_status)) { ?>
         <div class="mb-3 row" id="status_feedback">
             <div class="col-sm-6">
                 <label for="" class="col-sm-3 col-form-label"><strong>Status : </strong></label>
@@ -11432,6 +11432,10 @@ if ($infoUser && $infoUser['user_level'] == 2) {
 
                     <?php if($obiObservation->teacher_feedback_status == 2) { ?>
                         <span class="status_feedback" style="color: red">Reject</span>
+                    <?php } ?>
+
+                    <?php if($obiObservation->teacher_feedback_status == 3) { ?>
+                        <span class="status_feedback" style="color: blue">Waiting</span>
                     <?php } ?>
                 </div>
             </div>
@@ -11546,7 +11550,7 @@ if ($infoUser && $infoUser['user_level'] == 2) {
                           class="form-control input-info"
                           name="observer_feedback"
                           id="o_observer_feedback"
-                        <?= ($userLevel == 2) ? 'disabled' : '' ?>><?php echo $obiObservation->observer_feedback_content ?></textarea>
+                        <?= ($userLevel == 2 || $obiObservation->teacher_feedback_status == 1) ? 'disabled' : '' ?>><?php echo $obiObservation->observer_feedback_content ?></textarea>
             </div>
         </div>
         <div class="teacher_feedback col-lg-6 p-2">
@@ -11558,7 +11562,7 @@ if ($infoUser && $infoUser['user_level'] == 2) {
                           type="text"
                           name="teacher_feedback"
                           id="t_teacher_feedback"
-                        <?= ($userLevel == 1) ? 'disabled' : '' ?>><?php echo $obiObservation->teacher_feedback_content ?></textarea>
+                        <?= ($userLevel == 1 || $obiObservation->teacher_feedback_status == 1) ? 'disabled' : '' ?>><?php echo $obiObservation->teacher_feedback_content ?></textarea>
             </div>
         </div>
     </div>

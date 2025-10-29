@@ -32,9 +32,10 @@ if(isset($_POST['teacher_feedback_status']) && !empty($_POST['teacher_feedback_s
     $sql = "update observation_teacher set teacher_feedback_status = '$status' where id = $observationId";
     $database->excute_non_query($sql);
 }
+
+
 class observation_list
 {
-
     function pageload($numberOfPage = 50)
     {
         global $database, $msg, $action;
@@ -1046,8 +1047,8 @@ class observation_edit
         $ranking = mysql_real_escape_string(trim($_REQUEST['ranking']));
         $teacher_type = mysql_real_escape_string(trim($_REQUEST['teacher_type']));
         $observation_type = mysql_real_escape_string(trim($_REQUEST['observation_type']));
+        $teacher_feedback_status = 3;
 
-//        echo $_REQUEST['language_proficiency'];
         if ($_REQUEST[isInsert] == 1) {
             $sql = "INSERT INTO `observation_teacher` (
                                    `group_id`, 
@@ -1084,7 +1085,8 @@ class observation_edit
                                    `version`, 
                                    `total_score`,
                                    `rd_only_core`,
-                                   `observation_type`
+                                   `observation_type`,
+                                   `teacher_feedback_status`
                                    )VALUES(
                                            '$group_id', 
                                            '$teacher_login', 
@@ -1120,7 +1122,9 @@ class observation_edit
                                            '4', 
                                            '20',
                                            '$rd_only_core',
-                                           '$observation_type');";
+                                           '$observation_type',
+                                           '$teacher_feedback_status'
+                                           );";
             $database->excute_non_query($sql);
             $observationId = mysql_insert_id();
             $sql = "update observation_teacher a, fu_group b set a.campus_id = b.campus_id, a.group_name = b.group_name where a.group_id = b.id";
