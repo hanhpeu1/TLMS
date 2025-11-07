@@ -349,9 +349,9 @@ if ($aut[0] == 2) {
                             </td>
                             <td>
                                 <a target="_blank"
-                                   onclick="updateStatusObservation(<?php echo $obj->id; ?>)"
                                    class="link"
-                                   href="<?php echo $obj->version == 2 ? ("group/view_teacher_observation_new.php?id=" . $obj->id) : ("group/view_teacher_observation.php?id=" . $obj->id); ?>">
+                                   onclick="updateStatusObservation(<?php echo $obj->id; ?>)"
+                                   href="<?php echo $link; ?>">
                                     Detail</a>
                             </td>
                         </tr>
