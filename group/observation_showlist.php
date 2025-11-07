@@ -454,13 +454,13 @@ echo $msg;
 
                         <td style="text-align: center">
                             <?php
-                            if (checkPermission("group_add") && (empty($obj->teacher_feedback_status) || $obj->teacher_feedback_status == 2)) {
+                            if (checkPermission("group_add") && (empty($obj->teacher_feedback_status) || $obj->teacher_feedback_status == 2 || $obj->teacher_feedback_status == 3 )) {
                                 ?>
                                 <a href="<?php echo $link_edit; ?>"><?php echo $title_edit; ?></a>
                                 |||
                                 <?php
                             }
-                            if (checkPermission("group_delete") && (empty($obj->teacher_feedback_status) || $obj->teacher_feedback_status == 2)) {
+                            if (checkPermission("group_delete") && (empty($obj->teacher_feedback_status) || $obj->teacher_feedback_status == 2 || $obj->teacher_feedback_status == 3)) {
                                 ?>
                                 <a href="javascript:dodelete(<?php echo $obj->id ?>)"><?php echo $title_delete; ?> </a>
                                 <?php
