@@ -11575,7 +11575,7 @@ if ($infoUser && $infoUser['user_level'] == 2) {
         <?php if(($userLevel == 2 )) { ?>
             <a class="btn-link-add" id="approve_btn" onclick="agree()" style="cursor: pointer;">Approve</a>
         <?php } ?>
-        <?php if(empty($obiObservation->teacher_feedback_status)||$obiObservation->teacher_feedback_status == 2) { ?>
+        <?php if(empty($obiObservation->teacher_feedback_status)||$obiObservation->teacher_feedback_status == 2 || $obiObservation->teacher_feedback_status == 3) { ?>
             <a class="btn-link-add" onclick="reject()" style="cursor: pointer;">Submit feedback</a>
         <?php } ?>
         <input type="hidden" id="tc_status" value="<?php echo $obiObservation->teacher_feedback_status ?>">
