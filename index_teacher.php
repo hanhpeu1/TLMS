@@ -337,7 +337,7 @@ if ($aut[0] == 2) {
                             <td style="text-align: center"><?php echo $obj->date_observed; ?></td>
                             <td style="text-align: center"><?php echo $obj->actual_score . "/" . $obj->total_score;; ?></td>
                             <td style="text-align: center"><?php echo $obj->rating; ?></td>
-                            <td class="icon" style="text-align: center"><?php echo $obj->avg_ranking . " "; ?>
+                            <td class="icon" style="text-align: center"><?php echo $obj->ranking . " "; ?>
                                 <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
                                      focusable="false" data-prefix="fas"
                                      data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
