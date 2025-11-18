@@ -523,7 +523,13 @@ if (!empty($_REQUEST['insert'])) {
             if (type == 'send') {
                 if (confirm("Do you want to send  the observation report to the teacher?")) {
                     form.action.value = action;
-                    console.log(action)
+                    let today = new Date();
+                    let d = String(today.getDate()).padStart(2, '0');
+                    let m = String(today.getMonth() + 1).padStart(2, '0');
+                    let y = today.getFullYear();
+                    let formatted = y + '-' + m + '-' + d;
+                    let day = $('#sent_start_date').val(formatted);
+                    console.log(action,day.val())
                     form.submit();
                 }
             } else {
@@ -663,6 +669,7 @@ if (!empty($_REQUEST['insert'])) {
         <input type="hidden" name="ranking" id="ranking" value="<?php echo $obiObservation->ranking ?>"/>
         <input type="hidden" name="action" value="observation_add"/>
         <input type="hidden" name="isInsert" value="<?php echo empty($observationId) ? '1' : '0'; ?>">
+        <input type="hidden" name="sent_start_date" id="sent_start_date" value="<?php echo $obiObservation->sent_start_date ? $obiObservation->sent_start_date : '' ?>">
 
         <div class="mb-3 row">
             <div class="col-sm-3">
