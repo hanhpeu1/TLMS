@@ -528,8 +528,7 @@ if (!empty($_REQUEST['insert'])) {
                     let m = String(today.getMonth() + 1).padStart(2, '0');
                     let y = today.getFullYear();
                     let formatted = y + '-' + m + '-' + d;
-                    let day = $('#sent_start_date').val(formatted);
-                    console.log(action,day.val())
+                    $('#sent_start_date').val(formatted);
                     form.submit();
                 }
             } else {

@@ -868,6 +868,8 @@ class observation_edit
         $ranking = mysql_real_escape_string(trim($_REQUEST['ranking']));
         $teacher_type = mysql_real_escape_string(trim($_REQUEST['teacher_type']));
         $observation_type = mysql_real_escape_string(trim($_REQUEST['observation_type']));
+        $teacher_feedback_status = 3;
+        $sent_start_date = mysql_real_escape_string(trim($_REQUEST['sent_start_date']));
         if ($_REQUEST[isInsert] == 1) {
             $sql = "INSERT INTO `observation_teacher` (
                                    `group_id`, 
@@ -904,7 +906,9 @@ class observation_edit
                                    `version`, 
                                    `total_score`,
                                    `rd_only_core`,
-                                   `observation_type`
+                                   `observation_type`,
+                                   `teacher_feedback_status`,
+                                   `sent_start_date`
                                    )VALUES(
                                            '$group_id', 
                                            '$teacher_login', 
@@ -940,7 +944,9 @@ class observation_edit
                                            '4', 
                                            '20',
                                            '$rd_only_core', 
-                                           '$observation_type');";
+                                           '$observation_type',
+                                           '$teacher_feedback_status',
+                                           '$sent_start_date');";
             $database->excute_non_query($sql);
             $observationId = mysql_insert_id();
             $sql = "update observation_teacher a, fu_group b set a.campus_id = b.campus_id, a.group_name = b.group_name where a.group_id = b.id";
@@ -981,7 +987,9 @@ class observation_edit
                                 version = '4', 
                                 status='0' , 
                                 rd_only_core = '$rd_only_core',
-                                observation_type = '$observation_type'
+                                observation_type = '$observation_type',
+                                teacher_feedback_status = '$teacher_feedback_status',
+                                sent_start_date = '$sent_start_date'
                      where id='$observationId'";
 //            echo $sql; die;
             $database->excute_non_query($sql);
@@ -1170,6 +1178,7 @@ class observation_edit
                                 status='1' , 
                                 rd_only_core = '$rd_only_core',
                                 observation_type = '$observation_type',
+                                teacher_feedback_status = 3,
                                 sent_start_date = '$sent_start_date'
                      where id='$observationId'";
 //            echo $sql; die;
