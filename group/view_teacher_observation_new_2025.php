@@ -11621,12 +11621,6 @@ $campus_name = $database->excute_query_get_one_result($sql);
             $('#teacher_feedback_status').val(2)
         }else {
             $('#teacher_feedback_status').val(3)
-        }
-        if ($('#teacher_feedback_content').is(':disabled') && $('#observer_feedback_content').val().trim() === '') {
-            alert("Vui lòng nhập feedback trước khi gửi !")
-            $('#observer_feedback_content').focus();
-            return;
-        }else {
             let today = new Date();
             let d = String(today.getDate()).padStart(2, '0');
             let m = String(today.getMonth() + 1).padStart(2, '0');
@@ -11634,7 +11628,6 @@ $campus_name = $database->excute_query_get_one_result($sql);
             let formatted = y + '-' + m + '-' + d;
             $('#sent_start_date').val(formatted);
         }
-
         if (confirm("Are you sure you want to Submit feedback?")) {
             $('#divToPrint').submit();
         }
