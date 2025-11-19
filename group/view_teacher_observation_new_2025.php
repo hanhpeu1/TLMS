@@ -11538,9 +11538,15 @@ if ($infoUser && $infoUser['user_level'] == 2) {
     <input type="hidden" id="teacher_feedback_status" name="teacher_feedback_status">
     <input type="hidden" id="teacher_feedback_content" name="teacher_feedback_content">
     <input type="hidden" id="observer_feedback_content" name="observer_feedback_content">
+    <input type="hidden" name="sent_start_date" id="sent_start_date" value="<?php echo $obiObservation->sent_start_date ? $obiObservation->sent_start_date : '' ?>">
+
 </form>
 
 <div class="feedback_container form_add">
+    <div class="mb-2">
+        <p><span style="color: red">* Note</span>: All teachers are required to approve or provide feedback on their observation report within 48 hours of it appearing on TLMS.
+            After this time, any report without a response will be automatically marked as “Approved” and the result cannot be changed.</p>
+    </div>
     <div class="d-flex" style="border-top: 1px solid #e9ecef; padding-top: 15px;">
         <div class="observer_feedback col-lg-6 p-2">
             <div class="form-group">
@@ -11607,11 +11613,21 @@ $campus_name = $database->excute_query_get_one_result($sql);
         }
     }
     function reject(){
-        $('#teacher_feedback_status').val(2)
         let value_t = $('#t_teacher_feedback').val();
         let value_o = $('#o_observer_feedback').val();
         $('#teacher_feedback_content').val(value_t);
         $('#observer_feedback_content').val(value_o);
+        if($('#o_observer_feedback').is(':disabled')) {
+            $('#teacher_feedback_status').val(2)
+        }else {
+            $('#teacher_feedback_status').val(3)
+            let today = new Date();
+            let d = String(today.getDate()).padStart(2, '0');
+            let m = String(today.getMonth() + 1).padStart(2, '0');
+            let y = today.getFullYear();
+            let formatted = y + '-' + m + '-' + d;
+            $('#sent_start_date').val(formatted);
+        }
         if (confirm("Are you sure you want to Submit feedback?")) {
             $('#divToPrint').submit();
         }

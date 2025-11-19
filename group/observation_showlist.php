@@ -4,6 +4,8 @@ $menu_array = array("../index.php", "observation_showlist.php");
 $aut        = getAuthorised();
 print_header(array($title_scots, $title_observation, $title_list), 'sortable', $aut[1]);
 checkPermissionAndExit("group_view_list");
+$query= "update  observation_teacher set teacher_feedback_status = 1,status_reason = 'expired',sent_end_date = DATE_ADD(sent_start_date, INTERVAL 3 DAY ) WHERE teacher_feedback_status = 3 AND DATE_ADD(sent_start_date, INTERVAL 2 DAY ) < CURDATE()";
+$database->excute_non_query($query);
 observation_list::pageload();
 echo $msg;
 ?>
