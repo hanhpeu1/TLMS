@@ -488,7 +488,7 @@ echo $msg;
                         </td>
                         <td>
                             <?php echo($obj->status == 1 ? "Sent" : "Save as draft") ?><br>
-                            <?php echo(!empty($obj->sent_start_date) ? date('d/m/Y', strtotime($obj->sent_start_date)) : '')?>
+                            <?php echo(!empty($obj->sent_start_date)  && $obj->sent_start_date != '0000-00-00' ? date('d/m/Y', strtotime($obj->sent_start_date)) : '')?>
                         </td>
 
                         <td style="text-align: center">
