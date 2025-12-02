@@ -44,6 +44,22 @@ echo $msg;
                 changeMonth: true,
                 changeYear: true, yearRange: "2010:2050"
             });
+
+
+        });
+        $(function () {
+            $("#from_date_sent").datepicker({
+                dateFormat: "dd/mm/yy",
+                changeMonth: true,
+                changeYear: true, yearRange: "2010:2050"
+            });
+        });
+        $(function () {
+            $("#to_date_sent").datepicker({
+                dateFormat: "dd/mm/yy",
+                changeMonth: true,
+                changeYear: true, yearRange: "2010:2050"
+            });
         });
     </script>
     <style>
@@ -263,6 +279,7 @@ echo $msg;
                 </div>
 
                 <div class="col-sm-3">
+                    <input type="text" id="date_range" class="form-control" name="time_send"/>
                 </div>
             </div>
             <div class="mt-5 mb-3 row">
@@ -279,6 +296,24 @@ echo $msg;
                                     Save as draft
                                 </option>
                             </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="row">
+                        <label for="" class="col-sm-4 col-form-label"><?php echo 'From Date Sent'; ?> : </label>
+                        <div class="col-sm-8">
+                            <input class='form-control' type="text" name="from_date_sent" id="from_date_sent"
+                                   value="<?php echo $_REQUEST['from_date_sent']; ?>"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="row">
+                        <label for="" class="col-sm-4 col-form-label"><?php echo 'To Date Sent'; ?>: </label>
+                        <div class="col-sm-8">
+                            <input class='form-control' type="text" name="to_date_sent" id="to_date_sent"
+                                   value="<?php echo $_REQUEST['to_date_sent']; ?>"/>
                         </div>
                     </div>
                 </div>
@@ -451,7 +486,9 @@ echo $msg;
                                       d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
                             </svg>
                         </td>
-                        <td> <?php echo($obj->status == 1 ? "Sent" : "Save as draft") ?>
+                        <td>
+                            <?php echo($obj->status == 1 ? "Sent" : "Save as draft") ?><br>
+                            <?php echo(!empty($obj->sent_start_date) ? date('d/m/Y', strtotime($obj->sent_start_date)) : '')?>
                         </td>
 
                         <td style="text-align: center">

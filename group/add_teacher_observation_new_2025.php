@@ -256,10 +256,13 @@ if (!empty($_REQUEST['insert'])) {
             //     changeMonth: true,
             //     changeYear: true, yearRange: "2010:2050"
             // });
+            var today = new Date();
+            var firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
             $("#date_observed").datetimepicker({
                 format: 'd/m/Y H:i', // Định dạng ngày và giờ
                 lang: 'vi', // Ngôn ngữ
-                step: 30 // Bước thời gian (30 phút)
+                step: 30, // Bước thời gian (30 phút)
+                minDate: firstDay
             });
         });
 

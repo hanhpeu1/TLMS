@@ -92,7 +92,8 @@ class observation_list
         $to_date = $_REQUEST["to_date"];
         $observer_login = $_REQUEST["observer_login"];
         $status = $_REQUEST["status"];
-
+        $from_date_sent = !empty($_REQUEST['from_date_sent']) ? $_REQUEST['from_date_sent'] : '';
+        $to_date_sent   = !empty($_REQUEST['to_date_sent']) ? $_REQUEST['to_date_sent'] : '';
         if (!$checkPermissionConnectAllData) {
             $creteria_and[] = (object)array("FieldName" => "observation_teacher.campus_id", "FieldValue" => "SELECT a.id FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.user_login='$userLogin' ", "Type" => 'IN');
         }
@@ -139,11 +140,30 @@ class observation_list
                 "Type" => 'lt'
             );
         }
+        if (!empty($from_date_sent)) {
+            $parts = explode('/', $from_date_sent);
+            $from_date_sent = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            $creteria_and[] = (object)[
+                "FieldName"  => "sent_start_date",
+                "FieldValue" => "'" .$from_date_sent. "'", // YYYY-MM-DD
+                "Type"       => 'gt'
+            ];
+        }
+
+        if (!empty($to_date_sent)) {
+            $parts = explode('/', $to_date_sent);
+            $to_date_sent = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            $creteria_and[] = (object)[
+                "FieldName"  => "sent_start_date",
+                "FieldValue" => "'" .$to_date_sent. "'", // YYYY-MM-DD
+                "Type"       => 'lt'
+            ];
+        }
+
 
         if (!empty($observer_login)) {
             $creteria_and[] = (object)array("FieldName" => "observer_login", "FieldValue" => $observer_login, "Type" => 'eq');
         }
-
         $PageNo = $_POST["group_pageno"] ? $_POST["group_pageno"] : ($_REQUEST["group_pageno"] ? $_REQUEST["group_pageno"] : 1);
         $NumberOfPages = null;
 
