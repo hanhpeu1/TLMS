@@ -32,6 +32,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
 
 foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
     $link_file                                                                                                                                        = $iSyllabusDocumentPlan->document_link != "" ? $iSyllabusDocumentPlan->document_link : ("document/" . $iSyllabusDocumentPlan->document_file);
+    $link_file = $iSyllabusDocumentPlan->document_link != "" ? $iSyllabusDocumentPlan->document_link : ("document/" . rawurlencode($iSyllabusDocumentPlan->document_file));
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["name"]         = $iSyllabusDocumentPlan->document_name;
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["link"]         = $link_file;
     $documentPlan[$iSyllabusDocumentPlan->syllabus_plan_id . "_" . $iSyllabusDocumentPlan->document_type][$iSyllabusDocumentPlan->id]["is_ebook"]     = $iSyllabusDocumentPlan->is_ebook;
