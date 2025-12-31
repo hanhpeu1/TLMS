@@ -146,7 +146,8 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
                                         if ($is_ebook == 1) {
                                             echo " <a href='document/ebook/" . $folder_ebook . "/view.php' target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
                                         } else {
-                                            echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+//                                            echo " <a href=" . $iDocumentMaterial["link"] . " target='_blank'>" . $iDocumentMaterial["name"] . "</a></br>";
+                                            echo '<a href="' . $iDocumentMaterial["link"] . '" target="_blank">' . $iDocumentMaterial["name"] . '</a><br>';
                                         }
                                     } else {
                                         echo " <span>" . $iDocumentMaterial["name"] . "</span></br>";
