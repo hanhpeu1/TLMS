@@ -21,7 +21,7 @@ class subject
     var $num_of_credit = null;
     var $skill_code = null;
     var $level = null;
-    var $fieldList = array("lastmodifier_login", "department_id", "subject_name", "subject_name_en", "subject_code", "short_name", "skill_code", "level", "num_of_credit", "ordering", "inactive");
+    var $fieldList = array("lastmodifier_login", "department_id", "subject_name", "subject_name_en", "subject_code", "short_name", "skill_code", "level", "num_of_credit", "ordering", "inactive", "is_public");
 
     function save(&$db)
     {
@@ -213,6 +213,12 @@ class subject
         $ds = array();
         global $db_common_database;
         $strsql = " SELECT DISTINCT level FROM $db_common_database.fu_subject WHERE 1=1 ORDER BY level";
+        $ds = $db->excute_query_return_array_list($strsql);
+    }
+    function GetLevelListPublic(&$ds, &$db) {
+        $ds = array();
+        global $db_common_database;
+        $strsql = " SELECT DISTINCT level FROM $db_common_database.fu_subject WHERE 1=1 and is_public = 1 ORDER BY level";
         $ds = $db->excute_query_return_array_list($strsql);
     }
 }

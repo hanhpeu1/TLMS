@@ -492,6 +492,7 @@ if (!checkPermission("subject_add")) {
                 <th><?php echo $title_level_name; ?></th>
                 <th><?php echo $title_order; ?></th>
                 <th><?php echo $title_inactive; ?></th>
+                <th>PUBLIC</th>
                 <th><?php echo $title_action; ?></th>
             </tr>
             </thead>
@@ -518,6 +519,11 @@ if (!checkPermission("subject_add")) {
                 <td>
                     <input type="checkbox"
                            name="inactive" <?php if ($obj_subject->inactive == 1) echo "checked"; else echo ""; ?>  />
+
+                </td>
+                <td>
+                    <input type="checkbox"
+                           name="is_public" <?php if ($obj_subject->is_public == 1) echo "checked"; else echo ""; ?>  />
 
                 </td>
                 <td>

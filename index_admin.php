@@ -149,6 +149,9 @@ if ($aut[0] > 0) {
                                     <?php } ?>
                                     <?php if (checkPermission("group_view_list")) { ?>
                                         <li>
+                                            <a href="subject/subject.showlist_public.php"><?php echo 'Public Syllabus'; ?></a>
+                                        </li>
+                                        <li>
                                             <a href="group/group_showlist.php"><?php echo $title_index_admin_Manage_Class; ?></a>
                                         </li>
                                         <li>
@@ -175,6 +178,7 @@ if ($aut[0] > 0) {
                                         <li>
                                             <a href="notification/add_resource_teacher.php"><?php echo $title_index_admin_Manage_Resources; ?></a>
                                         </li>
+
                                     <?php } ?>
 
                                 </ul>
