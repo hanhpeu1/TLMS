@@ -161,7 +161,7 @@ $item = $database->excute_query_return_record($sql);
                 <button id="print-page" class="btn btn-success">In trang này</button>
                 <?php if ($item['is_download']) { ?>
                     <?php if ($item['document_link']) { ?>
-                        <a href="<?php echo $item['document_link'] ?>" target="_blank" class="btn btn-danger"
+                        <a href="<?php echo $item['document_link'] ?>" download target="_blank" class="btn btn-danger"
                            style="border-radius: 30px;">Download</a>
                     <?php } else { ?>
                         <a href="/group/download_pdf.php?id=<?php echo $item['id'] ?>&t=spd" 0 class="btn btn-danger"
