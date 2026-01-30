@@ -145,9 +145,9 @@ $item = $database->excute_query_return_record($sql);
 <div class="view-pdf">
     <div class="container pdf-container d-flex">
         <!-- Sidebar bên trái -->
-<!--        <div id="page-list" class="me-4">-->
-            <!-- Danh sách số trang sẽ được chèn vào đây -->
-<!--        </div>-->
+        <!--        <div id="page-list" class="me-4">-->
+        <!-- Danh sách số trang sẽ được chèn vào đây -->
+        <!--        </div>-->
 
         <!-- Vùng hiển thị PDF -->
         <div class="flex-grow-1">
@@ -159,9 +159,15 @@ $item = $database->excute_query_return_record($sql);
                 </div>
                 <button id="next-page" class="btn btn-primary" disabled>Trang tiếp</button>
                 <button id="print-page" class="btn btn-success">In trang này</button>
-                <?php if($item['is_download']) { ?>
-                    <a href="/group/download_pdf.php?id=<?php echo $item['id'] ?>&t=spd"0 class="btn btn-danger" style="border-radius: 30px;">Download</a>
-                <?php } ?>
+                <?php if ($item['is_download']) { ?>
+                    <?php if ($item['document_link']) { ?>
+                        <a href="<?php echo $item['document_link'] ?>" target="_blank" class="btn btn-danger"
+                           style="border-radius: 30px;">Download</a>
+                    <?php } else { ?>
+                        <a href="/group/download_pdf.php?id=<?php echo $item['id'] ?>&t=spd" 0 class="btn btn-danger"
+                           style="border-radius: 30px;">Download</a>
+                    <?php }
+                } ?>
             </div>
         </div>
     </div>
@@ -284,15 +290,15 @@ $item = $database->excute_query_return_record($sql);
                     const $pageList = $('#page-list');
                     $pageList.empty();
                     for (let i = 1; i <= pdfDoc.numPages; i++) {
-                        pdfDoc.getPage(i).then(function(page) {
+                        pdfDoc.getPage(i).then(function (page) {
                             const scale = 0.3; // scale nhỏ để làm thumbnail
-                            const viewport = page.getViewport({ scale: scale });
+                            const viewport = page.getViewport({scale: scale});
                             const canvas = document.createElement('canvas');
                             const context = canvas.getContext('2d');
                             canvas.width = viewport.width;
                             canvas.height = viewport.height;
 
-                            page.render({ canvasContext: context, viewport: viewport }).promise.then(() => {
+                            page.render({canvasContext: context, viewport: viewport}).promise.then(() => {
                                 const $thumb = $('<div class="page-item" data-page="' + i + '"></div>');
                                 $thumb.append(canvas);
                                 $thumb.append(`<div class="text-center small">${i}</div>`);
@@ -351,17 +357,18 @@ $item = $database->excute_query_return_record($sql);
         });
 
     });
-    function renderItemPages(counts){
+
+    function renderItemPages(counts) {
         for (let i = 1; i <= counts; i++) {
-            pdfDoc.getPage(i).then(function(page) {
+            pdfDoc.getPage(i).then(function (page) {
                 const scale = 0.3; // scale nhỏ để làm thumbnail
-                const viewport = page.getViewport({ scale: scale });
+                const viewport = page.getViewport({scale: scale});
                 const canvas = document.createElement('canvas');
                 const context = canvas.getContext('2d');
                 canvas.width = viewport.width;
                 canvas.height = viewport.height;
 
-                page.render({ canvasContext: context, viewport: viewport }).promise.then(() => {
+                page.render({canvasContext: context, viewport: viewport}).promise.then(() => {
                     const $thumb = $('<div class="page-item" data-page="' + i + '"></div>');
                     $thumb.append(canvas);
                     $thumb.append(`<div class="text-center small">Trang ${i}</div>`);

@@ -36,10 +36,6 @@ if (file_exists($link_file)) {
     readfile($link_file);
     exit;
 } else {
-    echo "<script>
-        window.open('$link_file', '_blank');
-    </script>";
-    exit;
-//    echo "File không tồn tại.";
+    echo "File không tồn tại.";
 }
 ?>
