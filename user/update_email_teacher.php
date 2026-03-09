@@ -67,6 +67,7 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                     TRUE,
                     FALSE
                 );
+                echo '<pre>'; print_r($rowData); echo '</pre>'; die;
                 $maGv = $rowData[$row - 1][1];
                 $campus = $rowData[$row - 1][2];
                 $nameGv = $rowData[$row - 1][3];
@@ -80,7 +81,6 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                 $emailCongTy = preg_replace('/\s+/', '', $emailCongTy);
                 $soDienThoai = $rowData[$row - 1][8];
                 $soDienThoai = str_replace("'", "", $soDienThoai);
-//                $password = md5('123456');
                 if (!empty($birthday)) {
                     if (is_numeric($birthday)) {
                         $phpDate = PHPExcel_Shared_Date::ExcelToPHP($birthday);
@@ -136,9 +136,6 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                     if ($infoUser) {
                         $userId = $infoUser['id'];
                         $ids = $ids . ', ' . $infoUser['id'];
-//                        if (!empty($password)) {
-//                            $updateFields[] = "user_pass = '$password'";
-//                        }
                         if (!empty($emailCongTy) && $infoUser['user_code'] !== $emailCongTy) {
                             $updateFields[] = "user_login = '$emailCongTy'";
                             $updateFields[] = "user_code = '$emailCongTy'";
