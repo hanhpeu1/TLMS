@@ -67,7 +67,7 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                     TRUE,
                     FALSE
                 );
-                echo '<pre>'; print_r($rowData); echo '</pre>'; die;
+//                echo '<pre>'; print_r($rowData); echo '</pre>'; die;
                 $maGv = $rowData[$row - 1][1];
                 $campus = $rowData[$row - 1][2];
                 $nameGv = $rowData[$row - 1][3];
