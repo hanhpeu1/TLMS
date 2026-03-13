@@ -97,14 +97,14 @@ if (!empty($statusGoogle)) {
             <div class="kt-grid__item kt-grid__item--fluid kt-login__wrapper">
                 <div class="kt-login__container"
                      style="box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; padding:50px">
-                    <div class="kt-login__logo" style="margin: 0 auto">
+                    <!-- <div class="kt-login__logo" style="margin: 0 auto">
                         <a href="#">
                             <img alt="Logo" src="./logoLogin.png" width="200">
                         </a>
-                    </div>
+                    </div> -->
                     <div class="kt-login__signin">
                         <div class="kt-login__head" style="margin-bottom: 0">
-                            <h3 class="kt-login__title">Teaching Learning Management System</h3>
+                            <h3 class="kt-login__title">ONLY FOR DEVELOPER</h3>
                         </div>
                         <form class="kt-form" action="#" method="post"
                               novalidate="novalidate">
