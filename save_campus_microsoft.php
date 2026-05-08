@@ -23,7 +23,7 @@ if ($needRole) {
     if ($userLevel === 1 && !in_array($staffType, array(1, 2, 3))) {
         header('Location: /choose_campus_microsoft.php?error=' . urlencode('Vui lòng chọn loại Staff.'));
         exit;
-
+    }
 
     if ($userLevel !== 1) {
         $staffType = 0;

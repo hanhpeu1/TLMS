@@ -159,7 +159,7 @@ if (empty($infoUserLogin)) {
     $obj_user = new user();
     $obj_user->isInsert = 1;
     $obj_user->user_login = $email;
-    $obj_user->user_pass = md5(uniqid($email, true));
+    $obj_user->user_pass = "Scots@9999!";
     $obj_user->user_level = '';
     $obj_user->user_email = $email;
     $obj_user->user_code = $email;

@@ -206,7 +206,7 @@ if (!empty($statusMicrosoft)) {
                                             <rect x="13" y="13" width="10" height="10" fill="#ffb900"></rect>
                                         </svg>
                                     </span>
-                                    <span class="ms-text">Đăng nhập với Microsoft ce</span>
+                                    <span class="ms-text">Đăng nhập với Microsoft</span>
                                 </button>
                             </div>
                         </form>
