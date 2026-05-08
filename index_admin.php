@@ -17,7 +17,7 @@ $UserName       = $_SESSION['UserName'];
 $sql            = "SELECT * FROM fu_user where user_login = '$UserName'";
 $infoUser       = $database->excute_query_return_record($sql);
 $is_change_pass = $infoUser['is_change_pass'];
-if (empty($is_change_pass)) {
+if (empty($is_change_pass) && $_SESSION['log_type'] !== 'microsoft') {
     header("Location: user/change_pass_staff.php");
 }
 if ($aut[0] > 0) {

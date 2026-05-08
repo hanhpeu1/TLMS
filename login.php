@@ -3,7 +3,8 @@ session_start();
 include "resource.inc";
 include "core/functions.inc";
 
-$statusGoogle = mysql_real_escape_string($_REQUEST["statusGoogle"]);
+$statusGoogle = isset($_REQUEST["statusGoogle"]) ? mysql_real_escape_string($_REQUEST["statusGoogle"]) : '';
+$statusMicrosoft = isset($_REQUEST["statusMicrosoft"]) ? mysql_real_escape_string($_REQUEST["statusMicrosoft"]) : '';
 if (!empty($_SESSION['UserName'])) {
     $login            = $_SESSION['UserName'];
     $sql              = "SELECT * FROM fu_user_campus where user_login='$login' ";
@@ -57,6 +58,11 @@ if (!empty($statusGoogle)) {
     $msgError    = "Không tồn tại tài khoản này.";
     session_destroy();
 }
+if (!empty($statusMicrosoft)) {
+    $statusError = true;
+    $msgError    = "Đăng nhập Microsoft không thành công.";
+    session_destroy();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -88,6 +94,53 @@ if (!empty($statusGoogle)) {
     <meta name="twitter:title" content="tlms scots english"/>
     <meta name="twitter:description" content=""/>
     <meta property="og:url" content="https://tlms.scotsenglish.edu.vn/"/>
+    <style>
+        .ms-login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 24px;
+            background: #ffffff;
+            border: 1px solid #d9d9d9;
+            color: #4a4a4a;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.2;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .ms-login-btn:hover {
+            color: #333333;
+            background: #ffffff;
+            border-color: #cfcfcf;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .ms-login-btn:focus,
+        .ms-login-btn:active {
+            color: #333333 !important;
+            background: #ffffff !important;
+            border-color: #cfcfcf !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+            outline: none !important;
+        }
+
+        .ms-login-btn .ms-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ms-login-btn .ms-text {
+            display: inline-block;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body class="kt-quick-panel--right kt-demo-panel--right kt-offcanvas-panel--right kt-header--fixed kt-header-mobile--fixed kt-subheader--enabled kt-subheader--fixed kt-subheader--solid kt-aside--enabled kt-aside--fixed">
 <div class="kt-grid kt-grid--ver kt-grid--root">
@@ -144,13 +197,20 @@ if (!empty($statusGoogle)) {
                                 </div>
                             </div>
                             <div class="kt-login__options text-center">
-                                <button type="button" id="btn_login_google" class="btn btn-danger kt-btn btn-block">
-                                    Login Google
+                                <button type="button" id="btn_login_microsoft" class="btn kt-btn btn-block ms-login-btn">
+                                    <span class="ms-logo" aria-hidden="true">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="1" y="1" width="10" height="10" fill="#f25022"></rect>
+                                            <rect x="13" y="1" width="10" height="10" fill="#7fba00"></rect>
+                                            <rect x="1" y="13" width="10" height="10" fill="#00a4ef"></rect>
+                                            <rect x="13" y="13" width="10" height="10" fill="#ffb900"></rect>
+                                        </svg>
+                                    </span>
+                                    <span class="ms-text">Đăng nhập với Microsoft ce</span>
                                 </button>
                             </div>
                         </form>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -245,6 +305,15 @@ if (!empty($statusGoogle)) {
             messages: {},
         });
         r.valid() && (location.href = '/hlogin.php?provider=Google');
+
+    });
+    $('#btn_login_microsoft').click(function (e) {
+        let t = $(this), r = $(this).closest("form");
+        r.validate({
+            rules: {},
+            messages: {},
+        });
+        r.valid() && (location.href = '/microsoft_login.php');
 
     });
 </script>
