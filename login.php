@@ -3,6 +3,92 @@ session_start();
 include "resource.inc";
 include "core/functions.inc";
 
+function ms_graph_get_app_access_token($ms_sso)
+{
+    if (empty($ms_sso['tenant_id']) || empty($ms_sso['client_id']) || empty($ms_sso['client_secret'])) {
+        return false;
+    }
+
+    $tokenUrl = 'https://login.microsoftonline.com/' . urlencode($ms_sso['tenant_id']) . '/oauth2/v2.0/token';
+    $postFields = http_build_query(array(
+        'client_id' => $ms_sso['client_id'],
+        'client_secret' => $ms_sso['client_secret'],
+        'scope' => 'https://graph.microsoft.com/.default',
+        'grant_type' => 'client_credentials'
+    ));
+
+    $ch = curl_init($tokenUrl);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/x-www-form-urlencoded'));
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($response === false || $httpCode >= 400) {
+        return false;
+    }
+
+    $data = json_decode($response, true);
+    return !empty($data['access_token']) ? $data['access_token'] : false;
+}
+
+function ms_graph_check_company_account_status($email, $ms_sso)
+{
+    $email = strtolower(trim($email));
+    if ($email === '') {
+        return array('allowed' => false, 'reason' => 'empty_email');
+    }
+
+    $companyDomain = !empty($ms_sso['company_domain']) ? strtolower(trim($ms_sso['company_domain'])) : '';
+    if ($companyDomain === '' || substr($email, -strlen('@' . $companyDomain)) !== '@' . $companyDomain) {
+        return array('allowed' => true, 'reason' => 'non_company_domain');
+    }
+
+    $accessToken = ms_graph_get_app_access_token($ms_sso);
+    if (empty($accessToken)) {
+        return array('allowed' => false, 'reason' => 'token_error');
+    }
+
+    $graphUrl = 'https://graph.microsoft.com/v1.0/users/' . rawurlencode($email) . '?$select=id,mail,userPrincipalName,accountEnabled';
+    $ch = curl_init($graphUrl);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+        'Authorization: Bearer ' . $accessToken,
+        'Accept: application/json'
+    ));
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($response === false) {
+        return array('allowed' => false, 'reason' => 'graph_unreachable');
+    }
+
+    $data = json_decode($response, true);
+
+    if ($httpCode == 404) {
+        return array('allowed' => false, 'reason' => 'not_found');
+    }
+
+    if ($httpCode == 403) {
+        return array('allowed' => false, 'reason' => 'insufficient_privileges');
+    }
+
+    if ($httpCode >= 400) {
+        return array('allowed' => false, 'reason' => 'graph_error', 'http_code' => $httpCode, 'response' => $data);
+    }
+
+    if (isset($data['accountEnabled']) && !$data['accountEnabled']) {
+        return array('allowed' => false, 'reason' => 'disabled');
+    }
+
+    return array('allowed' => true, 'reason' => 'active');
+}
+
 $statusGoogle = isset($_REQUEST["statusGoogle"]) ? mysql_real_escape_string($_REQUEST["statusGoogle"]) : '';
 $statusMicrosoft = isset($_REQUEST["statusMicrosoft"]) ? mysql_real_escape_string($_REQUEST["statusMicrosoft"]) : '';
 if (!empty($_SESSION['UserName'])) {
@@ -31,21 +117,32 @@ if (isset($_REQUEST['action'])) {
     $user_login = !empty($dataLogin) ? $dataLogin['user_login'] : "";
 
     if (!empty($user_login)) {
-        $_SESSION['UserName'] = $user_login;
-        $sql                  = "SELECT * FROM fu_user_campus where user_login='$user_login' ";
-        $dataCampusOfUser     = $database->excute_query_return_array_list($sql);
-        $aryCampusID          = array();
-        foreach ($dataCampusOfUser as $campusOfUser) {
-            array_push($aryCampusID, $campusOfUser->campus_id);
-        }
-        $_SESSION['campus_code'] = $aryCampusID;
-        $_SESSION['lang']        = $language;
-        $linkRedirect = $_SESSION["link_href_redirect"];
-        if (!empty($_SESSION["link_href_redirect"])) {
-            $_SESSION["link_href_redirect"] = null;
-            header("Location: $linkRedirect");
+        $msCheck = ms_graph_check_company_account_status($user_login, $ms_sso);
+        if (empty($msCheck['allowed'])) {
+            $statusError = true;
+            if ($msCheck['reason'] === 'not_found' || $msCheck['reason'] === 'disabled') {
+                $msgError = "Tài khoản email công ty không còn hoạt động hoặc đã bị xoá. Vui lòng đăng ký lại với admin.";
+            } else {
+                $msgError = "Không thể xác minh trạng thái tài khoản Microsoft. Vui lòng thử lại hoặc liên hệ admin.";
+            }
+            session_destroy();
         } else {
-            echo "<script> parent.self.location = \"index.php\";</script>";
+            $_SESSION['UserName'] = $user_login;
+            $sql                  = "SELECT * FROM fu_user_campus where user_login='$user_login' ";
+            $dataCampusOfUser     = $database->excute_query_return_array_list($sql);
+            $aryCampusID          = array();
+            foreach ($dataCampusOfUser as $campusOfUser) {
+                array_push($aryCampusID, $campusOfUser->campus_id);
+            }
+            $_SESSION['campus_code'] = $aryCampusID;
+            $_SESSION['lang']        = $language;
+            $linkRedirect = $_SESSION["link_href_redirect"];
+            if (!empty($_SESSION["link_href_redirect"])) {
+                $_SESSION["link_href_redirect"] = null;
+                header("Location: $linkRedirect");
+            } else {
+                echo "<script> parent.self.location = \"index.php\";</script>";
+            }
         }
     } else {
         $statusError = true;
