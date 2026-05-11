@@ -38,6 +38,7 @@ function ms_graph_get_app_access_token($ms_sso)
 function ms_graph_check_company_account_status($email, $ms_sso)
 {
     $email = strtolower(trim($email));
+
     if ($email === '') {
         return array('allowed' => false, 'reason' => 'empty_email');
     }
@@ -48,11 +49,13 @@ function ms_graph_check_company_account_status($email, $ms_sso)
     }
 
     $accessToken = ms_graph_get_app_access_token($ms_sso);
+
     if (empty($accessToken)) {
         return array('allowed' => false, 'reason' => 'token_error');
     }
 
     $graphUrl = 'https://graph.microsoft.com/v1.0/users/' . rawurlencode($email) . '?$select=id,mail,userPrincipalName,accountEnabled';
+
     $ch = curl_init($graphUrl);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 15);
@@ -61,6 +64,10 @@ function ms_graph_check_company_account_status($email, $ms_sso)
         'Accept: application/json'
     ));
     $response = curl_exec($ch);
+//    echo "<pre>";
+//    print_r($response);
+//    echo "</pre>";
+//    die();
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
@@ -74,13 +81,6 @@ function ms_graph_check_company_account_status($email, $ms_sso)
         return array('allowed' => false, 'reason' => 'not_found');
     }
 
-    if ($httpCode == 403) {
-        return array('allowed' => false, 'reason' => 'insufficient_privileges');
-    }
-
-    if ($httpCode >= 400) {
-        return array('allowed' => false, 'reason' => 'graph_error', 'http_code' => $httpCode, 'response' => $data);
-    }
 
     if (isset($data['accountEnabled']) && !$data['accountEnabled']) {
         return array('allowed' => false, 'reason' => 'disabled');
@@ -113,17 +113,23 @@ if (isset($_REQUEST['action'])) {
     $pass       = stripslashes($pass);
     $password   = md5($pass);
     $sql        = "SELECT * FROM fu_user WHERE user_login='$username' AND user_pass = '$password' and is_delete = 0";
+
     $dataLogin  = $database->excute_query_return_record($sql);
+
     $user_login = !empty($dataLogin) ? $dataLogin['user_login'] : "";
 
     if (!empty($user_login)) {
         $msCheck = ms_graph_check_company_account_status($user_login, $ms_sso);
+//        echo "<pre>";
+//        print_r($msCheck);
+//        echo "</pre>";
+//        die();
         if (empty($msCheck['allowed'])) {
             $statusError = true;
-            if ($msCheck['reason'] === 'not_found' || $msCheck['reason'] === 'disabled') {
-                $msgError = "Tài khoản email công ty không còn hoạt động hoặc đã bị xoá. Vui lòng đăng ký lại với admin.";
+            if ($msCheck['reason'] === 'disabled' || $msCheck['reason'] === 'not_found') {
+                $msgError = "Bạn chưa có tài khoản";
             } else {
-                $msgError = "Không thể xác minh trạng thái tài khoản Microsoft. Vui lòng thử lại hoặc liên hệ admin.";
+                $msgError = "Đăng nhập không thành công";
             }
             session_destroy();
         } else {
