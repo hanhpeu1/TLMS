@@ -64,11 +64,12 @@ function ms_graph_check_company_account_status($email, $ms_sso)
         'Accept: application/json'
     ));
     $response = curl_exec($ch);
+
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 //    echo "<pre>";
-//    print_r($response);
+//    print_r($httpCode);
 //    echo "</pre>";
 //    die();
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
     if ($response === false) {
