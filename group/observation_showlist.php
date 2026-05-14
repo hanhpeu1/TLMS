@@ -139,36 +139,56 @@ echo $msg;
         </div>
         <?php
         echo _("Total ") . " <font color='red'>" . $total_number . "</font> " . _("record");
+        $link_add = 'add_teacher_observation_new_2025.php';
+        if(isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic' ){
+            $link_add = 'add_teacher_observation_ck_phonic_new_2025.php';
+        }
         ?>
         <p class="mt-3">
             <?php if (checkPermission("group_add")) { ?>
-                <a class="btn-link-add" href='add_teacher_observation_new_2025.php'
+                <a class="btn-link-add" href='<?php echo $link_add; ?>'
                    title='<?php echo $title_observation_add; ?>'><?php echo $title_observation_add; ?></a>
             <?php } ?>
 
         </p>
         <form method='get' name="group_filter" action='observation_showlist.php' style="width: 95%">
+            <?php
+            $userLogin = $_SESSION['UserName'];
+            if ($checkPermissionConnectAllData) {
+                $sql              = "SELECT a.id, a.campus_name FROM fu_campus a where a.is_deleted < 1 ";
+                $dataCampusOfUser = $database->excute_query_return_array_list($sql);
+            } else {
+                $sql              = "SELECT a.id, a.campus_name FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.user_login='$userLogin' and a.is_deleted < 1 ";
+                $dataCampusOfUser = $database->excute_query_return_array_list($sql);
+            }
+
+            $campusList = implode(",", $_SESSION['campus_code']);
+            if ($checkPermissionConnectAllData) {
+                $sql       = "select user_surname,user_middlename,user_givenname,user_login from fu_user where  user_level=1 order by user_login asc";
+                $staffList = $database->excute_query_return_array_list($sql);
+            } else {
+                $sql       = "select user_surname,user_middlename,user_givenname,user_login from fu_user where  user_level=1  and user_login in (SELECT b.user_login FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.campus_id IN ($campusList)) order by user_login asc";
+                $staffList = $database->excute_query_return_array_list($sql);
+            }
+
+            ?>
             <div class="mt-5 mb-3 row">
-                <?php
-                $userLogin = $_SESSION['UserName'];
-                if ($checkPermissionConnectAllData) {
-                    $sql              = "SELECT a.id, a.campus_name FROM fu_campus a where a.is_deleted < 1 ";
-                    $dataCampusOfUser = $database->excute_query_return_array_list($sql);
-                } else {
-                    $sql              = "SELECT a.id, a.campus_name FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.user_login='$userLogin' and a.is_deleted < 1 ";
-                    $dataCampusOfUser = $database->excute_query_return_array_list($sql);
-                }
+                <div class="col-sm-3">
+                    <div class="row">
+                        <label for="" class="col-sm-4 col-form-label">Type Report:</label>
 
-                $campusList = implode(",", $_SESSION['campus_code']);
-                if ($checkPermissionConnectAllData) {
-                    $sql       = "select user_surname,user_middlename,user_givenname,user_login from fu_user where  user_level=1 order by user_login asc";
-                    $staffList = $database->excute_query_return_array_list($sql);
-                } else {
-                    $sql       = "select user_surname,user_middlename,user_givenname,user_login from fu_user where  user_level=1  and user_login in (SELECT b.user_login FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.campus_id IN ($campusList)) order by user_login asc";
-                    $staffList = $database->excute_query_return_array_list($sql);
-                }
-
-                ?>
+                        <div class="col-sm-8">
+                            <?
+                            echo "<select class='form-select' name='type_report'  id='type_report' onchange='dosearch();'>";
+                                echo "<option value='default'>Mặc định</option>";
+                                echo "<option value='phonic' " . ($_REQUEST['type_report'] == 'phonic' ? "selected='selected'" : "") . ">Phonic</option>";
+                            echo "</select>";
+                            ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-5 mb-3 row">
                 <div class="col-sm-3">
                     <div class="row">
                         <label for="" class="col-sm-4 col-form-label"><?php echo $title_campus; ?>: </label>
