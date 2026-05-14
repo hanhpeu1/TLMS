@@ -1,0 +1,6 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Microsoft SSO callback route
+    RewriteRule ^auth/microsoft/?$ microsoft_callback.php [L,QSA]
+</IfModule>

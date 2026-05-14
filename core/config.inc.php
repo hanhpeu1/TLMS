@@ -105,6 +105,9 @@ if (!empty($_SERVER['HTTPS'])) {
 }
 $url_internal_base = $protocol . "://tlms.scotsenglish.edu.vn";
 $url_base          = $protocol . "://tlms.scotsenglish.edu.vn";
+
+//$url_internal_base = $protocol . "://tlmsdev.scotsenglish.com";
+//$url_base          = $protocol . "://tlmsdev.scotsenglish.com";
 $doc_root          = $_SERVER["DOCUMENT_ROOT"];
 $application_folder = "/";
 $db_backup_dir      = '/home/ap/db_backup/';
@@ -250,4 +253,21 @@ $pop3_port = "110";
 
 // Set default timezone:
 date_default_timezone_set('Asia/Ho_Chi_Minh');
+
+// Microsoft SSO configuration
+$ms_sso = array(
+    'enabled' => true,
+    'tenant_id' => 'b029b72a-4e87-4981-9724-06e19b337cc5',
+    'client_id' => '6513a4bf-05fb-43ee-aeac-50338f545dd9',
+    'client_secret' => 'aRY8Q~h.Ij6Jksz2Tet0VIwFHeIOoTlfcBuDAbL1',
+    'company_domain' => 'scotsenglish.com',
+    'post_logout_redirect_uri' => 'https://tlms.scotsenglish.edu.vn/login.php',
+    'redirect_uri' => 'https://tlms.scotsenglish.edu.vn/auth/microsoft',
+    'default_staff_type' => 1,
+    'default_campus_id' => ''
+);
+//    'redirect_uri' => 'https://tlmsdev.scotsenglish.com/auth/microsoft',
+//    'post_logout_redirect_uri' => 'https://tlmsdev.scotsenglish.com/login.php',
+//'post_logout_redirect_uri' => 'https://tlms.scotsenglish.edu.vn/login.php',
+//'redirect_uri' => 'https://tlms.scotsenglish.edu.vn/auth/microsoft',
 ?>
