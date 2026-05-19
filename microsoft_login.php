@@ -1,4 +1,5 @@
 <?php
+session_start();
 include_once "resource.inc";
 
 if (empty($ms_sso['enabled'])) {

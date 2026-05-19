@@ -1,4 +1,5 @@
 <?php
+session_start();
 include_once "resource.inc";
 include_once "user/class/user.class.php";
 
@@ -82,6 +83,8 @@ if (empty($ms_sso['enabled'])) {
 if (!isset($_GET['state']) || empty($_SESSION['ms_sso_state']) || $_GET['state'] !== $_SESSION['ms_sso_state']) {
     ms_sso_redirect_error('state');
 }
+unset($_SESSION['ms_sso_state']);
+unset($_SESSION['ms_sso_nonce']);
 
 if (isset($_GET['error'])) {
     ms_sso_redirect_error($_GET['error']);

@@ -33,7 +33,7 @@ if ($needRole) {
     $database->excute_non_query($sql);
 
     if ($userLevel === 1 && in_array($staffType, array(1, 2))) {
-        $roleAlias = 'quan-ly-tai-co-so';
+        $roleAlias = 'vai-tro-tai-chi-nhanh';
         $sql = "SELECT COUNT(*) FROM dra_t1_user_role WHERE user_login='" . $email . "' AND role_alias='" . $roleAlias . "'";
         $existsRole = (int)$database->excute_query_get_one_result($sql);
         if ($existsRole <= 0) {
