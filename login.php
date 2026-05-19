@@ -293,26 +293,26 @@ if (!empty($statusMicrosoft)) {
                                 <button type="button" id="btn_login" class="btn btn-primary btn-block">Login
                                 </button>
                             </div>
-                            <!--                            <div class="kt-login__divider" style="margin: 15px 0">-->
-                            <!--                                <div class="kt-divider">-->
-                            <!--                                    <span></span>-->
-                            <!--                                    <span>OR</span>-->
-                            <!--                                    <span></span>-->
-                            <!--                                </div>-->
-                            <!--                            </div>-->
-                            <!--                            <div class="kt-login__options text-center">-->
-                            <!--                                <button type="button" id="btn_login_microsoft" class="btn kt-btn btn-block ms-login-btn">-->
-                            <!--                                    <span class="ms-logo" aria-hidden="true">-->
-                            <!--                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">-->
-                            <!--                                            <rect x="1" y="1" width="10" height="10" fill="#f25022"></rect>-->
-                            <!--                                            <rect x="13" y="1" width="10" height="10" fill="#7fba00"></rect>-->
-                            <!--                                            <rect x="1" y="13" width="10" height="10" fill="#00a4ef"></rect>-->
-                            <!--                                            <rect x="13" y="13" width="10" height="10" fill="#ffb900"></rect>-->
-                            <!--                                        </svg>-->
-                            <!--                                    </span>-->
-                            <!--                                    <span class="ms-text">Đăng nhập với Microsoft</span>-->
-                            <!--                                </button>-->
-                            <!--                            </div>-->
+                                <div class="kt-login__divider" style="margin: 15px 0">
+                                    <div class="kt-divider">
+                                        <span></span>
+                                        <span>OR</span>
+                                        <span></span>
+                                    </div>
+                                </div>
+                                <div class="kt-login__options text-center">
+                                    <button type="button" id="btn_login_microsoft" class="btn kt-btn btn-block ms-login-btn">
+                                        <span class="ms-logo" aria-hidden="true">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="1" y="1" width="10" height="10" fill="#f25022"></rect>
+                                                <rect x="13" y="1" width="10" height="10" fill="#7fba00"></rect>
+                                                <rect x="1" y="13" width="10" height="10" fill="#00a4ef"></rect>
+                                                <rect x="13" y="13" width="10" height="10" fill="#ffb900"></rect>
+                                            </svg>
+                                        </span>
+                                        <span class="ms-text">Đăng nhập với Microsoft</span>
+                                    </button>
+                                </div>
                         </form>
                     </div>
                 </div>
