@@ -11,10 +11,10 @@ function ms_graph_get_app_access_token($ms_sso)
 
     $tokenUrl = 'https://login.microsoftonline.com/' . urlencode($ms_sso['tenant_id']) . '/oauth2/v2.0/token';
     $postFields = http_build_query(array(
-        'client_id' => $ms_sso['client_id'],
-        'client_secret' => $ms_sso['client_secret'],
-        'scope' => 'https://graph.microsoft.com/.default',
-        'grant_type' => 'client_credentials'
+            'client_id' => $ms_sso['client_id'],
+            'client_secret' => $ms_sso['client_secret'],
+            'scope' => 'https://graph.microsoft.com/.default',
+            'grant_type' => 'client_credentials'
     ));
 
     $ch = curl_init($tokenUrl);
@@ -60,8 +60,8 @@ function ms_graph_check_company_account_status($email, $ms_sso)
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 15);
     curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-        'Authorization: Bearer ' . $accessToken,
-        'Accept: application/json'
+            'Authorization: Bearer ' . $accessToken,
+            'Accept: application/json'
     ));
     $response = curl_exec($ch);
 
@@ -293,26 +293,26 @@ if (!empty($statusMicrosoft)) {
                                 <button type="button" id="btn_login" class="btn btn-primary btn-block">Login
                                 </button>
                             </div>
-                            <div class="kt-login__divider" style="margin: 15px 0">
-                                <div class="kt-divider">
-                                    <span></span>
-                                    <span>OR</span>
-                                    <span></span>
+                                <div class="kt-login__divider" style="margin: 15px 0">
+                                    <div class="kt-divider">
+                                        <span></span>
+                                        <span>OR</span>
+                                        <span></span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="kt-login__options text-center">
-                                <button type="button" id="btn_login_microsoft" class="btn kt-btn btn-block ms-login-btn">
-                                    <span class="ms-logo" aria-hidden="true">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-                                            <rect x="1" y="1" width="10" height="10" fill="#f25022"></rect>
-                                            <rect x="13" y="1" width="10" height="10" fill="#7fba00"></rect>
-                                            <rect x="1" y="13" width="10" height="10" fill="#00a4ef"></rect>
-                                            <rect x="13" y="13" width="10" height="10" fill="#ffb900"></rect>
-                                        </svg>
-                                    </span>
-                                    <span class="ms-text">Đăng nhập với Microsoft</span>
-                                </button>
-                            </div>
+                                <div class="kt-login__options text-center">
+                                    <button type="button" id="btn_login_microsoft" class="btn kt-btn btn-block ms-login-btn">
+                                        <span class="ms-logo" aria-hidden="true">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="1" y="1" width="10" height="10" fill="#f25022"></rect>
+                                                <rect x="13" y="1" width="10" height="10" fill="#7fba00"></rect>
+                                                <rect x="1" y="13" width="10" height="10" fill="#00a4ef"></rect>
+                                                <rect x="13" y="13" width="10" height="10" fill="#ffb900"></rect>
+                                            </svg>
+                                        </span>
+                                        <span class="ms-text">Đăng nhập với Microsoft</span>
+                                    </button>
+                                </div>
                         </form>
                     </div>
                 </div>
@@ -348,7 +348,6 @@ if (!empty($statusMicrosoft)) {
 <script src="./css/login/scripts.bundle.js.download" type="text/javascript"></script>
 <script src="./css/login/login-general.js.download" type="text/javascript"></script>
 <script>
-
     $(document).ready(function () {
         $('#password').keyup(function (event) {
             if (event.which === 13) {
