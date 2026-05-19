@@ -39,7 +39,7 @@ function ms_sso_get_user_campus_ids($email, $database)
     return $aryCampusID;
 }
 
-function ms_sso_login_user($email, $database)
+function ms_sso_login_user($email, $database, $isNewUser = false)
 {
     $emailEsc = mysql_real_escape_string($email);
     $_SESSION['UserName'] = $emailEsc;
@@ -48,8 +48,13 @@ function ms_sso_login_user($email, $database)
     $userInfo = $database->excute_query_return_record("SELECT user_level, staff_type FROM fu_user WHERE user_login='" . $emailEsc . "' LIMIT 1");
     $userLevel = isset($userInfo['user_level']) ? trim($userInfo['user_level']) : '';
     $staffType = isset($userInfo['staff_type']) ? (int)$userInfo['staff_type'] : 0;
-    $needRole = ($userLevel === '' || !in_array($userLevel, array('1', '2', '3')));
-    $needStaffType = ($userLevel === '1' && !in_array($staffType, array(1, 2, 3)));
+
+    $needRole = false;
+    $needStaffType = false;
+    if ($isNewUser) {
+        $needRole = ($userLevel === '' || !in_array($userLevel, array('1', '2', '3')));
+        $needStaffType = ($userLevel === '1' && !in_array($staffType, array(1, 2, 3)));
+    }
 
     $aryCampusID = ms_sso_get_user_campus_ids($emailEsc, $database);
     $needCampus = empty($aryCampusID);
@@ -199,15 +204,12 @@ if (empty($infoUserLogin)) {
     $obj_user->campus_in_charge = '';
     $obj_user->ma_nguoi_dung = '';
     $obj_user->save_user_staff($database);
-    $_SESSION['pending_user_email'] = $email;
-    $_SESSION['pending_sso'] = 'microsoft';
-    header('Location: /choose_campus_microsoft.php');
-    exit;
+    ms_sso_login_user($email, $database, true);
 }
 
 if (!empty($infoUserLogin['is_delete']) && $infoUserLogin['is_delete'] != 0) {
     ms_sso_redirect_error('deleted');
 }
 
-ms_sso_login_user($email, $database);
+ms_sso_login_user($email, $database, false);
 ?>
