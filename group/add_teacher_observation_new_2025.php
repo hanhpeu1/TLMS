@@ -13,6 +13,7 @@ if (!empty($_REQUEST['insert'])) {
         $msg = "<span style='color:green;text-align: center;display: block'>Update successful.</span>";
     }
 }
+$report_type = isset($_GET['report_type']) ? $_GET['report_type'] : 'default';
 ?>
     <style type="text/css">
         .hidden {
@@ -371,8 +372,24 @@ if (!empty($_REQUEST['insert'])) {
                     });
                 }
             });
-        });
+            $('#type_report').on('change', function () {
+                var selectedValue = $(this).val();
+                console.log(selectedValue);
+                if (selectedValue === 'phonic') {
+                    window.location.href = 'add_teacher_observation_new_2025.php?report_type=phonic';
+                    return;
+                }
+                window.location.href = 'add_teacher_observation_new_2025.php';
 
+            });
+        });
+        function getFormValue(form, name, defaultValue = 0) {
+            if (!form[name]) {
+                return defaultValue;
+            }
+
+            return form[name].value || defaultValue;
+        }
         function dosubmit_2025(action, type = 'add') {
             var form = document.group;
             var group_id = form.group_id.value;
@@ -382,25 +399,53 @@ if (!empty($_REQUEST['insert'])) {
             var lession_link = form.lession_link.value;
             var lesson = form.lesson.value;
 
-            var lesson_objective = form.lesson_objective.value;
-            var lesson_sequence = form.lesson_sequence.value;
-            var activitie = form.activitie.value;
-            var time_allocation = form.time_allocation.value;
-            var teaching_aids_material = form.teaching_aids_material.value;
-            var professional_demeanor_and_attitude = form.professional_demeanor_and_attitude.value;
-            var class_preparation_and_readiness = form.class_preparation_and_readiness.value;
-            var language_proficiency = form.language_proficiency.value;
-            var lesson_aim_achievement = form.lesson_aim_achievement.value;
-            var class_management = form.class_management.value;
-            var class_engage = form.class_management.value;
-            var time_management = form.time_management.value;
-            var giving_instruction = form.giving_instruction.value;
-            var elicitation_techniques = form.elicitation_techniques.value;
-            var feedback_and_error_correction = form.feedback_and_error_correction.value;
+            // var lesson_objective = form.lesson_objective.value;
+            // var lesson_sequence = form.lesson_sequence.value;
+            // var activitie = form.activitie.value;
+            // var time_allocation = form.time_allocation.value;
+            // var teaching_aids_material = form.teaching_aids_material.value;
+            // var professional_demeanor_and_attitude = form.professional_demeanor_and_attitude.value;
+            // var class_preparation_and_readiness = form.class_preparation_and_readiness.value;
+            // var language_proficiency = form.language_proficiency.value;
+            // var lesson_aim_achievement = form.lesson_aim_achievement.value;
+            // var class_management = form.class_management.value;
+            // var class_engage = form.class_management.value;
+            // var time_management = form.time_management.value;
+            // var giving_instruction = form.giving_instruction.value;
+            // var elicitation_techniques = form.elicitation_techniques.value;
+            // var feedback_and_error_correction = form.feedback_and_error_correction.value;
+            //
+            // var technology_and_resources = form.technology_and_resources.value;
+            // var communication_and_instructions = form.communication_and_instructions.value;
+            // var student_engagement = form.student_engagement.value;
+            // var lesson_goal_achievement = form.lesson_goal_achievement.value;
+
+            var lesson_objective = getFormValue(form, 'lesson_objective');
+            var lesson_sequence = getFormValue(form, 'lesson_sequence');
+            var activitie = getFormValue(form, 'activitie');
+            var time_allocation = getFormValue(form, 'time_allocation');
+            var teaching_aids_material = getFormValue(form, 'teaching_aids_material');
+
+            var professional_demeanor_and_attitude = getFormValue(form, 'professional_demeanor_and_attitude');
+            var class_preparation_and_readiness = getFormValue(form, 'class_preparation_and_readiness');
+            var language_proficiency = getFormValue(form, 'language_proficiency');
+            var lesson_aim_achievement = getFormValue(form, 'lesson_aim_achievement');
+            var class_management = getFormValue(form, 'class_management');
+
+            var class_engagement = getFormValue(form, 'class_engagement');
+            var time_management = getFormValue(form, 'time_management');
+            var giving_instruction = getFormValue(form, 'giving_instruction');
+            var elicitation_techniques = getFormValue(form, 'elicitation_techniques');
+            var feedback_and_error_correction = getFormValue(form, 'feedback_and_error_correction');
+
+            var technology_and_resources = getValue(form, 'technology_and_resources');
+            var teaching_methodology = getValue(form, 'teaching_methodology');
+            var communication_and_instructions = getValue(form, 'communication_and_instructions');
+            var student_engagement = getValue(form, 'student_engagement');
+            var lesson_goal_achievement = getValue(form, 'lesson_goal_achievement');
 
             var strength_comment = form.strength_comment.value;
             var improvement_comment = form.improvement_comment.value;
-
 
             if (teacher_name == "") {
                 alert("You must enter <?php echo $title_observation_teacher_name; ?> !!!");
@@ -425,72 +470,111 @@ if (!empty($_REQUEST['insert'])) {
                 form.observer_name.focus();
                 return false;
             }
-            if (lession_link == "") {
-                alert("You must enter Lesson video-recording !!!");
-                form.lession_link.focus();
-                return false;
-            }
             if (lesson == "") {
                 alert("You must enter Lesson !!!");
                 form.lesson.focus();
                 return false;
             }
-
-            if (lesson_objective == "") {
-                alert("You must enter Full Score !!!");
-                form.lesson_objective.focus();
+            if (lession_link == "") {
+                alert("You must enter Lesson video-recording lession_link !!!");
+                form.lession_link.focus();
                 return false;
             }
-            if (lesson_sequence == "") {
-                alert("You must enter Full Score !!!");
-                form.lesson_sequence.focus();
-                return false;
-            }
-            if (activitie == "") {
-                alert("You must enter Full Score !!!");
-                form.activitie.focus();
-                return false;
-            }
-            if (time_allocation == "") {
-                alert("You must enter Full Score !!!");
-                form.time_allocation.focus();
-                return false;
-            }
-            if (teaching_aids_material == "") {
-                alert("You must enter Full Score !!!");
-                form.teaching_aids_material.focus();
-                return false;
-            }
+            //Dùng chung
             if (professional_demeanor_and_attitude == "") {
-                alert("You must enter Full Score !!!");
+                alert("You must enter Full Score professional_demeanor_and_attitude  !!!");
                 form.professional_demeanor_and_attitude.focus();
                 return false;
             }
-            if (class_preparation_and_readiness == "") {
-                alert("You must enter Full Score !!!");
-                form.class_preparation_and_readiness.focus();
-                return false;
-            }
-            if (language_proficiency == "") {
-                alert("You must enter Full Score !!!");
-                form.language_proficiency.focus();
-                return false;
-            }
-            if (lesson_aim_achievement == "") {
-                alert("You must enter Full Score !!!");
-                form.lesson_aim_achievement.focus();
-                return false;
-            }
             if (class_management == "") {
-                alert("You must enter Full Score !!!");
+                alert("You must enter Full Score class_management !!!");
                 form.class_management.focus();
                 return false;
             }
-            if (class_engage == "") {
-                alert("You must enter Full Score !!!");
-                form.class_engage.focus();
+            if (elicitation_techniques == "") {
+                alert("You must enter Full Score elicitation_techniques !!!");
+                form.elicitation_techniques.focus();
                 return false;
             }
+            if (time_management == "") {
+                alert("You must enter Full Score time_management !!!");
+                form.time_management.focus();
+                return false;
+            }
+            if (time_management == "") {
+                alert("You must enter Suggestions for improvement time_management !!!");
+                form.time_management.focus();
+                return false;
+            }
+            if (feedback_and_error_correction == "") {
+                alert("You must enter Suggestions for improvement feedback_and_error_correction !!!");
+                form.feedback_and_error_correction.focus();
+                return false;
+            }
+            <?php
+            if($report_type === 'default'){
+            ?>
+
+            <?php }?>
+            <?php
+                if($report_type === 'default'){
+            ?>
+                if (lesson_objective == "") {
+                    alert("You must enter Full Score lesson_objective !!!");
+                    form.lesson_objective.focus();
+                    return false;
+                }
+                if (lesson_sequence == "") {
+                    alert("You must enter Full Score lesson_sequence !!!");
+                    form.lesson_sequence.focus();
+                    return false;
+                }
+                if (activitie == "") {
+                    alert("You must enter Full Score activitie !!!");
+                    form.activitie.focus();
+                    return false;
+                }
+                if (time_allocation == "") {
+                    alert("You must enter Full Score time_allocation !!!");
+                    form.time_allocation.focus();
+                    return false;
+                }
+                if (teaching_aids_material == "") {
+                    alert("You must enter Full Score teaching_aids_material !!!");
+                    form.teaching_aids_material.focus();
+                    return false;
+                }
+                if (class_preparation_and_readiness == "") {
+                    alert("You must enter Full Score class_preparation_and_readiness !!!");
+                    form.class_preparation_and_readiness.focus();
+                    return false;
+                }
+                if (language_proficiency == "") {
+                    alert("You must enter Full Score language_proficiency !!!");
+                    form.language_proficiency.focus();
+                    return false;
+                }
+                if (lesson_aim_achievement == "") {
+                    alert("You must enter Full Score lesson_aim_achievement !!!");
+                    form.lesson_aim_achievement.focus();
+                    return false;
+                }
+                if (class_engagement == "") {
+                    alert("You must enter Full Score class_engagement !!!");
+                    form.class_engagement.focus();
+                    return false;
+                }
+                if (giving_instruction == "") {
+                    alert("You must enter Suggestions for improvement giving_instruction !!!");
+                    form.giving_instruction.focus();
+                    return false;
+                }
+                if (elicitation_techniques == "") {
+                    alert("You must enter Suggestions for improvement elicitation_techniques  !!!");
+                    form.elicitation_techniques.focus();
+                    return false;
+                }
+            <?php }?>
 
             if (strength_comment == "") {
                 alert("You must enter Strengths !!!");
@@ -502,26 +586,8 @@ if (!empty($_REQUEST['insert'])) {
                 form.improvement_comment.focus();
                 return false;
             }
-            if (time_management == "") {
-                alert("You must enter Suggestions for improvement !!!");
-                form.time_management.focus();
-                return false;
-            }
-            if (giving_instruction == "") {
-                alert("You must enter Suggestions for improvement !!!");
-                form.giving_instruction.focus();
-                return false;
-            }
-            if (elicitation_techniques == "") {
-                alert("You must enter Suggestions for improvement !!!");
-                form.elicitation_techniques.focus();
-                return false;
-            }
-            if (feedback_and_error_correction == "") {
-                alert("You must enter Suggestions for improvement !!!");
-                form.feedback_and_error_correction.focus();
-                return false;
-            }
+
+
 
             if (type == 'send') {
                 if (confirm("Do you want to send  the observation report to the teacher?")) {
@@ -552,7 +618,15 @@ if (!empty($_REQUEST['insert'])) {
             $dataCampus = $database->excute_query_return_record($sql);
         }
         ?>
-
+        <div class="mb-3 row">
+            <label for="" class="col-sm-3 col-form-label">Report Type:</label>
+            <div class="col-sm-9">
+                <select class='form-select' name='type_report'  id='type_report'>
+                    <option value='default' <?php echo ($report_type == 'default') ? 'selected' : ''; ?> >Other Observation Report</option>
+                    <option value='phonic' <?php echo ($report_type == 'phonic') ? 'selected' : ''; ?> >CK Observation Report</option>
+                </select>
+            </div>
+        </div>
         <div class="mb-3 row">
             <label for="" class="col-sm-3 col-form-label">Teacher:</label>
             <div class="col-sm-9">
@@ -653,8 +727,13 @@ if (!empty($_REQUEST['insert'])) {
                        value="<?php echo $obiObservation->lesson ?>"/>
             </div>
         </div>
-        <?
-        include("online_observation_new_2025.php");
+        <?php
+        if($report_type === 'phonic'){
+            include("online_observation_ck_phonic_new_2025.php");
+        }else{
+            include("online_observation_new_2025.php");
+        }
+
         ?>
 
         <div class="mb-3 row" style="margin-top:20px; min-height: 100px">
@@ -663,6 +742,7 @@ if (!empty($_REQUEST['insert'])) {
                 <span style="display: block;float:left; margin-left: 300px"><?php echo $title_observation_teacher_signature; ?></span>
             </label>
         </div>
+        <input type="hidden" name="type_report" id="type_report" value="<?php echo $report_type ?>"/>
         <input type="hidden" name="campus_id" id="campus_id" value="<?php echo $obiObservation->campus_id ?>"/>
         <input type="hidden" name="rd_only_core" id="rd_only_core" value="<?php echo $obiObservation->rd_only_core ?>"/>
         <input type="hidden" name="actual_score" id="actual_score" value="<?php echo $obiObservation->actual_score ?>"/>

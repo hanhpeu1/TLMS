@@ -333,7 +333,8 @@
         <td colspan="3">
             <div class="form-group">
                 <label for="strengths" style="font-weight: bold">
-                    Strengths</label>
+                    Successes:
+                </label>
                 <textarea spellcheck="false" style="height:100pt" row="5" class='form-control input-info' type="text"
                           name="strength_comment"
                           value="<?php echo $obiObservation->strength_comment ?>"><?php echo $obiObservation->strength_comment ?></textarea>
@@ -341,7 +342,7 @@
         </td>
         <td colspan="3">
             <label for="improvements" style="font-weight: bold">
-                Improvements</label>
+                Opportunities:</label>
             <textarea spellcheck="false" style="height:100pt" row="5" class='form-control input-info' type="text"
                       name="improvement_comment"
                       value="<?php echo $obiObservation->improvement_comment ?>"><?php echo $obiObservation->improvement_comment ?></textarea>

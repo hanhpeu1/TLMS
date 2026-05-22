@@ -234,7 +234,7 @@ if (!empty($_REQUEST['insert'])) {
                 </li>
             </ul>
         </div>
-        <h2 class="title-primary"><?php echo $title_observation_add_title; ?> CK Phonic</h2>
+        <h2 class="title-primary"><?php echo $title_observation_add_title; ?> CK Phonics</h2>
     </div>
     <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css' rel='stylesheet'
           integrity='sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC' crossorigin=anonymous'>
@@ -270,6 +270,7 @@ if (!empty($_REQUEST['insert'])) {
             $("#teacher_name").autocomplete({
                 source: 'searchTeacherFullname.php',
                 select: function (event, ui) {
+                    console.log('ui', ui.item)
                     document.getElementById("teacher_name").value = ui.item.full_name;
                     document.getElementById("teacher_login").value = ui.item.id;
                     document.getElementById("teacher_mail").value = ui.item.id;
