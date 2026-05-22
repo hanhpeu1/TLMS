@@ -42,24 +42,22 @@ function ms_sso_get_user_campus_ids($email, $database)
 function ms_sso_login_user($email, $database, $isNewUser = false)
 {
     $emailEsc = mysql_real_escape_string($email);
-    $_SESSION['UserName'] = $emailEsc;
-    $_SESSION['log_type'] = 'microsoft';
 
     $userInfo = $database->excute_query_return_record("SELECT user_level, staff_type FROM fu_user WHERE user_login='" . $emailEsc . "' LIMIT 1");
     $userLevel = isset($userInfo['user_level']) ? trim($userInfo['user_level']) : '';
     $staffType = isset($userInfo['staff_type']) ? (int)$userInfo['staff_type'] : 0;
 
-    $needRole = false;
+    $needRole = ($userLevel === '' || !in_array($userLevel, array('1', '2', '3')));
     $needStaffType = false;
-    if ($isNewUser) {
-        $needRole = ($userLevel === '' || !in_array($userLevel, array('1', '2', '3')));
-        $needStaffType = ($userLevel === '1' && !in_array($staffType, array(1, 2, 3)));
-    }
 
     $aryCampusID = ms_sso_get_user_campus_ids($emailEsc, $database);
     $needCampus = empty($aryCampusID);
 
     if ($needRole || $needStaffType || $needCampus) {
+        unset($_SESSION['UserName']);
+        unset($_SESSION['campus_code']);
+        unset($_SESSION['UserPermission']);
+        unset($_SESSION['UserPermissionCheck']);
         $_SESSION['pending_user_email'] = $emailEsc;
         $_SESSION['pending_sso'] = 'microsoft';
         $_SESSION['pending_need_role'] = ($needRole || $needStaffType) ? 1 : 0;
@@ -70,6 +68,8 @@ function ms_sso_login_user($email, $database, $isNewUser = false)
         exit;
     }
 
+    $_SESSION['UserName'] = $emailEsc;
+    $_SESSION['log_type'] = 'microsoft';
     $_SESSION['campus_code'] = $aryCampusID;
     unset($_SESSION['pending_user_email']);
     unset($_SESSION['pending_sso']);

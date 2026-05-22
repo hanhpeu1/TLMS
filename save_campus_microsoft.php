@@ -14,14 +14,17 @@ $userLevel = isset($_POST['user_level']) ? (int)$_POST['user_level'] : (isset($_
 $staffType = isset($_POST['staff_type']) ? (int)$_POST['staff_type'] : (isset($_SESSION['pending_staff_type']) ? (int)$_SESSION['pending_staff_type'] : 0);
 $campusId = isset($_POST['campus_id']) ? (int)$_POST['campus_id'] : 0;
 
+if (!$needRole) {
+    $currentUser = $database->excute_query_return_record("SELECT user_level, staff_type FROM fu_user WHERE user_login='" . $email . "' LIMIT 1");
+    $currentUserLevel = isset($currentUser['user_level']) ? trim($currentUser['user_level']) : '';
+    if ($currentUserLevel === '' || !in_array($currentUserLevel, array('1', '2', '3'))) {
+        $needRole = true;
+    }
+}
+
 if ($needRole) {
     if ($userLevel !== 1 && $userLevel !== 2) {
         header('Location: /choose_campus_microsoft.php?error=' . urlencode('Vui lòng chọn quyền.'));
-        exit;
-    }
-
-    if ($userLevel === 1 && !in_array($staffType, array(1, 2, 3))) {
-        header('Location: /choose_campus_microsoft.php?error=' . urlencode('Vui lòng chọn loại Staff.'));
         exit;
     }
 
