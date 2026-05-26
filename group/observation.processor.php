@@ -6,6 +6,7 @@ include 'resource.inc';
 $total_number = 0;
 $aut = getAuthorised();
 $ds = array();
+$region_list = array();
 $msg = $_POST["msg"] ? $_POST["msg"] : ($_REQUEST["msg"] ? $_REQUEST["msg"] : '');
 $action = $_POST["action"] ? $_POST["action"] : ($_REQUEST["action"] ? $_REQUEST["action"] : '');
 
@@ -39,8 +40,9 @@ class observation_list
 {
     function pageload($numberOfPage = 50)
     {
-        global $database, $msg, $action;
-
+        global $database, $msg, $action, $region_list;
+        $regionHelper = new region_helper();
+        $region_list = $regionHelper->get_region_list();
         $obj_observation = new observation();
         $obj_observation->id = $_POST["id"] ? $_POST["id"] : ($_REQUEST["id"] ? $_REQUEST["id"] : '');
         $obj_observation->Load($database);
@@ -84,6 +86,7 @@ class observation_list
         $creteria_or = array();
         $creteria_and = array();
 
+        $region_id = $_REQUEST["region_id"];
         $group_id = $_REQUEST["group_id"];
         $campus_id = $_REQUEST["campus_id"];
         $teacher = $_REQUEST["teacher"];
@@ -99,6 +102,9 @@ class observation_list
             $creteria_and[] = (object)array("FieldName" => "observation_teacher.campus_id", "FieldValue" => "SELECT a.id FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.user_login='$userLogin' ", "Type" => 'IN');
         }
 
+        if ($region_id) {
+            $creteria_and[] = (object)array("FieldName" => "observation_teacher.region_id", "FieldValue" => $region_id, "Type" => "eq");
+        }
         if ($campus_id) {
             $creteria_and[] = (object)array("FieldName" => "observation_teacher.campus_id", "FieldValue" => $campus_id, "Type" => "eq");
         }
@@ -178,6 +184,20 @@ class observation_list
         $res = $database->_cursor;
     }
 
+}
+class region_helper
+{
+    function get_region_list()
+    {
+        global $database;
+
+        $sql = "SELECT id, region_name, region_code 
+                FROM fu_region 
+                WHERE is_delete = 0 
+                ORDER BY id ASC";
+
+        return $database->excute_query_return_array_list($sql);
+    }
 }
 
 $arr_addnew = array();
@@ -857,9 +877,6 @@ class observation_edit
     function observation_add_new_2025()
     {
         global $database, $msg;
-//        echo "<pre>";
-//        print_r($_REQUEST);
-//        echo "</pre>"; die;
         $observationId = mysql_real_escape_string(trim($_REQUEST['id']));
         $group_id = mysql_real_escape_string(trim($_REQUEST['group_id']));
         $teacher_name = mysql_real_escape_string(trim($_REQUEST['teacher_name']));
@@ -869,13 +886,6 @@ class observation_edit
         $observer_login = mysql_real_escape_string(trim($_REQUEST['observer_login']));
         $lession_link = mysql_real_escape_string(trim($_REQUEST['lession_link']));
         $lesson = mysql_real_escape_string(trim($_REQUEST['lesson']));
-
-        //FOR R&D USE ONLY
-        $lesson_objective = mysql_real_escape_string(trim(isset($_REQUEST['lesson_objective']) ? $_REQUEST['lesson_objective'] : 0));
-        $lesson_sequence = mysql_real_escape_string(trim(isset($_REQUEST['lesson_sequence']) ? $_REQUEST['lesson_sequence'] : 0));
-        $activitie = mysql_real_escape_string(trim(isset($_REQUEST['activitie']) ? $_REQUEST['activitie'] : 0));
-        $time_allocation = mysql_real_escape_string(trim(isset($_REQUEST['time_allocation']) ? $_REQUEST['time_allocation'] : 0));
-        $teaching_aids_material = mysql_real_escape_string(trim(isset($_REQUEST['teaching_aids_material']) ? $_REQUEST['teaching_aids_material'] : 0));
 
         //FOR OBSERVERS OF TEACHERS ONLY
         $professional_demeanor_and_attitude = mysql_real_escape_string(trim(isset($_REQUEST['professional_demeanor_and_attitude']) ? $_REQUEST['professional_demeanor_and_attitude'] : 0));
@@ -972,12 +982,7 @@ class observation_edit
                                    `observer_login`, 
                                    `lession_link`, 
                                    `lesson`,
-                                
-                                   `lesson_objective`, 
-                                   `lesson_sequence`, 
-                                   `activitie`, 
-                                   `time_allocation`, 
-                                   `teaching_aids_material`, 
+                           
                                    `professional_demeanor_and_attitude`, 
                                    `class_preparation_and_readiness`, 
                                    `language_proficiency`, 
@@ -1027,11 +1032,6 @@ class observation_edit
                                            '$lession_link', 
                                            '$lesson', 
                                            
-                                           '$lesson_objective', 
-                                            '$lesson_sequence', 
-                                           '$activitie', 
-                                           '$time_allocation', 
-                                           '$teaching_aids_material', 
                                            '$professional_demeanor_and_attitude', 
                                            '$class_preparation_and_readiness', 
                                            '$language_proficiency', 
@@ -1086,12 +1086,6 @@ class observation_edit
                                observer_login='$observer_login',
                                 lession_link='$lession_link',
                                 lesson='$lesson',
-                                
-                              lesson_objective = '$lesson_objective',  
-                               lesson_sequence = '$lesson_sequence',  
-                               activitie =  '$activitie', 
-                               time_allocation = '$time_allocation', 
-                               teaching_aids_material = '$teaching_aids_material', 
                                
                                professional_demeanor_and_attitude = '$professional_demeanor_and_attitude', 
                                class_preparation_and_readiness = '$class_preparation_and_readiness', 
@@ -1166,13 +1160,6 @@ class observation_edit
         $lession_link = mysql_real_escape_string(trim($_REQUEST['lession_link']));
         $lesson = mysql_real_escape_string(trim($_REQUEST['lesson']));
 
-        //FOR R&D USE ONLY
-        $lesson_objective = mysql_real_escape_string(trim(isset($_REQUEST['lesson_objective']) ? $_REQUEST['lesson_objective'] : 0));
-        $lesson_sequence = mysql_real_escape_string(trim(isset($_REQUEST['lesson_sequence']) ? $_REQUEST['lesson_sequence'] : 0));
-        $activitie = mysql_real_escape_string(trim(isset($_REQUEST['activitie']) ? $_REQUEST['activitie'] : 0));
-        $time_allocation = mysql_real_escape_string(trim(isset($_REQUEST['time_allocation']) ? $_REQUEST['time_allocation'] : 0));
-        $teaching_aids_material = mysql_real_escape_string(trim(isset($_REQUEST['teaching_aids_material']) ? $_REQUEST['teaching_aids_material'] : 0));
-
         //FOR OBSERVERS OF TEACHERS ONLY
         $professional_demeanor_and_attitude = mysql_real_escape_string(trim(isset($_REQUEST['professional_demeanor_and_attitude']) ? $_REQUEST['professional_demeanor_and_attitude'] : 0));
         $class_preparation_and_readiness = mysql_real_escape_string(trim(isset($_REQUEST['class_preparation_and_readiness']) ? $_REQUEST['class_preparation_and_readiness'] : 0));
@@ -1215,11 +1202,6 @@ class observation_edit
                                    `lession_link`, 
                                    `lesson`,
                                 
-                                   `lesson_objective`, 
-                                   `lesson_sequence`, 
-                                   `activitie`, 
-                                   `time_allocation`, 
-                                   `teaching_aids_material`, 
                                    `professional_demeanor_and_attitude`, 
                                    `class_preparation_and_readiness`, 
                                    `language_proficiency`, 
@@ -1260,11 +1242,6 @@ class observation_edit
                                            '$lession_link', 
                                            '$lesson', 
                                            
-                                           '$lesson_objective', 
-                                            '$lesson_sequence', 
-                                           '$activitie', 
-                                           '$time_allocation', 
-                                           '$teaching_aids_material', 
                                            '$professional_demeanor_and_attitude', 
                                            '$class_preparation_and_readiness', 
                                            '$language_proficiency', 
@@ -1313,12 +1290,6 @@ class observation_edit
                                 lession_link='$lession_link',
                                 lesson='$lesson',
                                 
-                              lesson_objective = '$lesson_objective',  
-                               lesson_sequence = '$lesson_sequence',  
-                               activitie =  '$activitie', 
-                               time_allocation = '$time_allocation', 
-                               teaching_aids_material = '$teaching_aids_material', 
-                               
                                professional_demeanor_and_attitude = '$professional_demeanor_and_attitude', 
                                class_preparation_and_readiness = '$class_preparation_and_readiness', 
                                language_proficiency = '$language_proficiency', 

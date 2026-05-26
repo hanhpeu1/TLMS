@@ -141,9 +141,9 @@ echo $msg;
     <?php
     echo _("Total ") . " <font color='red'>" . $total_number . "</font> " . _("record");
     $link_add = 'add_teacher_observation_new_2025.php';
-    if (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic') {
-        $link_add = 'add_teacher_observation_ck_phonic_new_2025.php';
-    }
+//    if (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic') {
+//        $link_add = 'add_teacher_observation_ck_phonic_new_2025.php';
+//    }
     ?>
     <p class="mt-3">
         <?php if (checkPermission("group_add")) { ?>
@@ -183,6 +183,21 @@ echo $msg;
                         echo "<select class='form-select' name='type_report'  id='type_report' onchange='dosearch();'>";
                         echo "<option value='default'>Other Observation Report</option>";
                         echo "<option value='phonic' " . ($_REQUEST['type_report'] == 'phonic' ? "selected='selected'" : "") . ">CK Observation Report</option>";
+                        echo "</select>";
+                        ?>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="row">
+                    <label for="" class="col-sm-4 col-form-label">Vùng:</label>
+
+                    <div class="col-sm-8">
+                        <?
+                        echo "<select class='form-select' name='region_id'  id='region_id' onchange='dosearch();'><option value='0' selected=selected >Select</option>";
+                        foreach ($region_list as $key => $val) {
+                            echo "<option value='" . $val->id . "' " . ($_REQUEST['region_id'] == $val->id ? "selected=selected" : "") . ">" . $val->region_name . "</option>";
+                        }
                         echo "</select>";
                         ?>
                     </div>
@@ -299,9 +314,9 @@ echo $msg;
                 </div>
             </div>
 
-            <div class="col-sm-3">
-                <input type="text" id="date_range" class="form-control" name="time_send"/>
-            </div>
+<!--            <div class="col-sm-3">-->
+<!--                <input type="text" id="date_range" class="form-control" name="time_send"/>-->
+<!--            </div>-->
         </div>
         <div class="mt-5 mb-3 row">
             <div class="col-sm-3">
@@ -384,13 +399,15 @@ echo $msg;
             <th><?php echo $title_campus; ?></th>
             <th><?php echo $title_observation_date_observed; ?></th>
             <th><?php echo 'Month Observed'; ?></th>
-            <th><?php echo $title_observation_actual_score; ?></th>
+
             <!--                <th>--><?php //echo $title_observation_rating; ?><!--</th>-->
             <!-- <th>< ?php echo "RANKING"; ?></th> -->
-            <th><?php echo "RANKING"; ?></th>
-            <th><?php echo "AVG RANKING"; ?></th>
+
             <th><?php echo $title_report_status; ?></th>
             <th><?php echo $title_action; ?></th>
+            <th><?php echo $title_observation_actual_score; ?></th>
+            <th><?php echo "RANKING"; ?></th>
+            <th><?php echo "AVG RANKING"; ?></th>
             <?php if (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic') { ?>
                 <th><?php echo "Professionalism"; ?></th>
                 <th><?php echo "Technology and Resources"; ?></th>
@@ -403,11 +420,11 @@ echo $msg;
                 <th><?php echo "Time Management "; ?></th>
                 <th><?php echo "Lesson goal Achievement "; ?></th>
             <?php } else { ?>
-                <th><?php echo "Lesson Objectives"; ?></th>
-                <th><?php echo "Lesson Sequence"; ?></th>
-                <th><?php echo "Activities"; ?></th>
-                <th><?php echo "Time Allocation"; ?></th>
-                <th><?php echo "Teaching Aids & Materials"; ?></th>
+<!--                <th>--><?php //echo "Lesson Objectives"; ?><!--</th>-->
+<!--                <th>--><?php //echo "Lesson Sequence"; ?><!--</th>-->
+<!--                <th>--><?php //echo "Activities"; ?><!--</th>-->
+<!--                <th>--><?php //echo "Time Allocation"; ?><!--</th>-->
+<!--                <th>--><?php //echo "Teaching Aids & Materials"; ?><!--</th>-->
                 <th><?php echo "Professional Demeanor and Attitude"; ?></th>
                 <th><?php echo "Class Preparation and Readiness"; ?></th>
                 <th><?php echo "Language Proficiency"; ?></th>
@@ -531,36 +548,8 @@ echo $msg;
 
                     ?>
                     <td style="text-align: center"><?php echo $monthYear; ?></td>
-                    <td style="text-align: center"><?php echo $obj->actual_score . "/20" ?></td>
-                    <td class="icon" style="text-align: center"><?php echo $obj->ranking . " "; ?>
-                        <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
-                             focusable="false" data-prefix="fas"
-                             data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"
-                             data-fa-i2svg="">
-                            <path fill="currentColor"
-                                  d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
-                        </svg>
-                    </td>
-                    <!--                        <td style="text-align: center">-->
-                    <?php //echo $obj->ranking; ?><!-- 1</td>-->
-                    <!-- <td class="icon" style="text-align: center">< ?php echo $obj->avg_ranking . " "; ?>
-                        <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
-                             focusable="false" data-prefix="fas"
-                             data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"
-                             data-fa-i2svg="">
-                            <path fill="currentColor"
-                                  d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
-                        </svg>
-                    </td> -->
-                    <td class="icon" style="text-align: center"><?php echo $obj->avg_ranking . " "; ?>
-                        <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
-                             focusable="false" data-prefix="fas"
-                             data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"
-                             data-fa-i2svg="">
-                            <path fill="currentColor"
-                                  d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
-                        </svg>
-                    </td>
+
+
                     <td>
                         <?php echo($obj->status == 1 ? "Sent" : "Save as draft") ?><br>
                         <?php echo(!empty($obj->sent_start_date) && $obj->sent_start_date != '0000-00-00' ? date('d/m/Y', strtotime($obj->sent_start_date)) : '') ?>
@@ -581,6 +570,25 @@ echo $msg;
                         }
                         echo $obj->teacher_feedback_status == 1 ? "Approve" : ""; ?>
                     </td>
+                    <td style="text-align: center"><?php echo $obj->actual_score . "/20" ?></td>
+                    <td class="icon" style="text-align: center"><?php echo $obj->ranking . " "; ?>
+                        <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
+                             focusable="false" data-prefix="fas"
+                             data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"
+                             data-fa-i2svg="">
+                            <path fill="currentColor"
+                                  d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
+                        </svg>
+                    </td>
+                    <td class="icon" style="text-align: center"><?php echo $obj->avg_ranking . " "; ?>
+                        <svg style="color:#d3b06c" class="svg-inline--fa fa-star fa-w-18" aria-hidden="true"
+                             focusable="false" data-prefix="fas"
+                             data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"
+                             data-fa-i2svg="">
+                            <path fill="currentColor"
+                                  d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
+                        </svg>
+                    </td>
                     <?php if (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic') { ?>
                         <td style="text-align: center"><?php echo($obj->professional_demeanor_and_attitude) ?></td>
                         <td style="text-align: center"><?php echo($obj->technology_and_resources) ?></td>
@@ -593,11 +601,11 @@ echo $msg;
                         <td style="text-align: center"><?php echo($obj->time_management) ?></td>
                         <td style="text-align: center"><?php echo($obj->lesson_goal_achievement) ?></td>
                     <?php } else { ?>
-                        <td style="text-align: center"><?php echo($obj->lesson_objective) ?></td>
-                        <td style="text-align: center"><?php echo($obj->lesson_sequence) ?></td>
-                        <td style="text-align: center"><?php echo($obj->activitie) ?></td>
-                        <td style="text-align: center"><?php echo($obj->time_allocation) ?></td>
-                        <td style="text-align: center"><?php echo($obj->teaching_aids_material) ?></td>
+<!--                        <td style="text-align: center">--><?php //echo($obj->lesson_objective) ?><!--</td>-->
+<!--                        <td style="text-align: center">--><?php //echo($obj->lesson_sequence) ?><!--</td>-->
+<!--                        <td style="text-align: center">--><?php //echo($obj->activitie) ?><!--</td>-->
+<!--                        <td style="text-align: center">--><?php //echo($obj->time_allocation) ?><!--</td>-->
+<!--                        <td style="text-align: center">--><?php //echo($obj->teaching_aids_material) ?><!--</td>-->
                         <td style="text-align: center"><?php echo($obj->professional_demeanor_and_attitude) ?></td>
                         <td style="text-align: center"><?php echo($obj->class_preparation_and_readiness) ?></td>
                         <td style="text-align: center"><?php echo($obj->language_proficiency) ?></td>

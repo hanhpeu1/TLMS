@@ -38,7 +38,8 @@
 <table id="table_question_online-new"
        class="table_question" cellspacing="0">
     <tr>
-        <th colspan="6" >FOR R&D USE ONLY</th>
+        <th colspan="6">
+            FOR OBSERVERS OF TEACHERS ONLY</th>
     </tr>
     <tr>
         <th colspan="">Category</th>
@@ -48,123 +49,8 @@
         <th>Achieved</th>
         <th>Points</th>
     </tr>
-    <tr>
-        <td rowspan="5" class="category">LESSON ASSESSMENT<br>preferably assess before observation</td>
-        <td><strong>1. Lesson Objectives</strong></td>
-        <td>
-            <strong>0 Point</strong>
-            | Fails to identify clear and appropriate lesson aims/outcomes. Objectives are vague, unrealistic, or misaligned with students’ needs and course goals.</td>
-        <td>
-            <strong>1 Point</strong>
-            | Attempts to set lesson aims/outcomes, but they may lack clarity, specificity, or full alignment with students’ needs. Objectives are partially met.
-        </td>
-        <td>
-            <strong>2 Points </strong>
-            | Clearly identifies and states appropriate lesson aims/outcomes that are realistic, specific, and aligned with students' needs and course goals.
-        </td>
-        <td class="px--5">
-            <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
-                      name="lesson_objective" id="lesson_objective"
-                      oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
-                      value="<?php echo $obiObservation->lesson_objective ?>">
-        </td>
-    </tr>
-    <tr>
-        <td><strong>2. Lesson Sequence</strong></td>
-        <td>
-            <strong>0 Point</strong>
-            | Activities are disorganized or randomly sequenced, leading to confusion and failure to achieve lesson aims.</td>
-        <td>
-            <strong>1 Point</strong>
-            | Activities are somewhat structured but may lack smooth transitions or logical progression, affecting the overall lesson flow and aim achievement.
-        </td>
-        <td>
-            <strong>2 Points </strong>
-            | Orders activities logically to support lesson aims, with smooth transitions and a clear, structured progression that enhances student learning.
-        </td>
-        <td class="px--5">
-            <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
-                   name="lesson_sequence" id="lesson_sequence"
-                   oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
-                   value="<?php echo $obiObservation->lesson_sequence ?>">
-        </td>
-    </tr>
-    <tr>
-        <td><strong>3. Activities</strong></td>
-        <td>
-            <strong>0 Point</strong>
-            | Activities are inappropriate for the lesson aims, student level, or classroom environment. They lack clear objectives, fail to engage students, or cause confusion. Activities may also be unsafe or unsuitable for the physical classroom space.</td>
-        <td>
-            <strong>1 Point</strong>
-            | Some activities are appropriate but may not fully support lesson aims, student needs, or classroom conditions. Limited variety in activity types may reduce engagement or effectiveness. Minor safety or logistical concerns may arise.
-        </td>
-        <td>
-            <strong>2 Points </strong>
-            | Activities are well-matched to lesson aims, student proficiency levels, and classroom conditions. A variety of engaging tasks encourage participation and balance interaction patterns. Activities are safe and logistically appropriate for the classroom space.
-        </td>
-        <td class="px--5">
-            <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
-                   name="activitie" id="activitie"
-                   oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
-                   value="<?php echo $obiObservation->activitie ?>">
-        </td>
 
-    </tr>
-    <tr>
-        <td><strong>4. Time Allocation</strong></td>
-        <td>
-            <strong>0 Point</strong>
-            | Poor time allocation; lesson stages are rushed or drag on, resulting in unfinished tasks or loss of student engagement.</td>
-        <td>
-            <strong>1 Point</strong>
-            | Attempts to allocate time appropriately but may struggle with pacing. Some activities may feel rushed or overly extended.
-        </td>
-        <td>
-            <strong>2 Points </strong>
-            | Allocates appropriate timing for different lesson stages, ensuring a well-paced, structured lesson where all planned activities are completed effectively.
-        </td>
-        <td class="px--5">
-            <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
-                   name="time_allocation" id="time_allocation"
-                   oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
-                   value="<?php echo $obiObservation->time_allocation ?>">
-        </td>
 
-    </tr>
-    <tr>
-        <td><strong>5. Teaching Aids &amp; Materials</strong></td>
-        <td>
-            <strong>0 Point</strong>
-            | Teaching materials (e.g., worksheets, PPT slides, technical aids) are cluttered, unclear, or poorly formatted, hindering comprehension and engagement. Frequent spelling/grammatical errors and possible copyright* violations. Materials are costly, impractical, or not reusable. Technical issues (e.g., broken links, malfunctioning multimedia) disrupt the lesson.</td>
-        <td>
-            <strong>1 Point</strong>
-            | Teaching materials are somewhat clear but lack consistency in formatting, readability, or engagement. Minor errors or copyright concerns. Some materials may be costly or difficult to reuse. Technical issues occur, but partial solutions minimize disruptions.
-        </td>
-        <td>
-            <strong>2 Points </strong>
-            | Well-designed, copyright-compliant teaching aids (including technical aids) enhance learning. Clear, visually appealing, cost-effective, accessible, and reusable materials improve comprehension and engagement. Free of errors. Technical elements function smoothly, with backup options ensuring uninterrupted lessons.
-        </td>
-        <td class="px--5">
-            <input class='form-control input-info online_cau_hoi_new_2025 text-center' type="text"
-                   name="teaching_aids_material" id="teaching_aids_material"
-                   oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
-                   value="<?php echo $obiObservation->teaching_aids_material ?>">
-        </td>
-
-    </tr>
-    <tr>
-        <td colspan="5" class="total">Total</td>
-        <td style="text-align: center; font-weight: bold; font-size: 16px !important;" ><span class="total_for_r_d_use_only" style="font-size: 16px!important;">
-                <?php echo $obiObservation->rd_only_core ? $obiObservation->rd_only_core : 0  ?>
-            </span>/10</td>
-    </tr>
-    <tr>
-        <td colspan="6"></td>
-    </tr>
-    <tr>
-        <th colspan="6">
-            FOR OBSERVERS OF TEACHERS ONLY</th>
-    </tr>
     <tr>
         <td rowspan="2" class="category">TEACHER PROFESSIONALISM</td>
         <td><strong>

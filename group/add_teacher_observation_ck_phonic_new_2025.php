@@ -13,6 +13,7 @@ if (!empty($_REQUEST['insert'])) {
         $msg = "<span style='color:green;text-align: center;display: block'>Update successful.</span>";
     }
 }
+$id     = isset($_GET['id']) ? $_GET['id'] : '';
 ?>
     <style type="text/css">
         .hidden {
@@ -182,6 +183,17 @@ if (!empty($_REQUEST['insert'])) {
         table, tbody {
             vertical-align: top;
             overflow: visible;
+        }
+         .xdsoft_datetimepicker {
+             width: 390px !important;
+         }
+
+        .xdsoft_datetimepicker .xdsoft_datepicker {
+            width: 280px !important;
+        }
+
+        .xdsoft_datetimepicker .xdsoft_timepicker {
+            width: 80px !important;
         }
     </style>
     <div class="title-title">
@@ -372,6 +384,16 @@ if (!empty($_REQUEST['insert'])) {
                     });
                 }
             });
+            $('#type_report').on('change', function () {
+                var selectedValue = $(this).val();
+                console.log(selectedValue);
+                if (selectedValue === 'phonic') {
+                    window.location.href = 'add_teacher_observation_ck_phonic_new_2025.php';
+                    return;
+                }
+                window.location.href = 'add_teacher_observation_new_2025.php';
+
+            });
         });
 
         function dosubmit_2025(action, type = 'add') {
@@ -525,7 +547,19 @@ if (!empty($_REQUEST['insert'])) {
             $dataCampus = $database->excute_query_return_record($sql);
         }
         ?>
-
+        <div class="mb-3 row">
+            <label for="" class="col-sm-3 col-form-label">Report Type:</label>
+            <div class="col-sm-9">
+                <select class='form-select' name='type_report' id='type_report' <?php echo $id ? 'disabled' : '' ?>>
+                    <option value='default' >Other Observation
+                        Report
+                    </option>
+                    <option value='phonic' selected>CK Observation
+                        Report
+                    </option>
+                </select>
+            </div>
+        </div>
         <div class="mb-3 row">
             <label for="" class="col-sm-3 col-form-label">Teacher:</label>
             <div class="col-sm-9">

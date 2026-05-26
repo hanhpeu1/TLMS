@@ -1,6 +1,10 @@
 <table id="table_question_online-new" class="table_question" cellspacing="0">
     <tbody>
     <tr>
+        <th colspan="6">
+            FOR OBSERVERS OF TEACHERS ONLY</th>
+    </tr>
+    <tr>
         <th colspan="">Category</th>
         <th>Criteria</th>
         <th>Needs Improvement</th>
