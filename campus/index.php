@@ -94,6 +94,7 @@ if ($aut[0] == 1) {
             <tr>
                 <th><?php echo $title_campus_code; ?></th>
                 <th><?php echo $title_campus_name; ?></th>
+                <th><?php echo 'Vùng'; ?></th>
                 <th><?php echo $title_phone; ?></th>
                 <th><?php echo $title_mail; ?></th>
                 <th><?php echo $title_address; ?></th>
@@ -109,6 +110,7 @@ if ($aut[0] == 1) {
                 <tr>
                     <td><?php echo $campus->campus_code ?></td>
                     <td><?php echo $campus->campus_name ?></td>
+                    <td><?php echo $campus->region_name .' - '. $campus->region_code; ?></td>
                     <td><?php echo $campus->phone ?></td>
                     <td><?php echo $campus->email ?></td>
                     <td><?php echo $campus->address ?></td>

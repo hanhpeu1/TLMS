@@ -1,8 +1,28 @@
+<?php
+$check = false;
+if ($userLevel == 1 &&
+        (
+                $obiObservation->lesson_objective > 0 ||
+                $obiObservation->lesson_sequence > 0 ||
+                $obiObservation->activitie > 0 ||
+                $obiObservation->time_allocation > 0 ||
+                $obiObservation->teaching_aids_material > 0
+        )
+){
+    $check = true;
+}
+?>
 <table id="table_question_online-new" class="table_question" cellspacing="0">
     <tbody>
-    <?php if ($userLevel == 1) { ?>
+    <?php if ($check) { ?>
         <tr>
             <th colspan="6">FOR R&amp;D USE ONLY</th>
+        </tr>
+    <?php } else{?>
+        <tr>
+            <th colspan="6">
+                FOR OBSERVERS OF TEACHERS ONLY
+            </th>
         </tr>
     <?php } ?>
     <tr>
@@ -13,7 +33,7 @@
         <th>Achieved</th>
         <th>Points</th>
     </tr>
-    <?php if ($userLevel == 1) { ?>
+    <?php if ($check) { ?>
         <tr>
             <td rowspan="5" class="category">LESSON ASSESSMENT<br>preferably assess before observation</td>
             <td><strong>1. Lesson Objectives</strong></td>

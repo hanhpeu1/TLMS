@@ -2,6 +2,7 @@
 include "campus.proccessor.php";
 $aut = getAuthorised();
 print_header(array($title_scots, $title_campus, $title_campus_menu_add), '', $aut[1]);
+
 checkPermissionAndExit("manage_campus");
 if ($aut[0] == 1) {
     campus_add::pageload();
@@ -76,6 +77,28 @@ if ($aut[0] == 1) {
             <div class="col-sm-10">
                 <input class="form-control" type="text" name="campus_name" value="<?php echo $_POST['campus_name'] ?>"
                        required/>
+            </div>
+        </div>
+        <div class="mb-3 row">
+            <label for="" class="col-sm-2 col-form-label"><?php echo 'Vùng'; ?></label>
+            <div class="col-sm-10">
+                <select name="region_id" id="region_id" class="form-control">
+                    <option value="">-- Chọn vùng --</option>
+
+                    <?php
+                    $selected_region_id = isset($_POST['region_id']) ? $_POST['region_id'] : '';
+
+                    if (!empty($region_list)) {
+                        foreach ($region_list as $region) {
+                            $selected = ($selected_region_id == $region->id) ? 'selected="selected"' : '';
+
+                            echo '<option value="' . $region->id . '" ' . $selected . '>';
+                            echo $region->region_name . ' - ' . $region->region_code;
+                            echo '</option>';
+                        }
+                    }
+                    ?>
+                </select>
             </div>
         </div>
 

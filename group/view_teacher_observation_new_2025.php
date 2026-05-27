@@ -17,6 +17,7 @@ $userLevel = 1;
 if ($infoUser && $infoUser['user_level'] == 2) {
     $userLevel = 2;
 }
+$report_type = isset($_GET['report_type']) ? $_GET['report_type'] : '';
 ?>
 <style>
     .hidden {
@@ -11525,8 +11526,13 @@ if ($infoUser && $infoUser['user_level'] == 2) {
         </div>
     </div>
     <div class="mb-3 row">
-        <?
-        include("view_offline_observation_new_2025.php");
+        <?php
+        if($report_type === 'phonic'){
+            include("view_offline_observation_ck_phonic_new_2025.php");
+        }else{
+            include("view_offline_observation_new_2025.php");
+        }
+
         ?>
     </div>
     <div class="mb-3 row" style="margin-top:20px; min-height: 100px">
