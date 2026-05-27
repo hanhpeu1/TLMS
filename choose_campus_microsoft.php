@@ -290,6 +290,18 @@ if (!$needRole && !$needCampus) {
             userLevel.addEventListener('change', toggleStaffType);
             toggleStaffType();
         }
+
+        var form = document.querySelector('form[action="/save_campus_microsoft.php"]');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                if (userLevel && userLevel.value === '1' && staffType && !staffType.value) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn loại Staff.');
+                    staffType.focus();
+                    return false;
+                }
+            });
+        }
     })();
 </script>
 </body>

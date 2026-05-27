@@ -92,6 +92,11 @@ function ms_graph_check_company_account_status($email, $ms_sso)
 
 $statusGoogle = isset($_REQUEST["statusGoogle"]) ? mysql_real_escape_string($_REQUEST["statusGoogle"]) : '';
 $statusMicrosoft = isset($_REQUEST["statusMicrosoft"]) ? mysql_real_escape_string($_REQUEST["statusMicrosoft"]) : '';
+if (!empty($_SESSION['pending_user_email']) && $_SESSION['pending_sso'] === 'microsoft') {
+    echo "<script> parent.self.location = \"choose_campus_microsoft.php\";</script>";
+    exit;
+}
+
 if (!empty($_SESSION['UserName'])) {
     $login            = $_SESSION['UserName'];
     $sql              = "SELECT * FROM fu_user_campus where user_login='$login' ";
@@ -102,6 +107,7 @@ if (!empty($_SESSION['UserName'])) {
     }
     $_SESSION['campus_code'] = $aryCampusID;
     echo "<script> parent.self.location = \"index.php\";</script>";
+    exit;
 }
 
 $databaseCampusSelect = $_SESSION['db_config_file_name'];
