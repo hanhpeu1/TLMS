@@ -303,6 +303,9 @@ if ($aut[0] == 2) {
                             $link = "group/view_teacher_observation_new_2024.php?id=" . $obj->id;
                         } elseif ($obj->version == 4) {
                             $link = "group/view_teacher_observation_new_2025.php?id=" . $obj->id;
+                            if (isset($obj->type_report) && $obj->type_report == 'phonic') {
+                                $link = "group/view_teacher_observation_new_2025.php?id=" . $obj->id."&report_type=phonic";
+                            }
                         }
                         ?>
                         <tr <?php echo $obj->is_read == 0 ? "style='font-weight: bold'; font-size:11px;" : ""; ?>>
