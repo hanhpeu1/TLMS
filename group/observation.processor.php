@@ -1140,7 +1140,7 @@ class observation_edit
         $sql = "update observation_teacher set avg_ranking = '$avg_ranking', avg_score = '$avg_score' where teacher_login = '$teacher_login'";
         $database->excute_non_query($sql);
 
-        if ($_REQUEST[isInsert] == 1 && $type_report == 'default') {
+        if ($type_report == 'default') {
             header('Location: add_teacher_observation_new_2025.php?insert=true&id=' . $observationId);
         } else {
             header('Location: add_teacher_observation_ck_phonic_new_2025.php?insert=true&id=' . $observationId);
