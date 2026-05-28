@@ -697,7 +697,7 @@ $id     = isset($_GET['id']) ? $_GET['id'] : '';
             <div class="col-sm-2">
                 <?php if (!empty($obiObservation->id)) { ?>
                     <a class="btn-link-add"
-                       href="view_teacher_observation_new_2025.php?id=<?php echo $obiObservation->id; ?>"
+                       href="view_teacher_observation_new_2025.php?id=<?php echo $obiObservation->id; ?>&report_type=phonic"
                        style="width: 114px; display: block; align-content: center;margin: 0 auto;float:left"><?php echo $title_print; ?></a>
                 <? } ?>
             </div>

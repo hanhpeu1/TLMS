@@ -1191,9 +1191,62 @@ class observation_edit
         $teacher_feedback_status = 3;
         $sent_start_date = mysql_real_escape_string(trim($_REQUEST['sent_start_date']));
         $type_report = mysql_real_escape_string(trim(isset($_REQUEST['type_report']) ? $_REQUEST['type_report'] : 'default'));
+
+        $onboard_date = null;
+        $teacher_role = 0;
+        $observer_role = 'HO';
+        $teacherSql = "select * from fu_user where user_login = '$teacher_login'";
+        $teacher = $database->excute_query_return_record($teacherSql);
+        if (!empty($teacher)) {
+            $onboard_date = $teacher['start_of_work'];
+            $teacher_role = $teacher['type_of_teaching_contract'];
+        }
+        $observerSql = "select * from fu_user where user_login = '$observer_login'";
+        $observer = $database->excute_query_return_record($observerSql);
+
+        $dra_t1_user_role_sql = "select * from dra_t1_user_role where user_login = '$observer_login'";
+        $dra_t1_user_role = $database->excute_query_return_record($dra_t1_user_role_sql);
+        if (!empty($dra_t1_user_role) && $dra_t1_user_role['role_alias'] != 'vai-tro-tai-ho') {
+            if ($observer['staff_type'] == 1) {
+                $observer_role = 'AS';
+            } elseif ($observer['staff_type'] == 2) {
+                $observer_role = 'AF';
+            }
+        }
+        $group_sql = "
+            SELECT 
+                fg.campus_id as campus_id,
+                fg.group_name as group_name,
+                fg.syllabus_id as syllabus_id,
+                tgs.syllabus_name AS syllabus_name,
+                fc.campus_name as campus_name,
+                fc.region_id as region_id,
+                fr.region_name as region_name
+            FROM fu_group as fg
+            LEFT JOIN t7_grade_syllabus as tgs 
+                ON fg.syllabus_id = tgs.id 
+             LEFT JOIN fu_campus as fc
+            ON fg.campus_id = fc.id and fc.is_deleted = 0
+            LEFT JOIN fu_region as fr
+            ON fc.region_id = fr.id and fr.is_delete = 0
+            WHERE fg.id = '$group_id'
+        ";
+        $group = $database->excute_query_return_record($group_sql);
+        $campus_id = $group['campus_id']?$group['campus_id']:0;
+        $group_name = $group['group_name']?$group['group_name']:'';
+        $syllabus_id = $group['syllabus_id']?$group['syllabus_id']:0;
+        $syllabus_name = $group['syllabus_name']?$group['syllabus_name']:0;
+        $region_id = $group['region_id']?$group['region_id']:0;
+        $region_name = $group['region_name']?$group['region_name']:'';
         if ($_REQUEST[isInsert] == 1) {
             $sql = "INSERT INTO `observation_teacher` (
-                                   `group_id`, 
+                                    `group_id`, 
+                                   `group_name`, 
+                                   `region_id`, 
+                                   `region_name`, 
+                                   `campus_id`, 
+                                   `syllabus_id`, 
+                                   `syllabus_name`, 
                                    `teacher_login`, 
                                    `teacher_name`, 
                                    `date_observed`, 
@@ -1231,9 +1284,18 @@ class observation_edit
                                    `observation_type`,
                                    `teacher_feedback_status`,
                                    `sent_start_date`,
-                                   `type_report`
+                                   `type_report`,
+                                   `teacher_role`,
+                                   `onboard_date`,
+                                   `observer_role`
                                    )VALUES(
                                            '$group_id', 
+                                           '$group_name', 
+                                           '$region_id',
+                                           '$region_name',
+                                           '$campus_id', 
+                                           '$syllabus_id', 
+                                           '$syllabus_name',
                                            '$teacher_login', 
                                            '$teacher_name', 
                                            '$date_observed', 
@@ -1271,17 +1333,22 @@ class observation_edit
                                            '$observation_type',
                                            '$teacher_feedback_status',
                                            '$sent_start_date',
-                                           '$type_report'
+                                           '$type_report',
+                                           '$teacher_role',
+                                           '$onboard_date',
+                                           '$observer_role'
                                            );";
             $database->excute_non_query($sql);
             $observationId = mysql_insert_id();
-            $sql = "update observation_teacher a, fu_group b set a.campus_id = b.campus_id, a.group_name = b.group_name, a.syllabus_id = b.syllabus_id where a.group_id = b.id";
-            $database->excute_non_query($sql);
-            $sql = "update observation_teacher a, fu_user u set a.teacher_role = u.type_of_teaching_contract, a.onboard_date = u.start_of_work where a.teacher_login = u.user_login";
-            $database->excute_non_query($sql);
         } else {
             $sql = "update observation_teacher set 
-                               group_id= '$group_id', 
+                                group_id= '$group_id', 
+                               group_name= '$group_name',
+                                region_id = '$region_id',
+                                region_name ='$region_name',
+                               campus_id = '$campus_id', 
+                               syllabus_id = '$syllabus_id',
+                               syllabus_name = '$syllabus_name',
                                teacher_name= '$teacher_name', 
                                teacher_login='$teacher_login', 
                                date_observed='$date_observed', 
@@ -1317,12 +1384,11 @@ class observation_edit
                                 rd_only_core = '$rd_only_core',
                                 observation_type = '$observation_type',
                                 teacher_feedback_status = 3,
-                                sent_start_date = '$sent_start_date'
+                                sent_start_date = '$sent_start_date',
+                                    teacher_role = '$teacher_role',
+                                onboard_date = '$onboard_date',
+                                observer_role = '$observer_role'
                      where id='$observationId'";
-            $database->excute_non_query($sql);
-            $sql = "update observation_teacher a, fu_group b set a.campus_id = b.campus_id, a.group_name = b.group_name where a.group_id = b.id";
-            $database->excute_non_query($sql);
-            $sql = "update observation_teacher a, fu_user u set a.teacher_role = u.type_of_teaching_contract, a.onboard_date = u.start_of_work where a.teacher_login = u.user_login";
             $database->excute_non_query($sql);
             $msg = "<span style='color:green;text-align: center;display: block'>Update successful.</span>";
         }
