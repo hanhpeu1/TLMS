@@ -87,10 +87,10 @@ echo '<Cell><Data ss:Type="String">Campus</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Date Observed</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Month Observed</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Report Status</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Teacher\'s confirmation</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Action</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Actual Score</Data></Cell>';
-echo '<Cell><Data ss:Type="String">RANKING</Data></Cell>';
-echo '<Cell><Data ss:Type="String">AVG RANKING</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Ranking</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Avg Ranking</Data></Cell>';
 
 if ($isPhonicReport) {
     echo '<Cell><Data ss:Type="String">Professionalism</Data></Cell>';
@@ -143,13 +143,15 @@ for ($i = 0, $n = count($ds); $i < $n; $i++) {
         }
     }
 
-    $feedback = '';
+    $actionText = '';
     if ($obj->teacher_feedback_status == 1) {
-        $feedback = 'Approve';
+        $actionText = 'Approve';
     } elseif ($obj->teacher_feedback_status == 2) {
-        $feedback = 'Reject';
+        $actionText = 'Edit/Delete';
     } elseif ($obj->teacher_feedback_status == 3) {
-        $feedback = 'Waiting';
+        $actionText = 'Edit/Delete';
+    } else {
+        $actionText = 'Edit/Delete';
     }
 
     echo '<Row>';
@@ -168,7 +170,7 @@ for ($i = 0, $n = count($ds); $i < $n; $i++) {
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->date_observed) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($monthObserved) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($feedback) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($actionText) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->actual_score . '/20') . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->ranking) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
