@@ -87,7 +87,6 @@ echo '<Cell><Data ss:Type="String">Campus</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Date Observed</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Month Observed</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Report Status</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Action</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Actual Score</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Ranking</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Avg Ranking</Data></Cell>';
@@ -143,17 +142,6 @@ for ($i = 0, $n = count($ds); $i < $n; $i++) {
         }
     }
 
-    $actionText = '';
-    if ($obj->teacher_feedback_status == 1) {
-        $actionText = 'Approve';
-    } elseif ($obj->teacher_feedback_status == 2) {
-        $actionText = 'Edit/Delete';
-    } elseif ($obj->teacher_feedback_status == 3) {
-        $actionText = 'Edit/Delete';
-    } else {
-        $actionText = 'Edit/Delete';
-    }
-
     echo '<Row>';
     echo '<Cell><Data ss:Type="Number">' . $stt . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherName) . '</Data></Cell>';
@@ -170,8 +158,7 @@ for ($i = 0, $n = count($ds); $i < $n; $i++) {
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->date_observed) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($monthObserved) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($actionText) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->actual_score . '/20') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->actual_score . '/' . (isset($obj->total_score) && $obj->total_score !== '' ? $obj->total_score : '20')) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->ranking) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
 
@@ -208,43 +195,188 @@ echo <<<XML
  <Worksheet ss:Name="Summary Report">
   <Table>
     <Row>
-      <Cell ss:MergeAcross="5" ss:StyleID="HeaderStyle">
+      <Cell ss:MergeAcross="10" ss:StyleID="HeaderStyle">
         <Data ss:Type="String">Report Summary</Data>
       </Cell>
     </Row>
 XML;
 
 echo '<Row>';
-echo '<Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">Date: ' . date('d-m-Y') . '</Data></Cell>';
+echo '<Cell ss:MergeAcross="10" ss:StyleID="DataCell"><Data ss:Type="String">Date: ' . date('d-m-Y') . '</Data></Cell>';
 echo '</Row>';
 
 echo <<<XML
     <Row>
       <Cell ss:MergeDown="1" ss:StyleID="HeaderStyle"><Data ss:Type="String">No</Data></Cell>
+      <Cell ss:MergeDown="1" ss:StyleID="HeaderStyle"><Data ss:Type="String">Region</Data></Cell>
+      <Cell ss:MergeDown="1" ss:StyleID="HeaderStyle"><Data ss:Type="String">Date Export</Data></Cell>
       <Cell ss:MergeDown="1" ss:StyleID="HeaderStyle"><Data ss:Type="String">Campus</Data></Cell>
+      <Cell ss:MergeDown="1" ss:StyleID="HeaderStyle"><Data ss:Type="String">Numbers of teachers observed</Data></Cell>
       <Cell ss:MergeDown="1" ss:StyleID="HeaderStyle"><Data ss:Type="String">Number of observation reports</Data></Cell>
+      <Cell ss:MergeDown="1" ss:StyleID="HeaderStyle"><Data ss:Type="String">Number of teachers observed by campus</Data></Cell>
+      <Cell ss:MergeDown="1" ss:StyleID="HeaderStyle"><Data ss:Type="String">Number of teachers observed by TLQM</Data></Cell>
+  
       <Cell ss:MergeAcross="2" ss:StyleID="HeaderStyle"><Data ss:Type="String">Detail</Data></Cell>
     </Row>
+   <Row>
+  <Cell ss:Index="9" ss:StyleID="HeaderStyle"><Data ss:Type="String">Approve</Data></Cell>
+  <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Waiting</Data></Cell>
+  <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Reject</Data></Cell>
+</Row>
+XML;
+
+$campus_report = array();
+foreach ($ds as $item) {
+    $regionKey = isset($item->region_name) ? $item->region_name : '';
+    $campusKey = !empty($aryCampus[$item->campus_id]) ? $aryCampus[$item->campus_id] : '';
+    $reportKey = $regionKey . '||' . $campusKey;
+
+    if (!isset($campus_report[$reportKey])) {
+        $campus_report[$reportKey] = array(
+            'region_name' => $regionKey,
+            'campus' => $campusKey,
+            'teachers_observed' => array(),
+            'teachers_by_campus' => array(),
+            'teachers_by_tlqm' => array(),
+            'number_of_observation_reports' => 0,
+            'approve' => 0,
+            'waiting' => 0,
+            'reject' => 0,
+        );
+    }
+
+    $teacherLogin = isset($item->teacher_login) ? $item->teacher_login : '';
+    if ($teacherLogin !== '') {
+        $campus_report[$reportKey]['teachers_observed'][$teacherLogin] = true;
+    }
+
+    $campus_report[$reportKey]['number_of_observation_reports']++;
+
+    if (isset($item->observer_role) && in_array($item->observer_role, array('AS', 'AF')) && $teacherLogin !== '') {
+        $campus_report[$reportKey]['teachers_by_campus'][$teacherLogin] = true;
+    }
+
+    if (isset($item->observer_role) && $item->observer_role == 'HO' && $teacherLogin !== '') {
+        $campus_report[$reportKey]['teachers_by_tlqm'][$teacherLogin] = true;
+    }
+
+    if (isset($item->teacher_feedback_status)) {
+        if ($item->teacher_feedback_status == 1) {
+            $campus_report[$reportKey]['approve']++;
+        } elseif ($item->teacher_feedback_status == 2) {
+            $campus_report[$reportKey]['reject']++;
+        } elseif ($item->teacher_feedback_status == 3) {
+            $campus_report[$reportKey]['waiting']++;
+        }
+    }
+}
+
+ksort($campus_report);
+$stt = 0;
+foreach ($campus_report as $obj) {
+    $stt++;
+    echo '<Row>';
+    echo '<Cell><Data ss:Type="Number">' . $stt . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['region_name']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(date('d/m/Y')) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['campus']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(count($obj['teachers_observed'])) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['number_of_observation_reports']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(count($obj['teachers_by_campus'])) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(count($obj['teachers_by_tlqm'])) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['approve']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['waiting']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['reject']) . '</Data></Cell>';
+    echo '</Row>';
+}
+
+echo <<<XML
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="BC chất lượng giáo viên">
+  <Table>
     <Row>
-      <Cell ss:Index="4" ss:StyleID="HeaderStyle"><Data ss:Type="String">Approve</Data></Cell>
-      <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Waiting</Data></Cell>
-      <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Reject</Data></Cell>
+      <Cell ss:MergeAcross="5" ss:StyleID="HeaderStyle">
+        <Data ss:Type="String">BC chất lượng giáo viên</Data>
+      </Cell>
+    </Row>
+    <Row>
+      <Cell ss:MergeAcross="5" ss:StyleID="DataCell">
+        <Data ss:Type="String">Ngày xuất: 
+XML;
+
+echo htmlspecialchars(date('d/m/Y'));
+
+echo <<<XML
+        </Data>
+      </Cell>
+    </Row>
+    <Row ss:StyleID="HeaderStyle">
+      <Cell><Data ss:Type="String">Tổng giáo viên</Data></Cell>
+      <Cell><Data ss:Type="String">Vùng</Data></Cell>
+      <Cell><Data ss:Type="String">Xuất sắc</Data></Cell>
+      <Cell><Data ss:Type="String">Giỏi</Data></Cell>
+      <Cell><Data ss:Type="String">Trung bình/ Kém</Data></Cell>
+      <Cell><Data ss:Type="String">Tổng</Data></Cell>
     </Row>
 XML;
 
-$sql = "SELECT c.campus_name AS campus, COUNT(*) AS `Number_of_observation_reports`, SUM(CASE WHEN o.teacher_feedback_status = 1 THEN 1 ELSE 0 END) AS Approve, SUM(CASE WHEN o.teacher_feedback_status = 3 THEN 1 ELSE 0 END) AS Waiting, SUM(CASE WHEN o.teacher_feedback_status = 2 THEN 1 ELSE 0 END) AS Reject FROM observation_teacher o INNER JOIN fu_campus c ON c.id = o.campus_id GROUP BY c.campus_name ORDER BY c.campus_name";
-$campus_report = $database->excute_query_return_array_list($sql);
-foreach ($campus_report as $key => $obj) {
-    $stt = $key + 1;
+$quality_report = array();
+foreach ($ds as $item) {
+    $regionKey = isset($item->region_name) ? $item->region_name : '';
+
+    if (!isset($quality_report[$regionKey])) {
+        $quality_report[$regionKey] = array(
+            'region_name' => $regionKey,
+            'teachers' => array(),
+            'xuat_sac' => 0,
+            'gioi' => 0,
+            'trung_binh_kem' => 0,
+            'tong' => 0,
+        );
+    }
+
+    $teacherLogin = isset($item->teacher_login) ? $item->teacher_login : '';
+    if ($teacherLogin !== '') {
+        $quality_report[$regionKey]['teachers'][$teacherLogin] = true;
+    }
+
+    if (isset($item->ranking)) {
+        if ($item->ranking == 5) {
+            $quality_report[$regionKey]['xuat_sac']++;
+            $quality_report[$regionKey]['tong']++;
+        } elseif ($item->ranking == 4) {
+            $quality_report[$regionKey]['gioi']++;
+            $quality_report[$regionKey]['tong']++;
+        } elseif ($item->ranking == 3) {
+            $quality_report[$regionKey]['trung_binh_kem']++;
+            $quality_report[$regionKey]['tong']++;
+        }
+    }
+}
+
+ksort($quality_report);
+foreach ($quality_report as $obj) {
     echo '<Row>';
-    echo '<Cell><Data ss:Type="Number">' . $stt . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->campus) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->Number_of_observation_reports) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->Approve) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->Waiting) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->Reject) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars(count($obj['teachers'])) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['region_name']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['xuat_sac']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['gioi']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['trung_binh_kem']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['tong']) . '</Data></Cell>';
     echo '</Row>';
 }
+echo <<<XML
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Báo cáo theo tiêu chí CK">
+  <Table>
+    <Row>
+      <Cell ss:MergeAcross="10" ss:StyleID="HeaderStyle">
+        <Data ss:Type="String">Báo cáo theo tiêu chí CK</Data>
+      </Cell>
+    </Row>
+XML;
 
 echo <<<XML
   </Table>
