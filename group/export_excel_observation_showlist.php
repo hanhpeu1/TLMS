@@ -14,11 +14,13 @@ observation_list::pageload(1000000);
 
 $isPhonicReport = (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic');
 
-$sql = "SELECT id, campus_name FROM fu_campus where is_deleted < 1";
+$sql = "SELECT id, campus_name, region_id FROM fu_campus where is_deleted < 1";
 $dataCampusList = $database->excute_query_return_array_list($sql);
 $aryCampus = array();
+$aryCampusRegionId = array();
 foreach ($dataCampusList as $iCampus) {
     $aryCampus[$iCampus->id] = $iCampus->campus_name;
+    $aryCampusRegionId[$iCampus->id] = isset($iCampus->region_id) ? $iCampus->region_id : '';
 }
 
 $sql = "SELECT * FROM fu_user";
@@ -87,6 +89,7 @@ echo '<Cell><Data ss:Type="String">Campus</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Date Observed</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Month Observed</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Report Status</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Teacher\'s confirmation</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Actual Score</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Ranking</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Avg Ranking</Data></Cell>';
@@ -119,7 +122,7 @@ echo '</Row>';
 
 $stt = 0;
 for ($i = 0, $n = count($ds); $i < $n; $i++) {
-    $obj = &$ds[$i];
+    $obj = $ds[$i];
     $stt = $i + 1;
 
     $teacherName = !empty($aryUser[$obj->teacher_login]) ? $aryUser[$obj->teacher_login] : $obj->teacher_name;
@@ -131,6 +134,7 @@ for ($i = 0, $n = count($ds); $i < $n; $i++) {
     $regionName = isset($obj->region_name) ? $obj->region_name : '';
     $onboardDate = isset($obj->onboard_date) ? $obj->onboard_date : '';
     $monthObserved = '';
+    $teacherConfirmation = '';
 
     if (!empty($obj->date_observed)) {
         $date = DateTime::createFromFormat('d/m/Y H:i', $obj->date_observed);
@@ -139,6 +143,16 @@ for ($i = 0, $n = count($ds); $i < $n; $i++) {
         }
         if ($date) {
             $monthObserved = $date->format('m/Y');
+        }
+    }
+
+    if (isset($obj->teacher_feedback_status)) {
+        if ($obj->teacher_feedback_status == 1) {
+            $teacherConfirmation = 'Approved';
+        } elseif ($obj->teacher_feedback_status == 2) {
+            $teacherConfirmation = 'Rejected';
+        } elseif ($obj->teacher_feedback_status == 3) {
+            $teacherConfirmation = 'Waiting';
         }
     }
 
@@ -158,6 +172,7 @@ for ($i = 0, $n = count($ds); $i < $n; $i++) {
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->date_observed) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($monthObserved) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherConfirmation) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->actual_score . '/' . (isset($obj->total_score) && $obj->total_score !== '' ? $obj->total_score : '20')) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->ranking) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
@@ -316,67 +331,200 @@ echo <<<XML
       <Cell><Data ss:Type="String">Vùng</Data></Cell>
       <Cell><Data ss:Type="String">Xuất sắc</Data></Cell>
       <Cell><Data ss:Type="String">Giỏi</Data></Cell>
-      <Cell><Data ss:Type="String">Trung bình/ Kém</Data></Cell>
+      <Cell><Data ss:Type="String">Trung bình</Data></Cell>
+      <Cell><Data ss:Type="String">Kém</Data></Cell>
       <Cell><Data ss:Type="String">Tổng</Data></Cell>
     </Row>
 XML;
 
 $quality_report = array();
-foreach ($ds as $item) {
-    $regionKey = isset($item->region_name) ? $item->region_name : '';
-
-    if (!isset($quality_report[$regionKey])) {
-        $quality_report[$regionKey] = array(
-            'region_name' => $regionKey,
+$regionNameToIdMap = array();
+foreach ($region_list as $regionObj) {
+    if (!empty($regionObj->id)) {
+        $quality_report[$regionObj->id] = array(
+            'region_id' => $regionObj->id,
+            'region_name' => $regionObj->region_name,
             'teachers' => array(),
             'xuat_sac' => 0,
             'gioi' => 0,
-            'trung_binh_kem' => 0,
+            'trung_binh' => 0,
+            'kem'=>0,
             'tong' => 0,
         );
-    }
 
-    $teacherLogin = isset($item->teacher_login) ? $item->teacher_login : '';
-    if ($teacherLogin !== '') {
-        $quality_report[$regionKey]['teachers'][$teacherLogin] = true;
-    }
-
-    if (isset($item->ranking)) {
-        if ($item->ranking == 5) {
-            $quality_report[$regionKey]['xuat_sac']++;
-            $quality_report[$regionKey]['tong']++;
-        } elseif ($item->ranking == 4) {
-            $quality_report[$regionKey]['gioi']++;
-            $quality_report[$regionKey]['tong']++;
-        } elseif ($item->ranking == 3) {
-            $quality_report[$regionKey]['trung_binh_kem']++;
-            $quality_report[$regionKey]['tong']++;
+        if (!empty($regionObj->region_name)) {
+            $regionNameToIdMap[trim(mb_strtolower($regionObj->region_name, 'UTF-8'))] = $regionObj->id;
         }
     }
 }
 
-ksort($quality_report);
-foreach ($quality_report as $obj) {
+foreach ($ds as $item) {
+    $regionId = isset($item->region_id) ? trim((string)$item->region_id) : '';
+
+    if ($regionId === '' || !isset($quality_report[$regionId])) {
+        $campusId = isset($item->campus_id) ? trim((string)$item->campus_id) : '';
+        if ($campusId !== '' && isset($aryCampusRegionId[$campusId]) && isset($quality_report[$aryCampusRegionId[$campusId]])) {
+            $regionId = $aryCampusRegionId[$campusId];
+        }
+    }
+
+    if ($regionId === '' || !isset($quality_report[$regionId])) {
+        $regionName = isset($item->region_name) ? trim($item->region_name) : '';
+        $regionNameKey = $regionName !== '' ? trim(mb_strtolower($regionName, 'UTF-8')) : '';
+        if ($regionNameKey !== '' && isset($regionNameToIdMap[$regionNameKey])) {
+            $regionId = $regionNameToIdMap[$regionNameKey];
+        }
+    }
+
+    if ($regionId === '' || !isset($quality_report[$regionId])) {
+        continue;
+    }
+
+    $teacherLogin = isset($item->teacher_login) ? $item->teacher_login : '';
+    if ($teacherLogin !== '') {
+        $quality_report[$regionId]['teachers'][$teacherLogin] = true;
+    }
+
+    if (isset($item->ranking)) {
+        if ($item->ranking == 5) {
+            $quality_report[$regionId]['xuat_sac']++;
+            $quality_report[$regionId]['tong']++;
+        } elseif ($item->ranking == 4) {
+            $quality_report[$regionId]['gioi']++;
+            $quality_report[$regionId]['tong']++;
+        } elseif ($item->ranking == 3) {
+            $quality_report[$regionId]['trung_binh']++;
+            $quality_report[$regionId]['tong']++;
+        }
+        elseif ($item->ranking < 3) {
+            $quality_report[$regionId]['kem']++;
+            $quality_report[$regionId]['tong']++;
+        }
+    }
+}
+
+foreach ($region_list as $regionObj) {
+    if (empty($regionObj->id) || !isset($quality_report[$regionObj->id])) {
+        continue;
+    }
+
+    $obj = $quality_report[$regionObj->id];
+    $hasData = count($obj['teachers']) > 0
+        || $obj['xuat_sac'] > 0
+        || $obj['gioi'] > 0
+        || $obj['trung_binh'] > 0
+        || $obj['kem'] > 0
+        || $obj['tong'] > 0;
+
+    if (!$hasData) {
+        continue;
+    }
+
     echo '<Row>';
     echo '<Cell><Data ss:Type="Number">' . htmlspecialchars(count($obj['teachers'])) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['region_name']) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['xuat_sac']) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['gioi']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['trung_binh_kem']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['trung_binh']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['kem']) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['tong']) . '</Data></Cell>';
     echo '</Row>';
 }
-echo <<<XML
-  </Table>
- </Worksheet>
- <Worksheet ss:Name="Báo cáo theo tiêu chí CK">
-  <Table>
-    <Row>
-      <Cell ss:MergeAcross="10" ss:StyleID="HeaderStyle">
-        <Data ss:Type="String">Báo cáo theo tiêu chí CK</Data>
-      </Cell>
-    </Row>
-XML;
+$distinctTeachers = array();
+foreach ($ds as $item) {
+    if (!empty($item->teacher_login)) {
+        $distinctTeachers[$item->teacher_login] = true;
+    }
+}
+$totalTeachersObserved = count($distinctTeachers);
+
+$criteriaSheetName = $isPhonicReport ? 'Báo cáo theo tiêu chí CK' : 'Báo cáo theo tiêu chí Other';
+$criteriaConfig = $isPhonicReport
+    ? array(
+        array('label' => 'Professionalism', 'field' => 'professional_demeanor_and_attitude'),
+        array('label' => 'Technology and Resources', 'field' => 'technology_and_resources'),
+        array('label' => 'Class Management', 'field' => 'class_management'),
+        array('label' => 'Teaching Methodology', 'field' => 'teaching_methodology'),
+        array('label' => 'Communication and Instructions', 'field' => 'communication_and_instructions'),
+        array('label' => 'Elicitation Techniques', 'field' => 'elicitation_techniques'),
+        array('label' => 'Feedback and Error correction', 'field' => 'feedback_and_error_correction'),
+        array('label' => 'Student Engagement', 'field' => 'student_engagement'),
+        array('label' => 'Time Management', 'field' => 'time_management'),
+        array('label' => 'Lesson goal Achievement', 'field' => 'lesson_goal_achievement'),
+    )
+    : array(
+        array('label' => 'Professional demeanor and attitude', 'field' => 'professional_demeanor_and_attitude'),
+        array('label' => 'Class preparation and readiness', 'field' => 'class_preparation_and_readiness'),
+        array('label' => 'Language proficiency', 'field' => 'language_proficiency'),
+        array('label' => 'Lesson aim achievement', 'field' => 'lesson_aim_achievement'),
+        array('label' => 'Class management', 'field' => 'class_management'),
+        array('label' => 'Class engagement', 'field' => 'class_engagement'),
+        array('label' => 'Time management', 'field' => 'time_management'),
+        array('label' => 'Giving instruction', 'field' => 'giving_instruction'),
+        array('label' => 'Elicitation techniques', 'field' => 'elicitation_techniques'),
+        array('label' => 'Feedback and error correction', 'field' => 'feedback_and_error_correction'),
+    );
+
+$criteriaReport = array();
+foreach ($criteriaConfig as $criterion) {
+    $totalScore = 0;
+    $lowScoreTeachers = array();
+
+    foreach ($ds as $item) {
+        $teacherLogin = isset($item->teacher_login) ? $item->teacher_login : '';
+        $rawValue = isset($item->{$criterion['field']}) ? trim((string)$item->{$criterion['field']}) : '';
+        $score = is_numeric($rawValue) ? (float)$rawValue : 0;
+
+        $totalScore += $score;
+
+        if ($teacherLogin !== '' && $rawValue !== '' && is_numeric($rawValue) && $score < 2) {
+            $lowScoreTeachers[$teacherLogin] = true;
+        }
+    }
+
+    $lowScoreRate = $totalTeachersObserved > 0
+        ? (count($lowScoreTeachers) / $totalTeachersObserved) * 100
+        : 0;
+
+    $criteriaReport[] = array(
+        'criteria' => $criterion['label'],
+        'total_score' => $totalScore,
+        'low_score_rate' => $lowScoreRate,
+    );
+}
+
+usort($criteriaReport, function ($a, $b) {
+    if ($a['total_score'] == $b['total_score']) {
+        return strcmp($a['criteria'], $b['criteria']);
+    }
+    return ($a['total_score'] < $b['total_score']) ? 1 : -1;
+});
+
+echo '</Table></Worksheet>';
+echo '<Worksheet ss:Name="' . htmlspecialchars($criteriaSheetName) . '"><Table>';
+echo '<Row><Cell ss:MergeAcross="3" ss:StyleID="HeaderStyle"><Data ss:Type="String">' . htmlspecialchars($criteriaSheetName) . '</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="3" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . htmlspecialchars(date('d/m/Y')) . '</Data></Cell></Row>';
+echo '<Row ss:StyleID="HeaderStyle">';
+echo '<Cell><Data ss:Type="String">Rank</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Criteria</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Total Score by Criteria</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Low Score Teachers (%)</Data></Cell>';
+echo '</Row>';
+
+$rank = 1;
+foreach ($criteriaReport as $row) {
+    echo '<Row>';
+    echo '<Cell><Data ss:Type="Number">' . $rank . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($row['criteria']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars(round($row['total_score'], 2)) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(number_format($row['low_score_rate'], 2) . '%') . '</Data></Cell>';
+    echo '</Row>';
+    $rank++;
+}
+
+echo '<Row>';
+echo '<Cell ss:MergeAcross="3" ss:StyleID="DataCell"><Data ss:Type="String">Note: Total Score by Criteria is summed from the filtered observation list. Low Score Teachers (%) = (number of distinct teachers with score < 2 in the criterion / total distinct teachers observed in the filtered list) * 100.</Data></Cell>';
+echo '</Row>';
 
 echo <<<XML
   </Table>
