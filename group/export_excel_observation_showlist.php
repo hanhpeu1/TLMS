@@ -620,48 +620,67 @@ $criteriaConfig = $isPhonicReport
 
 $criteriaReport = array();
 foreach ($criteriaConfig as $criterion) {
-    $totalScore = 0;
+    $onePointTeachers = array();
+    $zeroPointTeachers = array();
     $lowScoreTeachers = array();
 
     foreach ($ds as $item) {
-        $teacherLogin = isset($item->teacher_login) ? $item->teacher_login : '';
+        $teacherLogin = isset($item->teacher_login) ? trim((string)$item->teacher_login) : '';
         $rawValue = isset($item->{$criterion['field']}) ? trim((string)$item->{$criterion['field']}) : '';
-        $score = is_numeric($rawValue) ? (float)$rawValue : 0;
 
-        $totalScore += $score;
+        if ($teacherLogin === '' || $rawValue === '' || !is_numeric($rawValue)) {
+            continue;
+        }
 
-        if ($teacherLogin !== '' && $rawValue !== '' && is_numeric($rawValue) && $score < 2) {
+        $score = (float)$rawValue;
+
+        if ($score == 1) {
+            $onePointTeachers[$teacherLogin] = true;
+        }
+
+        if ($score == 0) {
+            $zeroPointTeachers[$teacherLogin] = true;
+        }
+
+        if ($score < 2) {
             $lowScoreTeachers[$teacherLogin] = true;
         }
     }
 
-    $lowScoreRate = $totalTeachersObserved > 0
-        ? (count($lowScoreTeachers) / $totalTeachersObserved) * 100
+    $lowScoreTeacherCount = count($lowScoreTeachers);
+    $rate = $totalTeachersObserved > 0
+        ? ($lowScoreTeacherCount / $totalTeachersObserved) * 100
         : 0;
 
     $criteriaReport[] = array(
         'criteria' => $criterion['label'],
-        'total_score' => $totalScore,
-        'low_score_rate' => $lowScoreRate,
+        'one_point_teachers' => count($onePointTeachers),
+        'zero_point_teachers' => count($zeroPointTeachers),
+        'low_score_teacher_count' => $lowScoreTeacherCount,
+        'rate' => $rate,
     );
 }
 
 usort($criteriaReport, function ($a, $b) {
-    if ($a['total_score'] == $b['total_score']) {
-        return strcmp($a['criteria'], $b['criteria']);
+    if ($a['low_score_teacher_count'] == $b['low_score_teacher_count']) {
+        if ($a['rate'] == $b['rate']) {
+            return strcmp($a['criteria'], $b['criteria']);
+        }
+        return ($a['rate'] < $b['rate']) ? 1 : -1;
     }
-    return ($a['total_score'] < $b['total_score']) ? 1 : -1;
+    return ($a['low_score_teacher_count'] < $b['low_score_teacher_count']) ? 1 : -1;
 });
 
 echo '</Table></Worksheet>';
 echo '<Worksheet ss:Name="' . htmlspecialchars($criteriaSheetName) . '"><Table>';
-echo '<Row><Cell ss:MergeAcross="3" ss:StyleID="HeaderStyle"><Data ss:Type="String">' . htmlspecialchars($criteriaSheetName) . '</Data></Cell></Row>';
-echo '<Row><Cell ss:MergeAcross="3" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . htmlspecialchars(date('d/m/Y')) . '</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="HeaderStyle"><Data ss:Type="String">' . htmlspecialchars($criteriaSheetName) . '</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . htmlspecialchars(date('d/m/Y')) . '</Data></Cell></Row>';
 echo '<Row ss:StyleID="HeaderStyle">';
 echo '<Cell><Data ss:Type="String">Rank</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Criteria</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Total Score by Criteria</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Low Score Teachers (%)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Low Score Teachers (1 point)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Low Score Teachers (0 point)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">% Rate</Data></Cell>';
 echo '</Row>';
 
 $rank = 1;
@@ -669,21 +688,22 @@ foreach ($criteriaReport as $row) {
     echo '<Row>';
     echo '<Cell><Data ss:Type="Number">' . $rank . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($row['criteria']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars(round($row['total_score'], 2)) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(number_format($row['low_score_rate'], 2) . '%') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($row['one_point_teachers']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($row['zero_point_teachers']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(number_format($row['rate'], 2) . '%') . '</Data></Cell>';
     echo '</Row>';
     $rank++;
 }
 
 echo '<Row>';
-echo '<Cell ss:MergeAcross="3" ss:StyleID="DataCell"><Data ss:Type="String">Note: Total Score by Criteria is summed from the filtered observation list. Low Score Teachers (%) = (number of distinct teachers with score < 2 in the criterion / total distinct teachers observed in the filtered list) * 100.</Data></Cell>';
+echo '<Cell ss:MergeAcross="4" ss:StyleID="DataCell"><Data ss:Type="String">Note: Rank is sorted by number of distinct teachers with score &lt; 2 from high to low. % Rate = (number of distinct teachers with score &lt; 2 by criteria / total distinct teachers observed in the filtered list) * 100.</Data></Cell>';
 echo '</Row>';
-
 echo <<<XML
   </Table>
  </Worksheet>
 </Workbook>
 XML;
+
 
 
 
