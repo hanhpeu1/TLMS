@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 include "observation.processor.php";
 
 header("Content-Type: application/vnd.ms-excel");
@@ -58,6 +58,16 @@ echo <<<XML
        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
      </Borders>
      <Interior ss:Color="#DCE6F1" ss:Pattern="Solid"/>
+   </Style>
+   <Style ss:ID="PlainHeaderStyle">
+     <Font ss:Bold="1"/>
+     <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+     <Borders>
+       <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+       <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+       <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+       <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+     </Borders>
    </Style>
    <Style ss:ID="DataCell">
      <Borders>
@@ -326,102 +336,188 @@ echo <<<XML
         </Data>
       </Cell>
     </Row>
-    <Row ss:StyleID="HeaderStyle">
-      <Cell><Data ss:Type="String">Tổng giáo viên</Data></Cell>
-      <Cell><Data ss:Type="String">Vùng</Data></Cell>
-      <Cell><Data ss:Type="String">Xuất sắc</Data></Cell>
-      <Cell><Data ss:Type="String">Giỏi</Data></Cell>
-      <Cell><Data ss:Type="String">Trung bình</Data></Cell>
-      <Cell><Data ss:Type="String">Kém</Data></Cell>
-      <Cell><Data ss:Type="String">Tổng</Data></Cell>
-    </Row>
 XML;
 
-$quality_report = array();
 $regionNameToIdMap = array();
 foreach ($region_list as $regionObj) {
-    if (!empty($regionObj->id)) {
-        $quality_report[$regionObj->id] = array(
-            'region_id' => $regionObj->id,
-            'region_name' => $regionObj->region_name,
-            'teachers' => array(),
-            'xuat_sac' => 0,
-            'gioi' => 0,
-            'trung_binh' => 0,
-            'kem'=>0,
-            'tong' => 0,
-        );
-
-        if (!empty($regionObj->region_name)) {
-            $regionNameToIdMap[trim(mb_strtolower($regionObj->region_name, 'UTF-8'))] = $regionObj->id;
-        }
+    if (!empty($regionObj->id) && !empty($regionObj->region_name)) {
+        $regionNameToIdMap[trim(mb_strtolower($regionObj->region_name, 'UTF-8'))] = $regionObj->id;
     }
 }
+
+$buildQualityReportBucket = function () use ($region_list) {
+    $bucket = array();
+    foreach ($region_list as $regionObj) {
+        if (!empty($regionObj->id)) {
+            $bucket[$regionObj->id] = array(
+                'region_id' => $regionObj->id,
+                'region_name' => $regionObj->region_name,
+                'xuat_sac' => 0,
+                'gioi' => 0,
+                'trung_binh' => 0,
+                'kem' => 0,
+                'tong' => 0,
+            );
+        }
+    }
+    return $bucket;
+};
+
+$resolveQualityRegionId = function ($item) use ($aryCampusRegionId, $regionNameToIdMap, $region_list) {
+    $validRegionIds = array();
+    foreach ($region_list as $regionObj) {
+        if (!empty($regionObj->id)) {
+            $validRegionIds[(string)$regionObj->id] = true;
+        }
+    }
+
+    $regionId = isset($item->region_id) ? trim((string)$item->region_id) : '';
+    if ($regionId !== '' && isset($validRegionIds[$regionId])) {
+        return $regionId;
+    }
+
+    $campusId = isset($item->campus_id) ? trim((string)$item->campus_id) : '';
+    if ($campusId !== '' && isset($aryCampusRegionId[$campusId])) {
+        $campusRegionId = trim((string)$aryCampusRegionId[$campusId]);
+        if ($campusRegionId !== '' && isset($validRegionIds[$campusRegionId])) {
+            return $campusRegionId;
+        }
+    }
+
+    $regionName = isset($item->region_name) ? trim($item->region_name) : '';
+    $regionNameKey = $regionName !== '' ? trim(mb_strtolower($regionName, 'UTF-8')) : '';
+    if ($regionNameKey !== '' && isset($regionNameToIdMap[$regionNameKey])) {
+        return (string)$regionNameToIdMap[$regionNameKey];
+    }
+
+    return '';
+};
+
+$parseQualityDate = function ($value) {
+    $value = trim((string)$value);
+    if ($value === '') {
+        return null;
+    }
+
+    $formats = array('d/m/Y H:i', 'd/m/Y', 'Y-m-d H:i:s', 'Y-m-d');
+    foreach ($formats as $format) {
+        $date = DateTime::createFromFormat($format, $value);
+        if ($date instanceof DateTime) {
+            return $date;
+        }
+    }
+
+    $timestamp = strtotime($value);
+    if ($timestamp !== false) {
+        $date = new DateTime();
+        $date->setTimestamp($timestamp);
+        return $date;
+    }
+
+    return null;
+};
+
+$normalQualityReport = $buildQualityReportBucket();
+$onboardFirstMonthReport = $buildQualityReportBucket();
+$distinctQualityTeachers = array();
+foreach ($ds as $item) {
+    $teacherLogin = isset($item->teacher_login) ? trim((string)$item->teacher_login) : '';
+    if ($teacherLogin !== '') {
+        $distinctQualityTeachers[$teacherLogin] = true;
+    }
+}
+
+$reportExportDate = new DateTime(date('Y-m-d'));
 
 foreach ($ds as $item) {
-    $regionId = isset($item->region_id) ? trim((string)$item->region_id) : '';
-
-    if ($regionId === '' || !isset($quality_report[$regionId])) {
-        $campusId = isset($item->campus_id) ? trim((string)$item->campus_id) : '';
-        if ($campusId !== '' && isset($aryCampusRegionId[$campusId]) && isset($quality_report[$aryCampusRegionId[$campusId]])) {
-            $regionId = $aryCampusRegionId[$campusId];
-        }
-    }
-
-    if ($regionId === '' || !isset($quality_report[$regionId])) {
-        $regionName = isset($item->region_name) ? trim($item->region_name) : '';
-        $regionNameKey = $regionName !== '' ? trim(mb_strtolower($regionName, 'UTF-8')) : '';
-        if ($regionNameKey !== '' && isset($regionNameToIdMap[$regionNameKey])) {
-            $regionId = $regionNameToIdMap[$regionNameKey];
-        }
-    }
-
-    if ($regionId === '' || !isset($quality_report[$regionId])) {
+    $regionId = $resolveQualityRegionId($item);
+    if ($regionId === '') {
         continue;
     }
 
-    $teacherLogin = isset($item->teacher_login) ? $item->teacher_login : '';
-    if ($teacherLogin !== '') {
-        $quality_report[$regionId]['teachers'][$teacherLogin] = true;
+    $onboardDate = isset($item->onboard_date) ? $parseQualityDate($item->onboard_date) : null;
+
+    if (!$onboardDate) {
+        continue;
     }
 
-    if (isset($item->ranking)) {
-        if ($item->ranking == 5) {
-            $quality_report[$regionId]['xuat_sac']++;
-            $quality_report[$regionId]['tong']++;
-        } elseif ($item->ranking == 4) {
-            $quality_report[$regionId]['gioi']++;
-            $quality_report[$regionId]['tong']++;
-        } elseif ($item->ranking == 3) {
-            $quality_report[$regionId]['trung_binh']++;
-            $quality_report[$regionId]['tong']++;
+    $daysFromOnboard = (int)$onboardDate->diff($reportExportDate)->format('%r%a');
+    $isFirstMonthOnboard = ($daysFromOnboard >= 0 && $daysFromOnboard <= 60);
+    $reportBucket = $isFirstMonthOnboard ? $onboardFirstMonthReport : $normalQualityReport;
+
+    $rankingRaw = isset($item->ranking) ? trim((string)$item->ranking) : '';
+
+    if ($rankingRaw === '' || !is_numeric($rankingRaw)) {
+        if ($isFirstMonthOnboard) {
+            $onboardFirstMonthReport[$regionId]['tong']++;
+        } else {
+            $normalQualityReport[$regionId]['tong']++;
         }
-        elseif ($item->ranking < 3) {
-            $quality_report[$regionId]['kem']++;
-            $quality_report[$regionId]['tong']++;
+        continue;
+    }
+
+    $ranking = (float)$rankingRaw;
+    if ($isFirstMonthOnboard) {
+        if ($ranking == 5) {
+            $onboardFirstMonthReport[$regionId]['xuat_sac']++;
+        } elseif ($ranking == 4) {
+            $onboardFirstMonthReport[$regionId]['gioi']++;
+        } elseif ($ranking == 3) {
+            $onboardFirstMonthReport[$regionId]['trung_binh']++;
+        } elseif ($ranking < 3) {
+            $onboardFirstMonthReport[$regionId]['kem']++;
         }
+        $onboardFirstMonthReport[$regionId]['tong']++;
+    } else {
+        if ($ranking == 5) {
+            $normalQualityReport[$regionId]['xuat_sac']++;
+        } elseif ($ranking == 4) {
+            $normalQualityReport[$regionId]['gioi']++;
+        } elseif ($ranking == 3) {
+            $normalQualityReport[$regionId]['trung_binh']++;
+        } elseif ($ranking < 3) {
+            $normalQualityReport[$regionId]['kem']++;
+        }
+        $normalQualityReport[$regionId]['tong']++;
     }
 }
 
+$totalTeachersObserved = count($distinctQualityTeachers);
+
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">TỔNG GIÁO VIÊN</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="Number">' . htmlspecialchars($totalTeachersObserved) . '</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">(trong khoảng thời gian lọc bao gồm cả onboard trong 60 ngày đầu tiên và còn lại)</Data></Cell></Row>';
+echo '<Row></Row>';
+
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Báo cáo dự giờ GV (không tính những dự giờ của GV mới onboard trong 60 ngày đầu tiên)</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">Đếm theo khoảng thời gian lựa chọn trên màn hình list</Data></Cell></Row>';
+echo '<Row ss:StyleID="PlainHeaderStyle">';
+echo '<Cell><Data ss:Type="String">Vùng</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Xuất sắc (5 sao)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Giỏi (4 sao)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Trung bình (3 sao)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Kém (&lt; 3 sao)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
+echo '</Row>';
+
+$normalTotals = array('xuat_sac' => 0, 'gioi' => 0, 'trung_binh' => 0, 'kem' => 0, 'tong' => 0);
 foreach ($region_list as $regionObj) {
-    if (empty($regionObj->id) || !isset($quality_report[$regionObj->id])) {
+    if (empty($regionObj->id) || !isset($normalQualityReport[$regionObj->id])) {
         continue;
     }
 
-    $obj = $quality_report[$regionObj->id];
-    $hasData = count($obj['teachers']) > 0
-        || $obj['xuat_sac'] > 0
-        || $obj['gioi'] > 0
-        || $obj['trung_binh'] > 0
-        || $obj['kem'] > 0
-        || $obj['tong'] > 0;
-
-    if (!$hasData) {
+    $obj = $normalQualityReport[$regionObj->id];
+    if ($obj['tong'] <= 0) {
         continue;
     }
+
+    $normalTotals['xuat_sac'] += $obj['xuat_sac'];
+    $normalTotals['gioi'] += $obj['gioi'];
+    $normalTotals['trung_binh'] += $obj['trung_binh'];
+    $normalTotals['kem'] += $obj['kem'];
+    $normalTotals['tong'] += $obj['tong'];
 
     echo '<Row>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars(count($obj['teachers'])) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['region_name']) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['xuat_sac']) . '</Data></Cell>';
     echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['gioi']) . '</Data></Cell>';
@@ -430,13 +526,70 @@ foreach ($region_list as $regionObj) {
     echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['tong']) . '</Data></Cell>';
     echo '</Row>';
 }
+
+echo '<Row ss:StyleID="PlainHeaderStyle">';
+echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['xuat_sac']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['gioi']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['trung_binh']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['kem']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['tong']) . '</Data></Cell>';
+echo '</Row>';
+echo '<Row></Row>';
+
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Giáo viên onboard trong 60 ngày đầu tiên</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">Đếm theo khoảng thời gian lựa chọn trên màn hình list</Data></Cell></Row>';
+echo '<Row ss:StyleID="PlainHeaderStyle">';
+echo '<Cell><Data ss:Type="String">Vùng</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Xuất sắc (5 sao)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Giỏi (4 sao)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Trung bình (3 sao)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Kém (&lt; 3 sao)</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
+echo '</Row>';
+
+$onboardTotals = array('xuat_sac' => 0, 'gioi' => 0, 'trung_binh' => 0, 'kem' => 0, 'tong' => 0);
+foreach ($region_list as $regionObj) {
+    if (empty($regionObj->id) || !isset($onboardFirstMonthReport[$regionObj->id])) {
+        continue;
+    }
+
+    $obj = $onboardFirstMonthReport[$regionObj->id];
+    if ($obj['tong'] <= 0) {
+        continue;
+    }
+
+    $onboardTotals['xuat_sac'] += $obj['xuat_sac'];
+    $onboardTotals['gioi'] += $obj['gioi'];
+    $onboardTotals['trung_binh'] += $obj['trung_binh'];
+    $onboardTotals['kem'] += $obj['kem'];
+    $onboardTotals['tong'] += $obj['tong'];
+
+    echo '<Row>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['region_name']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['xuat_sac']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['gioi']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['trung_binh']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['kem']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['tong']) . '</Data></Cell>';
+    echo '</Row>';
+}
+
+echo '<Row ss:StyleID="PlainHeaderStyle">';
+echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['xuat_sac']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['gioi']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['trung_binh']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['kem']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['tong']) . '</Data></Cell>';
+echo '</Row>';
+
 $distinctTeachers = array();
 foreach ($ds as $item) {
     if (!empty($item->teacher_login)) {
         $distinctTeachers[$item->teacher_login] = true;
     }
 }
-$totalTeachersObserved = count($distinctTeachers);
 
 $criteriaSheetName = $isPhonicReport ? 'Báo cáo theo tiêu chí CK' : 'Báo cáo theo tiêu chí Other';
 $criteriaConfig = $isPhonicReport
@@ -531,3 +684,7 @@ echo <<<XML
  </Worksheet>
 </Workbook>
 XML;
+
+
+
+
