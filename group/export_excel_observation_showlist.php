@@ -419,6 +419,7 @@ $parseQualityDate = function ($value) {
 
 $normalQualityReport = $buildQualityReportBucket();
 $onboardFirstMonthReport = $buildQualityReportBucket();
+$onboardFirstMonthItems = array();
 $distinctQualityTeachers = array();
 foreach ($ds as $item) {
     $teacherLogin = isset($item->teacher_login) ? trim((string)$item->teacher_login) : '';
@@ -427,7 +428,20 @@ foreach ($ds as $item) {
     }
 }
 
-$reportExportDate = new DateTime(date('Y-m-d'));
+$qualityReferenceDateValue = '';
+if (!empty($_REQUEST['to_date_sent'])) {
+    $qualityReferenceDateValue = $_REQUEST['to_date_sent'];
+} elseif (!empty($_REQUEST['to_date'])) {
+    $qualityReferenceDateValue = $_REQUEST['to_date'];
+}
+
+$qualityReferenceDate = $qualityReferenceDateValue !== ''
+    ? $parseQualityDate($qualityReferenceDateValue)
+    : new DateTime(date('Y-m-d'));
+
+if (!$qualityReferenceDate) {
+    $qualityReferenceDate = new DateTime(date('Y-m-d'));
+}
 
 foreach ($ds as $item) {
     $regionId = $resolveQualityRegionId($item);
@@ -441,8 +455,11 @@ foreach ($ds as $item) {
         continue;
     }
 
-    $daysFromOnboard = (int)$onboardDate->diff($reportExportDate)->format('%r%a');
+    $daysFromOnboard = (int)$onboardDate->diff($qualityReferenceDate)->format('%r%a');
     $isFirstMonthOnboard = ($daysFromOnboard >= 0 && $daysFromOnboard <= 60);
+    if ($isFirstMonthOnboard) {
+        $onboardFirstMonthItems[] = $item;
+    }
     $reportBucket = $isFirstMonthOnboard ? $onboardFirstMonthReport : $normalQualityReport;
 
     $rankingRaw = isset($item->ranking) ? trim((string)$item->ranking) : '';
@@ -584,6 +601,136 @@ echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['kem']) .
 echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['tong']) . '</Data></Cell>';
 echo '</Row>';
 
+
+echo '<Row></Row>';
+echo '<Row><Cell ss:MergeAcross="28" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Danh sách giáo viên onboard trong 60 ngày đầu tiên</Data></Cell></Row>';
+echo '<Row ss:StyleID="HeaderStyle">';
+echo '<Cell><Data ss:Type="String">NO</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Teacher Name</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Teacher Role</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Onboard date</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Teacher Email</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Teacher Code</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Observer</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Observer Role</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Class Name</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Level of class</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Region</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Campus</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Date Observed</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Month Observed</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Report Status</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Teacher\'s confirmation</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Actual Score</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Ranking</Data></Cell>';
+echo '<Cell><Data ss:Type="String">Avg Ranking</Data></Cell>';
+
+if ($isPhonicReport) {
+    echo '<Cell><Data ss:Type="String">Professionalism</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Technology and Resources</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Class Management</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Teaching Methodology</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Communication and Instructions</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Elicitation Techniques</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Feedback and Error correction</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Student Engagement</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Time Management</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Lesson goal Achievement</Data></Cell>';
+} else {
+    echo '<Cell><Data ss:Type="String">Professional Demeanor and Attitude</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Class Preparation and Readiness</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Language Proficiency</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Lesson Aim Achievement</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Class Management</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Class Engagement</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Time Management</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Giving Instructions</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Elicitation Techniques</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">Feedback and Error correction</Data></Cell>';
+}
+echo '</Row>';
+
+$sttOnboardDetail = 0;
+foreach ($onboardFirstMonthItems as $obj) {
+    $sttOnboardDetail++;
+    $teacherName = !empty($aryUser[$obj->teacher_login]) ? $aryUser[$obj->teacher_login] : $obj->teacher_name;
+    $teacherCode = !empty($aryCode[$obj->teacher_login]) ? $aryCode[$obj->teacher_login] : '';
+    $campusName = !empty($aryCampus[$obj->campus_id]) ? $aryCampus[$obj->campus_id] : '';
+    $teacherRole = isset($type_of_teaching_contract_list[$obj->teacher_role]) ? $type_of_teaching_contract_list[$obj->teacher_role] : '';
+    $observerRole = isset($obj->observer_role) ? $obj->observer_role : '';
+    $levelOfClass = isset($obj->syllabus_name) ? $obj->syllabus_name : '';
+    $regionName = isset($obj->region_name) ? $obj->region_name : '';
+    $onboardDate = isset($obj->onboard_date) ? $obj->onboard_date : '';
+    $monthObserved = '';
+    $teacherConfirmation = '';
+
+    if (!empty($obj->date_observed)) {
+        $date = DateTime::createFromFormat('d/m/Y H:i', $obj->date_observed);
+        if (!$date) {
+            $date = DateTime::createFromFormat('d/m/Y', $obj->date_observed);
+        }
+        if ($date) {
+            $monthObserved = $date->format('m/Y');
+        }
+    }
+
+    if (isset($obj->teacher_feedback_status)) {
+        if ($obj->teacher_feedback_status == 1) {
+            $teacherConfirmation = 'Approved';
+        } elseif ($obj->teacher_feedback_status == 2) {
+            $teacherConfirmation = 'Rejected';
+        } elseif ($obj->teacher_feedback_status == 3) {
+            $teacherConfirmation = 'Waiting';
+        }
+    }
+
+    echo '<Row>';
+    echo '<Cell><Data ss:Type="Number">' . $sttOnboardDetail . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherRole) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($onboardDate) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->teacher_login) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherCode) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->observer_name) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($observerRole) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->group_name) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($levelOfClass) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($regionName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($campusName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->date_observed) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($monthObserved) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherConfirmation) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->actual_score . '/' . (isset($obj->total_score) && $obj->total_score !== '' ? $obj->total_score : '20')) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->ranking) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
+
+    if ($isPhonicReport) {
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->technology_and_resources) ? $obj->technology_and_resources : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->teaching_methodology) ? $obj->teaching_methodology : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->communication_and_instructions) ? $obj->communication_and_instructions : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->student_engagement) ? $obj->student_engagement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->lesson_goal_achievement) ? $obj->lesson_goal_achievement : '') . '</Data></Cell>';
+    } else {
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_preparation_and_readiness) ? $obj->class_preparation_and_readiness : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->language_proficiency) ? $obj->language_proficiency : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->lesson_aim_achievement) ? $obj->lesson_aim_achievement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_engagement) ? $obj->class_engagement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->giving_instruction) ? $obj->giving_instruction : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
+    }
+
+    echo '</Row>';
+}
 $distinctTeachers = array();
 foreach ($ds as $item) {
     if (!empty($item->teacher_login)) {
@@ -618,11 +765,31 @@ $criteriaConfig = $isPhonicReport
         array('label' => 'Feedback and error correction', 'field' => 'feedback_and_error_correction'),
     );
 
+$eligibleCriteriaTeachers = array();
+foreach ($ds as $item) {
+    $teacherLogin = isset($item->teacher_login) ? trim((string)$item->teacher_login) : '';
+    if ($teacherLogin === '') {
+        continue;
+    }
+
+    $hasAllCriteria = true;
+    foreach ($criteriaConfig as $criterion) {
+        $criteriaValue = isset($item->{$criterion['field']}) ? trim((string)$item->{$criterion['field']}) : '';
+        if ($criteriaValue === '') {
+            $hasAllCriteria = false;
+            break;
+        }
+    }
+
+    if ($hasAllCriteria) {
+        $eligibleCriteriaTeachers[$teacherLogin] = true;
+    }
+}
+$totalCriteriaTeachersObserved = count($eligibleCriteriaTeachers);
+
 $criteriaReport = array();
 foreach ($criteriaConfig as $criterion) {
-    $onePointTeachers = array();
-    $zeroPointTeachers = array();
-    $lowScoreTeachers = array();
+    $latestLowScoreByTeacher = array();
 
     foreach ($ds as $item) {
         $teacherLogin = isset($item->teacher_login) ? trim((string)$item->teacher_login) : '';
@@ -633,29 +800,45 @@ foreach ($criteriaConfig as $criterion) {
         }
 
         $score = (float)$rawValue;
-
-        if ($score == 1) {
-            $onePointTeachers[$teacherLogin] = true;
+        if ($score >= 2) {
+            continue;
         }
 
-        if ($score == 0) {
-            $zeroPointTeachers[$teacherLogin] = true;
-        }
+        $dateObserved = isset($item->date_observed) ? $parseQualityDate($item->date_observed) : null;
+        $dateObservedTimestamp = $dateObserved ? $dateObserved->getTimestamp() : 0;
+        $itemId = isset($item->id) && is_numeric($item->id) ? (int)$item->id : 0;
 
-        if ($score < 2) {
-            $lowScoreTeachers[$teacherLogin] = true;
+        if (!isset($latestLowScoreByTeacher[$teacherLogin])
+            || $dateObservedTimestamp > $latestLowScoreByTeacher[$teacherLogin]['timestamp']
+            || ($dateObservedTimestamp == $latestLowScoreByTeacher[$teacherLogin]['timestamp'] && $itemId > $latestLowScoreByTeacher[$teacherLogin]['id'])
+        ) {
+            $latestLowScoreByTeacher[$teacherLogin] = array(
+                'score' => $score,
+                'timestamp' => $dateObservedTimestamp,
+                'id' => $itemId,
+            );
         }
     }
 
-    $lowScoreTeacherCount = count($lowScoreTeachers);
-    $rate = $totalTeachersObserved > 0
-        ? ($lowScoreTeacherCount / $totalTeachersObserved) * 100
+    $onePointTeachers = 0;
+    $zeroPointTeachers = 0;
+    foreach ($latestLowScoreByTeacher as $teacherLowScore) {
+        if ($teacherLowScore['score'] == 1) {
+            $onePointTeachers++;
+        } elseif ($teacherLowScore['score'] == 0) {
+            $zeroPointTeachers++;
+        }
+    }
+
+    $lowScoreTeacherCount = count($latestLowScoreByTeacher);
+    $rate = $totalCriteriaTeachersObserved > 0
+        ? ($lowScoreTeacherCount / $totalCriteriaTeachersObserved) * 100
         : 0;
 
     $criteriaReport[] = array(
         'criteria' => $criterion['label'],
-        'one_point_teachers' => count($onePointTeachers),
-        'zero_point_teachers' => count($zeroPointTeachers),
+        'one_point_teachers' => $onePointTeachers,
+        'zero_point_teachers' => $zeroPointTeachers,
         'low_score_teacher_count' => $lowScoreTeacherCount,
         'rate' => $rate,
     );
@@ -670,7 +853,6 @@ usort($criteriaReport, function ($a, $b) {
     }
     return ($a['low_score_teacher_count'] < $b['low_score_teacher_count']) ? 1 : -1;
 });
-
 echo '</Table></Worksheet>';
 echo '<Worksheet ss:Name="' . htmlspecialchars($criteriaSheetName) . '"><Table>';
 echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="HeaderStyle"><Data ss:Type="String">' . htmlspecialchars($criteriaSheetName) . '</Data></Cell></Row>';
@@ -703,6 +885,9 @@ echo <<<XML
  </Worksheet>
 </Workbook>
 XML;
+
+
+
 
 
 
