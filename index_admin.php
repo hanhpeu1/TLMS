@@ -6,6 +6,7 @@ include "core/dbsys.inc";
 include "core/fu_auth.inc";
 include "resource.inc";
 include_once 'optimization/database_refine_cached_field.php';
+$title_index_admin_Manage_Region ='Manage Region';
 $aut = getAuthorised();
 if ($aut[0] == 3) {
     header("Location: index_student.php");
@@ -101,6 +102,11 @@ if ($aut[0] > 0) {
                                     <?php if (checkPermission("view_campus")) { ?>
                                         <li>
                                             <a href="campus/index.php"><?php echo $title_index_admin_Manage_Campus; ?></a>
+                                        </li>
+                                    <?php } ?>
+                                    <?php if (checkPermission("view_campus")) { ?>
+                                        <li>
+                                            <a href="region/index.php"><?php echo $title_index_admin_Manage_Region; ?></a>
                                         </li>
                                     <?php } ?>
                                     <?php if (checkPermission("user_view")) { ?>
