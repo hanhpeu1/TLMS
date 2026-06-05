@@ -10,6 +10,13 @@ echo "\xEF\xBB\xBF";
 
 $aut = getAuthorised();
 checkPermissionAndExit("group_view_list");
+
+// Export must always start from the first page. If user exports while standing on
+// page 2, 3, ... the current group_pageno would otherwise create a huge offset
+// because export uses a very large page size below.
+$_REQUEST['group_pageno'] = 1;
+$_POST['group_pageno'] = 1;
+
 observation_list::pageload(1000000);
 
 $isPhonicReport = (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic');
