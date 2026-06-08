@@ -6,6 +6,9 @@ header("Content-Disposition: attachment; filename=Observation_List.xls");
 header("Pragma: no-cache");
 header("Expires: 0");
 
+// Keep the source file UTF-8 without BOM; emit a single BOM for Excel output.
+echo "\xEF\xBB\xBF";
+
 $aut = getAuthorised();
 checkPermissionAndExit("group_view_list");
 
