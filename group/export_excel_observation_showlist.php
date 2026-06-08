@@ -1,16 +1,38 @@
 <?php
 include "observation.processor.php";
 
-header("Content-Type: application/vnd.ms-excel");
+// Export production data can be large. Prevent the XML response from being cut
+// before </Workbook>, which makes Excel report the file as corrupt.
+set_time_limit(0);
+ini_set('memory_limit', '1024M');
+ignore_user_abort(true);
+
+header("Content-Type: application/vnd.ms-excel; charset=UTF-8");
 header("Content-Disposition: attachment; filename=Observation_List.xls");
 header("Pragma: no-cache");
 header("Expires: 0");
 
-// Keep the source file UTF-8 without BOM; emit a single BOM for Excel output.
-echo "\xEF\xBB\xBF";
+// Keep the source file UTF-8 without BOM. Do not output anything before XML.
 
 $aut = getAuthorised();
 checkPermissionAndExit("group_view_list");
+
+function xmlSafe($value) {
+    $value = (string)$value;
+
+    if ($value === '') {
+        return '';
+    }
+
+    if (function_exists('mb_convert_encoding')) {
+        $value = mb_convert_encoding($value, 'UTF-8', 'UTF-8');
+    }
+
+    // XML Spreadsheet is XML 1.0; remove characters Excel/XML cannot parse.
+    $value = preg_replace('/[^\x09\x0A\x0D\x20-\x7E\x{80}-\x{D7FF}\x{E000}-\x{FFFD}]/u', '', $value);
+
+    return htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8');
+}
 
 // Export must always start from the first page. If user exports while standing on
 // page 2, 3, ... the current group_pageno would otherwise create a huge offset
@@ -176,47 +198,47 @@ for ($i = 0, $n = count($ds); $i < $n; $i++) {
 
     echo '<Row>';
     echo '<Cell><Data ss:Type="Number">' . $stt . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherRole) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($onboardDate) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->teacher_login) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherCode) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->observer_name) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($observerRole) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->group_name) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($levelOfClass) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($regionName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($campusName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->date_observed) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($monthObserved) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherConfirmation) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->actual_score . '/' . (isset($obj->total_score) && $obj->total_score !== '' ? $obj->total_score : '20')) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->ranking) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherRole) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($onboardDate) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->teacher_login) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherCode) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->observer_name) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($observerRole) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->group_name) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($levelOfClass) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($regionName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($campusName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->date_observed) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($monthObserved) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherConfirmation) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->actual_score . '/' . (isset($obj->total_score) && $obj->total_score !== '' ? $obj->total_score : '20')) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->ranking) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
 
     if ($isPhonicReport) {
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->technology_and_resources) ? $obj->technology_and_resources : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->teaching_methodology) ? $obj->teaching_methodology : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->communication_and_instructions) ? $obj->communication_and_instructions : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->student_engagement) ? $obj->student_engagement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->lesson_goal_achievement) ? $obj->lesson_goal_achievement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->technology_and_resources) ? $obj->technology_and_resources : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->teaching_methodology) ? $obj->teaching_methodology : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->communication_and_instructions) ? $obj->communication_and_instructions : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->student_engagement) ? $obj->student_engagement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->lesson_goal_achievement) ? $obj->lesson_goal_achievement : '') . '</Data></Cell>';
     } else {
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_preparation_and_readiness) ? $obj->class_preparation_and_readiness : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->language_proficiency) ? $obj->language_proficiency : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->lesson_aim_achievement) ? $obj->lesson_aim_achievement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_engagement) ? $obj->class_engagement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->giving_instruction) ? $obj->giving_instruction : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_preparation_and_readiness) ? $obj->class_preparation_and_readiness : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->language_proficiency) ? $obj->language_proficiency : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->lesson_aim_achievement) ? $obj->lesson_aim_achievement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_engagement) ? $obj->class_engagement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->giving_instruction) ? $obj->giving_instruction : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
     }
 
     echo '</Row>';
@@ -310,16 +332,16 @@ foreach ($campus_report as $obj) {
     $stt++;
     echo '<Row>';
     echo '<Cell><Data ss:Type="Number">' . $stt . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['region_name']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(date('d/m/Y')) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['campus']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(count($obj['teachers_observed'])) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['number_of_observation_reports']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(count($obj['teachers_by_campus'])) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(count($obj['teachers_by_tlqm'])) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['approve']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['waiting']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['reject']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj['region_name']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe(date('d/m/Y')) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj['campus']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe(count($obj['teachers_observed'])) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj['number_of_observation_reports']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe(count($obj['teachers_by_campus'])) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe(count($obj['teachers_by_tlqm'])) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj['approve']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj['waiting']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj['reject']) . '</Data></Cell>';
     echo '</Row>';
 }
 
@@ -338,7 +360,7 @@ echo <<<XML
         <Data ss:Type="String">Ngày xuất: 
 XML;
 
-echo htmlspecialchars(date('d/m/Y'));
+echo xmlSafe(date('d/m/Y'));
 
 echo <<<XML
         </Data>
@@ -510,7 +532,7 @@ foreach ($ds as $item) {
 $totalTeachersObserved = count($distinctQualityTeachers);
 
 echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">TỔNG GIÁO VIÊN</Data></Cell></Row>';
-echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="Number">' . htmlspecialchars($totalTeachersObserved) . '</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="Number">' . xmlSafe($totalTeachersObserved) . '</Data></Cell></Row>';
 echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">(trong khoảng thời gian lọc bao gồm cả onboard trong 60 ngày đầu tiên và còn lại)</Data></Cell></Row>';
 echo '<Row></Row>';
 
@@ -543,22 +565,22 @@ foreach ($region_list as $regionObj) {
     $normalTotals['tong'] += $obj['tong'];
 
     echo '<Row>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['region_name']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['xuat_sac']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['gioi']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['trung_binh']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['kem']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['tong']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj['region_name']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['xuat_sac']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['gioi']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['trung_binh']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['kem']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['tong']) . '</Data></Cell>';
     echo '</Row>';
 }
 
 echo '<Row ss:StyleID="PlainHeaderStyle">';
 echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['xuat_sac']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['gioi']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['trung_binh']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['kem']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($normalTotals['tong']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['xuat_sac']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['gioi']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['trung_binh']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['kem']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['tong']) . '</Data></Cell>';
 echo '</Row>';
 echo '<Row></Row>';
 
@@ -591,22 +613,22 @@ foreach ($region_list as $regionObj) {
     $onboardTotals['tong'] += $obj['tong'];
 
     echo '<Row>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj['region_name']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['xuat_sac']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['gioi']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['trung_binh']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['kem']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($obj['tong']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj['region_name']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['xuat_sac']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['gioi']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['trung_binh']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['kem']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($obj['tong']) . '</Data></Cell>';
     echo '</Row>';
 }
 
 echo '<Row ss:StyleID="PlainHeaderStyle">';
 echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['xuat_sac']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['gioi']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['trung_binh']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['kem']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($onboardTotals['tong']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['xuat_sac']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['gioi']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['trung_binh']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['kem']) . '</Data></Cell>';
+echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['tong']) . '</Data></Cell>';
 echo '</Row>';
 
 
@@ -694,47 +716,47 @@ foreach ($onboardFirstMonthItems as $obj) {
 
     echo '<Row>';
     echo '<Cell><Data ss:Type="Number">' . $sttOnboardDetail . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherRole) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($onboardDate) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->teacher_login) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherCode) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->observer_name) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($observerRole) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->group_name) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($levelOfClass) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($regionName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($campusName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->date_observed) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($monthObserved) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($teacherConfirmation) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->actual_score . '/' . (isset($obj->total_score) && $obj->total_score !== '' ? $obj->total_score : '20')) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($obj->ranking) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherRole) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($onboardDate) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->teacher_login) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherCode) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->observer_name) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($observerRole) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->group_name) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($levelOfClass) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($regionName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($campusName) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->date_observed) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($monthObserved) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherConfirmation) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->actual_score . '/' . (isset($obj->total_score) && $obj->total_score !== '' ? $obj->total_score : '20')) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->ranking) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
 
     if ($isPhonicReport) {
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->technology_and_resources) ? $obj->technology_and_resources : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->teaching_methodology) ? $obj->teaching_methodology : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->communication_and_instructions) ? $obj->communication_and_instructions : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->student_engagement) ? $obj->student_engagement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->lesson_goal_achievement) ? $obj->lesson_goal_achievement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->technology_and_resources) ? $obj->technology_and_resources : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->teaching_methodology) ? $obj->teaching_methodology : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->communication_and_instructions) ? $obj->communication_and_instructions : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->student_engagement) ? $obj->student_engagement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->lesson_goal_achievement) ? $obj->lesson_goal_achievement : '') . '</Data></Cell>';
     } else {
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_preparation_and_readiness) ? $obj->class_preparation_and_readiness : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->language_proficiency) ? $obj->language_proficiency : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->lesson_aim_achievement) ? $obj->lesson_aim_achievement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->class_engagement) ? $obj->class_engagement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->giving_instruction) ? $obj->giving_instruction : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . htmlspecialchars(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_preparation_and_readiness) ? $obj->class_preparation_and_readiness : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->language_proficiency) ? $obj->language_proficiency : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->lesson_aim_achievement) ? $obj->lesson_aim_achievement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_engagement) ? $obj->class_engagement : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->giving_instruction) ? $obj->giving_instruction : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
+        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
     }
 
     echo '</Row>';
@@ -862,9 +884,9 @@ usort($criteriaReport, function ($a, $b) {
     return ($a['low_score_teacher_count'] < $b['low_score_teacher_count']) ? 1 : -1;
 });
 echo '</Table></Worksheet>';
-echo '<Worksheet ss:Name="' . htmlspecialchars($criteriaSheetName) . '"><Table>';
-echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="HeaderStyle"><Data ss:Type="String">' . htmlspecialchars($criteriaSheetName) . '</Data></Cell></Row>';
-echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . htmlspecialchars(date('d/m/Y')) . '</Data></Cell></Row>';
+echo '<Worksheet ss:Name="' . xmlSafe($criteriaSheetName) . '"><Table>';
+echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="HeaderStyle"><Data ss:Type="String">' . xmlSafe($criteriaSheetName) . '</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . xmlSafe(date('d/m/Y')) . '</Data></Cell></Row>';
 echo '<Row ss:StyleID="HeaderStyle">';
 echo '<Cell><Data ss:Type="String">Rank</Data></Cell>';
 echo '<Cell><Data ss:Type="String">Criteria</Data></Cell>';
@@ -877,10 +899,10 @@ $rank = 1;
 foreach ($criteriaReport as $row) {
     echo '<Row>';
     echo '<Cell><Data ss:Type="Number">' . $rank . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars($row['criteria']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($row['one_point_teachers']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="Number">' . htmlspecialchars($row['zero_point_teachers']) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . htmlspecialchars(number_format($row['rate'], 2) . '%') . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe($row['criteria']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($row['one_point_teachers']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="Number">' . xmlSafe($row['zero_point_teachers']) . '</Data></Cell>';
+    echo '<Cell><Data ss:Type="String">' . xmlSafe(number_format($row['rate'], 2) . '%') . '</Data></Cell>';
     echo '</Row>';
     $rank++;
 }
@@ -893,6 +915,8 @@ echo <<<XML
  </Worksheet>
 </Workbook>
 XML;
+
+exit;
 
 
 
