@@ -1,12 +1,10 @@
-﻿<?php
+<?php
 include "observation.processor.php";
 
 header("Content-Type: application/vnd.ms-excel");
 header("Content-Disposition: attachment; filename=Observation_List.xls");
 header("Pragma: no-cache");
 header("Expires: 0");
-
-echo "\xEF\xBB\xBF";
 
 $aut = getAuthorised();
 checkPermissionAndExit("group_view_list");
