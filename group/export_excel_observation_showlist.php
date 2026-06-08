@@ -1,20 +1,35 @@
 <?php
-ob_start(); // Start output buffering to catch any unexpected output
-include "observation.processor.php";
+// Start output buffering to catch any accidental output
+if (ob_get_level() == 0) {
+    ob_start();
+}
+
+// Initialize critical variables before includes
+$ds = array();
+$region_list = array();
+$database = null;
+$total_number = 0;
+
+// Suppress PHP errors from being output to the response
+error_reporting(E_ALL);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 // Export production data can be large. Prevent the XML response from being cut
 // before </Workbook>, which makes Excel report the file as corrupt.
 set_time_limit(0);
 ini_set('memory_limit', '1024M');
 ignore_user_abort(true);
-ob_clean(); // Clear any buffered output before XML
+
+include "observation.processor.php";
+
+// Clean any accidental output from includes before sending headers
+ob_end_clean();
 
 header("Content-Type: application/vnd.ms-excel; charset=UTF-8");
 header("Content-Disposition: attachment; filename=Observation_List.xls");
 header("Pragma: no-cache");
 header("Expires: 0");
-
-// Keep the source file UTF-8 without BOM. Do not output anything before XML.
 
 $aut = getAuthorised();
 checkPermissionAndExit("group_view_list");
@@ -43,6 +58,18 @@ $_REQUEST['group_pageno'] = 1;
 $_POST['group_pageno'] = 1;
 
 observation_list::pageload(1000000);
+
+// Declare global variables to ensure access to data
+global $ds, $database, $region_list, $total_number, $objpagenav;
+
+// Validate that data was loaded
+if (!isset($ds) || !is_array($ds)) {
+    $ds = array();
+}
+
+if (!isset($region_list) || !is_array($region_list)) {
+    $region_list = array();
+}
 
 $isPhonicReport = (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic');
 
