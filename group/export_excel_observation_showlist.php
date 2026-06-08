@@ -1,4 +1,5 @@
 <?php
+ob_start(); // Start output buffering to catch any unexpected output
 include "observation.processor.php";
 
 // Export production data can be large. Prevent the XML response from being cut
@@ -6,6 +7,7 @@ include "observation.processor.php";
 set_time_limit(0);
 ini_set('memory_limit', '1024M');
 ignore_user_abort(true);
+ob_clean(); // Clear any buffered output before XML
 
 header("Content-Type: application/vnd.ms-excel; charset=UTF-8");
 header("Content-Disposition: attachment; filename=Observation_List.xls");
@@ -915,13 +917,7 @@ echo <<<XML
  </Worksheet>
 </Workbook>
 XML;
-
 exit;
-
-
-
-
-
 
 
 
