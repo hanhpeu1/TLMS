@@ -42,6 +42,12 @@ function ensureList($value) {
     return (is_array($value) || $value instanceof Traversable) ? $value : array();
 }
 
+function renderColumns($widths) {
+    foreach ($widths as $width) {
+        echo '<Column ss:AutoFitWidth="0" ss:Width="' . (float)$width . '"/>';
+    }
+}
+
 ob_start();
 
 // Export must always start from the first page. If user exports while standing on
@@ -128,6 +134,12 @@ echo <<<XML
  <Worksheet ss:Name="Observation List">
   <Table>
 XML;
+
+renderColumns(array(
+    35, 160, 170, 90, 170, 85, 150, 75, 175, 180,
+    95, 140, 100, 90, 100, 120, 80, 70, 85, 170,
+    170, 135, 150, 120, 120, 115, 125, 130, 130
+));
 
 echo '<Row ss:StyleID="HeaderStyle">';
 echo '<Cell><Data ss:Type="String">NO</Data></Cell>';
@@ -265,6 +277,13 @@ echo <<<XML
  </Worksheet>
  <Worksheet ss:Name="Summary Report">
   <Table>
+XML;
+
+renderColumns(array(
+    40, 100, 95, 150, 145, 145, 160, 150, 90, 90, 90
+));
+
+echo <<<XML
     <Row>
       <Cell ss:MergeAcross="10" ss:StyleID="HeaderStyle">
         <Data ss:Type="String">Report Summary</Data>
@@ -366,18 +385,22 @@ echo <<<XML
  </Worksheet>
  <Worksheet ss:Name="BC chất lượng giáo viên">
   <Table>
+XML;
+
+renderColumns(array(130, 105, 105, 120, 100, 90));
+
+echo <<<XML
     <Row>
       <Cell ss:MergeAcross="5" ss:StyleID="HeaderStyle">
-        <Data ss:Type="String">BC chất lượng giáo viên</Data>
+        <Data ss:Type="String">BC ch&#7845;t l&#432;&#7907;ng gi&#225;o vi&#234;n</Data>
       </Cell>
     </Row>
     <Row>
       <Cell ss:MergeAcross="5" ss:StyleID="DataCell">
-        <Data ss:Type="String">Ngày xuất: 
+        <Data ss:Type="String">Ng&#224;y xu&#7845;t: 
 XML;
 
 echo xmlSafe(date('d/m/Y'));
-
 echo <<<XML
         </Data>
       </Cell>
@@ -547,20 +570,19 @@ foreach ($ds as $item) {
 
 $totalTeachersObserved = count($distinctQualityTeachers);
 
-echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">TỔNG GIÁO VIÊN</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">T&#7892;NG GI&#193;O VI&#202;N</Data></Cell></Row>';
 echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="Number">' . xmlSafe($totalTeachersObserved) . '</Data></Cell></Row>';
-echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">(trong khoảng thời gian lọc bao gồm cả onboard trong 60 ngày đầu tiên và còn lại)</Data></Cell></Row>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">(trong kho&#7843;ng th&#7901;i gian l&#7885;c bao g&#7891;m c&#7843; onboard trong 60 ng&#224;y &#273;&#7847;u ti&#234;n v&#224; c&#242;n l&#7841;i)</Data></Cell></Row>';
 echo '<Row></Row>';
 
-echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Báo cáo dự giờ GV (không tính những dự giờ của GV mới onboard trong 60 ngày đầu tiên)</Data></Cell></Row>';
-echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">Đếm theo khoảng thời gian lựa chọn trên màn hình list</Data></Cell></Row>';
-echo '<Row ss:StyleID="PlainHeaderStyle">';
-echo '<Cell><Data ss:Type="String">Vùng</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Xuất sắc (5 sao)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Giỏi (4 sao)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Trung bình (3 sao)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Kém (&lt; 3 sao)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">B&#225;o c&#225;o d&#7921; gi&#7901; GV (kh&#244;ng t&#237;nh nh&#7919;ng d&#7921; gi&#7901; c&#7911;a GV m&#7899;i onboard trong 60 ng&#224;y &#273;&#7847;u ti&#234;n)</Data></Cell></Row>';
+echo '<Row>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">V&#249;ng</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Xu&#7845;t s&#7855;c (5 sao)</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Gi&#7887;i (4 sao)</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Trung b&#236;nh (3 sao)</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">K&#233;m (&lt; 3 sao)</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">T&#7893;ng</Data></Cell>';
 echo '</Row>';
 
 $normalTotals = array('xuat_sac' => 0, 'gioi' => 0, 'trung_binh' => 0, 'kem' => 0, 'tong' => 0);
@@ -590,25 +612,24 @@ foreach ($region_list as $regionObj) {
     echo '</Row>';
 }
 
-echo '<Row ss:StyleID="PlainHeaderStyle">';
-echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['xuat_sac']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['gioi']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['trung_binh']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['kem']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($normalTotals['tong']) . '</Data></Cell>';
+echo '<Row>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">T&#7893;ng</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($normalTotals['xuat_sac']) . '</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($normalTotals['gioi']) . '</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($normalTotals['trung_binh']) . '</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($normalTotals['kem']) . '</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($normalTotals['tong']) . '</Data></Cell>';
 echo '</Row>';
 echo '<Row></Row>';
 
-echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Giáo viên onboard trong 60 ngày đầu tiên</Data></Cell></Row>';
-echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="DataCell"><Data ss:Type="String">Đếm theo khoảng thời gian lựa chọn trên màn hình list</Data></Cell></Row>';
-echo '<Row ss:StyleID="PlainHeaderStyle">';
-echo '<Cell><Data ss:Type="String">Vùng</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Xuất sắc (5 sao)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Giỏi (4 sao)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Trung bình (3 sao)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Kém (&lt; 3 sao)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
+echo '<Row><Cell ss:MergeAcross="5" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Gi&#225;o vi&#234;n onboard trong 60 ng&#224;y &#273;&#7847;u ti&#234;n</Data></Cell></Row>';
+echo '<Row>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">V&#249;ng</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Xu&#7845;t s&#7855;c (5 sao)</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Gi&#7887;i (4 sao)</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Trung b&#236;nh (3 sao)</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">K&#233;m (&lt; 3 sao)</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">T&#7893;ng</Data></Cell>';
 echo '</Row>';
 
 $onboardTotals = array('xuat_sac' => 0, 'gioi' => 0, 'trung_binh' => 0, 'kem' => 0, 'tong' => 0);
@@ -638,145 +659,14 @@ foreach ($region_list as $regionObj) {
     echo '</Row>';
 }
 
-echo '<Row ss:StyleID="PlainHeaderStyle">';
-echo '<Cell><Data ss:Type="String">Tổng</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['xuat_sac']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['gioi']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['trung_binh']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['kem']) . '</Data></Cell>';
-echo '<Cell><Data ss:Type="Number">' . xmlSafe($onboardTotals['tong']) . '</Data></Cell>';
+echo '<Row>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">T&#7893;ng</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($onboardTotals['xuat_sac']) . '</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($onboardTotals['gioi']) . '</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($onboardTotals['trung_binh']) . '</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($onboardTotals['kem']) . '</Data></Cell>';
+echo '<Cell ss:StyleID="PlainHeaderStyle"><Data ss:Type="Number">' . xmlSafe($onboardTotals['tong']) . '</Data></Cell>';
 echo '</Row>';
-
-
-echo '<Row></Row>';
-echo '<Row><Cell ss:MergeAcross="28" ss:StyleID="PlainHeaderStyle"><Data ss:Type="String">Danh sách giáo viên onboard trong 60 ngày đầu tiên</Data></Cell></Row>';
-echo '<Row ss:StyleID="HeaderStyle">';
-echo '<Cell><Data ss:Type="String">NO</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Teacher Name</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Teacher Role</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Onboard date</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Teacher Email</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Teacher Code</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Observer</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Observer Role</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Class Name</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Level of class</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Region</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Campus</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Date Observed</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Month Observed</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Report Status</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Teacher\'s confirmation</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Actual Score</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Ranking</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Avg Ranking</Data></Cell>';
-
-if ($isPhonicReport) {
-    echo '<Cell><Data ss:Type="String">Professionalism</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Technology and Resources</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Class Management</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Teaching Methodology</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Communication and Instructions</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Elicitation Techniques</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Feedback and Error correction</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Student Engagement</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Time Management</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Lesson goal Achievement</Data></Cell>';
-} else {
-    echo '<Cell><Data ss:Type="String">Professional Demeanor and Attitude</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Class Preparation and Readiness</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Language Proficiency</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Lesson Aim Achievement</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Class Management</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Class Engagement</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Time Management</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Giving Instructions</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Elicitation Techniques</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">Feedback and Error correction</Data></Cell>';
-}
-echo '</Row>';
-
-$sttOnboardDetail = 0;
-foreach ($onboardFirstMonthItems as $obj) {
-    $sttOnboardDetail++;
-    $teacherName = !empty($aryUser[$obj->teacher_login]) ? $aryUser[$obj->teacher_login] : $obj->teacher_name;
-    $teacherCode = !empty($aryCode[$obj->teacher_login]) ? $aryCode[$obj->teacher_login] : '';
-    $campusName = !empty($aryCampus[$obj->campus_id]) ? $aryCampus[$obj->campus_id] : '';
-    $teacherRole = isset($type_of_teaching_contract_list[$obj->teacher_role]) ? $type_of_teaching_contract_list[$obj->teacher_role] : '';
-    $observerRole = isset($obj->observer_role) ? $obj->observer_role : '';
-    $levelOfClass = isset($obj->syllabus_name) ? $obj->syllabus_name : '';
-    $regionName = isset($obj->region_name) ? $obj->region_name : '';
-    $onboardDate = isset($obj->onboard_date) ? $obj->onboard_date : '';
-    $monthObserved = '';
-    $teacherConfirmation = '';
-
-    if (!empty($obj->date_observed)) {
-        $date = DateTime::createFromFormat('d/m/Y H:i', $obj->date_observed);
-        if (!$date) {
-            $date = DateTime::createFromFormat('d/m/Y', $obj->date_observed);
-        }
-        if ($date) {
-            $monthObserved = $date->format('m/Y');
-        }
-    }
-
-    if (isset($obj->teacher_feedback_status)) {
-        if ($obj->teacher_feedback_status == 1) {
-            $teacherConfirmation = 'Approved';
-        } elseif ($obj->teacher_feedback_status == 2) {
-            $teacherConfirmation = 'Rejected';
-        } elseif ($obj->teacher_feedback_status == 3) {
-            $teacherConfirmation = 'Waiting';
-        }
-    }
-
-    echo '<Row>';
-    echo '<Cell><Data ss:Type="Number">' . $sttOnboardDetail . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherRole) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($onboardDate) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->teacher_login) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherCode) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->observer_name) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($observerRole) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->group_name) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($levelOfClass) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($regionName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($campusName) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->date_observed) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($monthObserved) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->status == 1 ? 'Sent' : 'Save as draft') . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($teacherConfirmation) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->actual_score . '/' . (isset($obj->total_score) && $obj->total_score !== '' ? $obj->total_score : '20')) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe($obj->ranking) . '</Data></Cell>';
-    echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->avg_ranking) ? $obj->avg_ranking : '') . '</Data></Cell>';
-
-    if ($isPhonicReport) {
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->technology_and_resources) ? $obj->technology_and_resources : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->teaching_methodology) ? $obj->teaching_methodology : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->communication_and_instructions) ? $obj->communication_and_instructions : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->student_engagement) ? $obj->student_engagement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->lesson_goal_achievement) ? $obj->lesson_goal_achievement : '') . '</Data></Cell>';
-    } else {
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->professional_demeanor_and_attitude) ? $obj->professional_demeanor_and_attitude : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_preparation_and_readiness) ? $obj->class_preparation_and_readiness : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->language_proficiency) ? $obj->language_proficiency : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->lesson_aim_achievement) ? $obj->lesson_aim_achievement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_management) ? $obj->class_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->class_engagement) ? $obj->class_engagement : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->time_management) ? $obj->time_management : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->giving_instruction) ? $obj->giving_instruction : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->elicitation_techniques) ? $obj->elicitation_techniques : '') . '</Data></Cell>';
-        echo '<Cell><Data ss:Type="String">' . xmlSafe(isset($obj->feedback_and_error_correction) ? $obj->feedback_and_error_correction : '') . '</Data></Cell>';
-    }
-
-    echo '</Row>';
-}
 $distinctTeachers = array();
 foreach ($ds as $item) {
     if (!empty($item->teacher_login)) {
@@ -784,7 +674,9 @@ foreach ($ds as $item) {
     }
 }
 
-$criteriaSheetName = $isPhonicReport ? 'Báo cáo theo tiêu chí CK' : 'Báo cáo theo tiêu chí Other';
+$criteriaSheetName = $isPhonicReport
+    ? html_entity_decode('B&#225;o c&#225;o theo ti&#234;u ch&#237; CK', ENT_QUOTES, 'UTF-8')
+    : html_entity_decode('B&#225;o c&#225;o theo ti&#234;u ch&#237; Other', ENT_QUOTES, 'UTF-8');
 $criteriaConfig = $isPhonicReport
     ? array(
         array('label' => 'Professionalism', 'field' => 'professional_demeanor_and_attitude'),
@@ -901,14 +793,15 @@ usort($criteriaReport, function ($a, $b) {
 });
 echo '</Table></Worksheet>';
 echo '<Worksheet ss:Name="' . xmlSafe($criteriaSheetName) . '"><Table>';
+renderColumns(array(45, 240, 170, 170, 100));
 echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="HeaderStyle"><Data ss:Type="String">' . xmlSafe($criteriaSheetName) . '</Data></Cell></Row>';
-echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . xmlSafe(date('d/m/Y')) . '</Data></Cell></Row>';
-echo '<Row ss:StyleID="HeaderStyle">';
-echo '<Cell><Data ss:Type="String">Rank</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Criteria</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Low Score Teachers (1 point)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">Low Score Teachers (0 point)</Data></Cell>';
-echo '<Cell><Data ss:Type="String">% Rate</Data></Cell>';
+echo '<Row><Cell ss:MergeAcross="4" ss:StyleID="DataCell"><Data ss:Type="String">Ng&#224;y xu&#7845;t: ' . xmlSafe(date('d/m/Y')) . '</Data></Cell></Row>';
+echo '<Row>';
+echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Rank</Data></Cell>';
+echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Criteria</Data></Cell>';
+echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Low Score Teachers (1 point)</Data></Cell>';
+echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Low Score Teachers (0 point)</Data></Cell>';
+echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">% Rate</Data></Cell>';
 echo '</Row>';
 
 $rank = 1;
@@ -924,7 +817,6 @@ foreach ($criteriaReport as $row) {
 }
 
 echo '<Row>';
-echo '<Cell ss:MergeAcross="4" ss:StyleID="DataCell"><Data ss:Type="String">Note: Rank is sorted by number of distinct teachers with score &lt; 2 from high to low. % Rate = (number of distinct teachers with score &lt; 2 by criteria / total distinct teachers observed in the filtered list) * 100.</Data></Cell>';
 echo '</Row>';
 echo <<<XML
   </Table>
