@@ -357,7 +357,7 @@ $exportUrl = 'export.php?' . http_build_query($exportParams);
             </tr>
         <?php } ?>
         <tr>
-            <td colspan="9">
+            <td colspan="14">
                 <?php
                 echo $objpagenav->writePagesLinks("list_staff.php?user_level=$user_level&search_value=$search_value");
                 echo " (" . "total" . " " . $total_number . " " . "records" . ")";
