@@ -11550,8 +11550,8 @@ $report_type = isset($_GET['report_type']) ? $_GET['report_type'] : '';
 
 <div class="feedback_container form_add">
     <div class="mb-2">
-        <p><span style="color: red">* Note</span>: All teachers are required to approve or provide feedback on their observation report within 48 hours of it appearing on TLMS.
-            After this time, any report without a response will be automatically marked as “Approved” and the result cannot be changed.</p>
+        <p><span style="color: red">* </span>: Teachers must be held to a higher standard in order to show excellence. Observers must be less lenient and follow the guide objectively in order to produce an accurate score.</p>
+        <p><span style="color: red">* </span>: All teachers are required to approve or provide feedback on their observation report within 48 hours of it appearing on TLMS. After this time, any report without a response will be automatically marked as “Approved” and the result cannot be changed.</p>
     </div>
     <div class="d-flex" style="border-top: 1px solid #e9ecef; padding-top: 15px;">
         <div class="observer_feedback col-lg-6 p-2">
