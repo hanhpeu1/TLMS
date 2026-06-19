@@ -688,15 +688,15 @@ $ckWeakCriteriaTotals = $ckWeakCriteriaReport['totals'];
 $ckWeakCriteriaTotalRateByField = $ckWeakCriteriaReport['total_rate_by_field'];
 $ckWeakCriteriaTotalMaxRate = $ckWeakCriteriaReport['total_max_rate'];
 
-$selectedCampusName = ($selectedCampusId > 0 && isset($campusNameMap[$selectedCampusId])) ? $campusNameMap[$selectedCampusId] : 'Tat ca campus';
+$selectedCampusName = ($selectedCampusId > 0 && isset($campusNameMap[$selectedCampusId])) ? $campusNameMap[$selectedCampusId] : 'tất cả campus';
 
-$dateRangeLabel = 'Tat ca thoi gian';
+$dateRangeLabel = 'TẤT CẢ THỜI GIAN';
 if ($fromDateValue !== '' && $toDateValue !== '') {
-    $dateRangeLabel = 'Tu ' . $fromDateValue . ' den ' . $toDateValue;
+    $dateRangeLabel = 'Từ ' . $fromDateValue . ' đến ' . $toDateValue;
 } elseif ($fromDateValue !== '') {
-    $dateRangeLabel = 'Tu ngay ' . $fromDateValue;
+    $dateRangeLabel = 'Từ ngày ' . $fromDateValue;
 } elseif ($toDateValue !== '') {
-    $dateRangeLabel = 'Den ngay ' . $toDateValue;
+    $dateRangeLabel = 'Đến ngày ' . $toDateValue;
 }
 
 echo $msg;
@@ -961,15 +961,15 @@ echo $msg;
                         <td colspan="8">Kh&#244;ng c&#243; d&#7919; li&#7879;u theo observer trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
                     </tr>
                 <?php } ?>
-                <tr class="total-row">
-                    <td colspan="2" class="text-left">T&#7892;NG C&#7896;NG</td>
-                    <td><?php echo format_dashboard_number($observerObservedTeachersTotal); ?></td>
-                    <td><?php echo format_dashboard_number($observerSummaryTotals['total_observations']); ?></td>
-                    <td><?php echo format_dashboard_number($observerSummaryTotals['star5_count']); ?></td>
-                    <td><?php echo format_dashboard_number($observerSummaryTotals['star4_count']); ?></td>
-                    <td><?php echo format_dashboard_number($observerSummaryTotals['star3_count']); ?></td>
-                    <td><?php echo format_dashboard_number($observerSummaryTotals['star2_count']); ?></td>
-                </tr>
+<!--                <tr class="total-row">-->
+<!--                    <td colspan="2" class="text-left">T&#7892;NG C&#7896;NG</td>-->
+<!--                    <td>--><?php //echo format_dashboard_number($observerObservedTeachersTotal); ?><!--</td>-->
+<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['total_observations']); ?><!--</td>-->
+<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star5_count']); ?><!--</td>-->
+<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star4_count']); ?><!--</td>-->
+<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star3_count']); ?><!--</td>-->
+<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star2_count']); ?><!--</td>-->
+<!--                </tr>-->
             </table>
         </div>
         <div class="dashboard-table-wrap">

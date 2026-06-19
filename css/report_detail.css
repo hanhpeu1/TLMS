@@ -1,0 +1,80 @@
+.detail-page {
+    max-width: 1540px;
+    margin: 0 auto 32px;
+    padding: 0 12px 24px;
+}
+
+.detail-banner {
+    background: #8fd7de;
+    color: #0b2239;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    padding: 18px 16px;
+}
+
+.detail-banner--system {
+    background: #8fd7de;
+    color: #0b2239;
+}
+
+.detail-banner--probation {
+    background: #8fd7de;
+    color: #0b2239;
+}
+
+.detail-subtitle {
+    display: block;
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.detail-table--probation {
+    min-width: 1620px;
+}
+
+.detail-table td.region-cell,
+.detail-table td.campus-cell {
+    font-weight: 700;
+    vertical-align: top;
+}
+
+.detail-table td.campus-total-cell {
+    font-weight: 700;
+    background: #f7f9fc;
+}
+
+.detail-table td.campus-total-observer {
+    background: #f7f9fc;
+}
+
+.detail-filter-meta {
+    margin: 10px 0 14px;
+    color: #35506b;
+    font-size: 14px;
+}
+
+.detail-export-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: #2f75b5;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.detail-export-link:hover {
+    background: #245e91;
+    color: #fff;
+    text-decoration: none;
+}
+
+.form-control {
+    height: 42px;
+}

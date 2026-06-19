@@ -1,0 +1,870 @@
+<?php
+include "observation.processor.php";
+$menu_array = array("../index.php", "observation_showlist.php");
+$aut = getAuthorised();
+print_header(array($title_scots, $title_observation, _('Observer Detail Report')), 'sortable', $aut[1]);
+checkPermissionAndExit("group_view_list");
+function report_detail_display_text($value)
+{
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
+function report_detail_format_number($value)
+{
+    return number_format((float)$value, 0, ',', '.');
+}
+function report_detail_calculate_percent($value, $total)
+{
+    if ((float)$total <= 0) {
+        return 0;
+    }
+    return round((((float)$value / (float)$total) * 100), 2);
+}
+function report_detail_format_percent($value, $total)
+{
+    return number_format(report_detail_calculate_percent($value, $total), 2, ',', '.') . '%';
+}
+function report_detail_parse_date($value)
+{
+    $value = trim((string)$value);
+    if ($value === '') {
+        return null;
+    }
+    $formats = array('d/m/Y', 'Y-m-d');
+    foreach ($formats as $format) {
+        $date = DateTime::createFromFormat($format, $value);
+        if ($date instanceof DateTime && $date->format($format) === $value) {
+            $date->setTime(0, 0, 0);
+            return $date;
+        }
+    }
+    return null;
+}
+$fromDateObject = report_detail_parse_date(isset($_REQUEST['from_date']) ? $_REQUEST['from_date'] : '');
+$toDateObject = report_detail_parse_date(isset($_REQUEST['to_date']) ? $_REQUEST['to_date'] : '');
+if ($fromDateObject instanceof DateTime && $toDateObject instanceof DateTime && $fromDateObject > $toDateObject) {
+    $swapDate = $fromDateObject;
+    $fromDateObject = $toDateObject;
+    $toDateObject = $swapDate;
+}
+$fromDateValue = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('d/m/Y') : '';
+$toDateValue = ($toDateObject instanceof DateTime) ? $toDateObject->format('d/m/Y') : '';
+$fromDateSql = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('Y-m-d') : '';
+$toDateSql = ($toDateObject instanceof DateTime) ? $toDateObject->format('Y-m-d') : '';
+$selectedCampusId = isset($_REQUEST['campus_id']) ? (int)$_REQUEST['campus_id'] : 0;
+$selectedReportView = isset($_REQUEST['report_view']) ? trim((string)$_REQUEST['report_view']) : 'observer_detail';
+if (!in_array($selectedReportView, array('observer_detail', 'system_summary', 'probation_detail'))) {
+    $selectedReportView = 'observer_detail';
+}
+$probationReferenceDateObject = ($toDateObject instanceof DateTime)
+        ? clone $toDateObject
+        : new DateTime('now', new DateTimeZone('Asia/Ho_Chi_Minh'));
+$probationReferenceDateSql = $probationReferenceDateObject->format('Y-m-d');
+$userLogin = $_SESSION['UserName'];
+
+if ($checkPermissionConnectAllData) {
+    $sql = "SELECT a.id, a.campus_name FROM fu_campus a WHERE a.is_deleted < 1 ORDER BY a.campus_name ASC";
+    $dataCampusOfUser = $database->excute_query_return_array_list($sql);
+} else {
+    $sql = "SELECT a.id, a.campus_name
+            FROM fu_campus a
+            INNER JOIN fu_user_campus b ON a.id = b.campus_id
+            WHERE b.user_login = '$userLogin' AND a.is_deleted < 1
+            ORDER BY a.campus_name ASC";
+    $dataCampusOfUser = $database->excute_query_return_array_list($sql);
+}
+if (!is_array($dataCampusOfUser)) {
+    $dataCampusOfUser = array();
+}
+$campusNameMap = array();
+$allowedCampusIds = array();
+foreach ($dataCampusOfUser as $campus) {
+    $campusId = (int)$campus->id;
+    $campusNameMap[$campusId] = $campus->campus_name;
+    $allowedCampusIds[] = $campusId;
+}
+if (!$checkPermissionConnectAllData && $selectedCampusId > 0 && !in_array($selectedCampusId, $allowedCampusIds)) {
+    $selectedCampusId = 0;
+}
+$accessibleCampusIds = array();
+if ($selectedCampusId > 0) {
+    $accessibleCampusIds[] = $selectedCampusId;
+} elseif (!$checkPermissionConnectAllData) {
+    $accessibleCampusIds = $allowedCampusIds;
+}
+$observedDateExpression = "COALESCE(
+    STR_TO_DATE(SUBSTRING_INDEX(ot.date_observed, ' ', 1), '%d/%m/%Y'),
+    STR_TO_DATE(ot.date_observed, '%Y-%m-%d'),
+    STR_TO_DATE(ot.date_observed, '%Y-%m-%d %H:%i:%s')
+)";
+$onboardDateExpression = "COALESCE(
+    STR_TO_DATE(ot.onboard_date, '%Y-%m-%d'),
+    STR_TO_DATE(ot.onboard_date, '%Y-%m-%d %H:%i:%s'),
+    STR_TO_DATE(ot.onboard_date, '%d/%m/%Y')
+)";
+$detailWhere = array(
+    "ot.type_report IN ('default', 'phonic')",
+    "$observedDateExpression IS NOT NULL"
+);
+if ($fromDateSql !== '') {
+    $detailWhere[] = "$observedDateExpression >= '$fromDateSql'";
+}
+if ($toDateSql !== '') {
+    $detailWhere[] = "$observedDateExpression <= '$toDateSql'";
+}
+if ($selectedCampusId > 0) {
+    $detailWhere[] = "ot.campus_id = " . $selectedCampusId;
+} elseif (!$checkPermissionConnectAllData) {
+    if (!empty($accessibleCampusIds)) {
+        $detailWhere[] = "ot.campus_id IN (" . implode(',', $accessibleCampusIds) . ")";
+    } else {
+        $detailWhere[] = "1 = 0";
+    }
+}
+$detailSql = "SELECT
+                CASE
+                    WHEN ot.region_id IS NOT NULL
+                         AND ot.region_id <> ''
+                         AND ot.region_id <> 0 THEN ot.region_id
+                    WHEN fc.region_id IS NOT NULL
+                         AND fc.region_id <> 0 THEN fc.region_id
+                    ELSE 999999
+                END AS region_sort,
+                COALESCE(
+                    NULLIF(TRIM(ot.region_name), ''),
+                    NULLIF(TRIM(fr.region_name), ''),
+                    'Chua xac dinh'
+                ) AS region_name,
+                IFNULL(fc.id, 999999) AS campus_sort,
+                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chua xac dinh') AS campus_name,
+                COALESCE(
+                    NULLIF(TRIM(ot.observer_name), ''),
+                    NULLIF(TRIM(ot.observer_login), ''),
+                    'Chua xac dinh'
+                ) AS observer_name,
+                SUM(CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) < 13 THEN 1 ELSE 0 END) AS star2_count,
+                SUM(CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) >= 13 AND CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) < 16 THEN 1 ELSE 0 END) AS star3_count,
+                SUM(CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) >= 16 AND CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) < 19 THEN 1 ELSE 0 END) AS star4_count,
+                SUM(CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) >= 19 THEN 1 ELSE 0 END) AS star5_count,
+                COUNT(*) AS total_records
+             FROM observation_teacher ot
+             LEFT JOIN fu_campus fc ON ot.campus_id = fc.id
+             LEFT JOIN fu_region fr ON fc.region_id = fr.id AND fr.is_delete = 0
+             WHERE " . implode(' AND ', $detailWhere) . "
+             GROUP BY
+                CASE
+                    WHEN ot.region_id IS NOT NULL
+                         AND ot.region_id <> ''
+                         AND ot.region_id <> 0 THEN ot.region_id
+                    WHEN fc.region_id IS NOT NULL
+                         AND fc.region_id <> 0 THEN fc.region_id
+                    ELSE 999999
+                END,
+                COALESCE(
+                    NULLIF(TRIM(ot.region_name), ''),
+                    NULLIF(TRIM(fr.region_name), ''),
+                    'Chua xac dinh'
+                ),
+                IFNULL(fc.id, 999999),
+                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chua xac dinh'),
+                COALESCE(
+                    NULLIF(TRIM(ot.observer_name), ''),
+                    NULLIF(TRIM(ot.observer_login), ''),
+                    'Chua xac dinh'
+                )
+             ORDER BY
+                CAST(region_sort AS UNSIGNED) ASC,
+                campus_sort ASC,
+                observer_name ASC";
+$detailRows = $database->excute_query_return_array_list($detailSql);
+
+if (!is_array($detailRows)) {
+    $detailRows = array();
+}
+$reportData = array();
+$grandTotals = array(
+    'star2_count' => 0,
+    'star3_count' => 0,
+    'star4_count' => 0,
+    'star5_count' => 0,
+    'total_records' => 0,
+);
+foreach ($detailRows as $detailRow) {
+    $regionSort = isset($detailRow->region_sort) ? trim((string)$detailRow->region_sort) : '999999';
+    $regionName = isset($detailRow->region_name) ? trim((string)$detailRow->region_name) : 'Chua xac dinh';
+    $campusSort = isset($detailRow->campus_sort) ? (int)$detailRow->campus_sort : 999999;
+    $campusName = isset($detailRow->campus_name) ? trim((string)$detailRow->campus_name) : 'Chua xac dinh';
+    $observerName = isset($detailRow->observer_name) ? trim((string)$detailRow->observer_name) : 'Chua xac dinh';
+    $regionKey = $regionSort . '||' . $regionName;
+    $campusKey = $campusSort . '||' . $campusName;
+    if (!isset($reportData[$regionKey])) {
+        $reportData[$regionKey] = array(
+            'region_sort' => $regionSort,
+            'region_name' => $regionName,
+            'campuses' => array()
+        );
+    }
+    if (!isset($reportData[$regionKey]['campuses'][$campusKey])) {
+        $reportData[$regionKey]['campuses'][$campusKey] = array(
+            'campus_sort' => $campusSort,
+            'campus_name' => $campusName,
+            'observers' => array(),
+            'totals' => array(
+                'star2_count' => 0,
+                'star3_count' => 0,
+                'star4_count' => 0,
+                'star5_count' => 0,
+                'total_records' => 0,
+            ),
+        );
+    }
+    $star2Count = isset($detailRow->star2_count) ? (int)$detailRow->star2_count : 0;
+    $star3Count = isset($detailRow->star3_count) ? (int)$detailRow->star3_count : 0;
+    $star4Count = isset($detailRow->star4_count) ? (int)$detailRow->star4_count : 0;
+    $star5Count = isset($detailRow->star5_count) ? (int)$detailRow->star5_count : 0;
+    $totalRecords = isset($detailRow->total_records) ? (int)$detailRow->total_records : 0;
+    $reportData[$regionKey]['campuses'][$campusKey]['observers'][] = array(
+        'observer_name' => $observerName,
+        'star2_count' => $star2Count,
+        'star3_count' => $star3Count,
+        'star4_count' => $star4Count,
+        'star5_count' => $star5Count,
+        'total_records' => $totalRecords,
+    );
+    $reportData[$regionKey]['campuses'][$campusKey]['totals']['star2_count'] += $star2Count;
+    $reportData[$regionKey]['campuses'][$campusKey]['totals']['star3_count'] += $star3Count;
+    $reportData[$regionKey]['campuses'][$campusKey]['totals']['star4_count'] += $star4Count;
+    $reportData[$regionKey]['campuses'][$campusKey]['totals']['star5_count'] += $star5Count;
+    $reportData[$regionKey]['campuses'][$campusKey]['totals']['total_records'] += $totalRecords;
+    $grandTotals['star2_count'] += $star2Count;
+    $grandTotals['star3_count'] += $star3Count;
+    $grandTotals['star4_count'] += $star4Count;
+    $grandTotals['star5_count'] += $star5Count;
+    $grandTotals['total_records'] += $totalRecords;
+}
+usort($reportData, function ($left, $right) {
+    $leftSort = isset($left['region_sort']) ? (int)$left['region_sort'] : 999999;
+    $rightSort = isset($right['region_sort']) ? (int)$right['region_sort'] : 999999;
+    if ($leftSort === $rightSort) {
+        return strcmp($left['region_name'], $right['region_name']);
+    }
+    return ($leftSort < $rightSort) ? -1 : 1;
+});
+foreach ($reportData as $regionIndex => $regionItem) {
+    $campuses = array_values($regionItem['campuses']);
+    usort($campuses, function ($left, $right) {
+        $leftSort = isset($left['campus_sort']) ? (int)$left['campus_sort'] : 999999;
+        $rightSort = isset($right['campus_sort']) ? (int)$right['campus_sort'] : 999999;
+        if ($leftSort === $rightSort) {
+            return strcmp($left['campus_name'], $right['campus_name']);
+        }
+        return ($leftSort < $rightSort) ? -1 : 1;
+    });
+    $reportData[$regionIndex]['campuses'] = $campuses;
+}
+$selectedCampusName = ($selectedCampusId > 0 && isset($campusNameMap[$selectedCampusId])) ? $campusNameMap[$selectedCampusId] : ' Tất cả campus';
+$dateRangeLabel = ' Tất cả thời gian';
+if ($fromDateValue !== '' && $toDateValue !== '') {
+    $dateRangeLabel = 'Từ ' . $fromDateValue . ' đến ' . $toDateValue;
+} elseif ($fromDateValue !== '') {
+    $dateRangeLabel = 'Từ ngày ' . $fromDateValue;
+} elseif ($toDateValue !== '') {
+    $dateRangeLabel = 'Đến ngày ' . $toDateValue;
+}
+$systemSummaryData = array();
+foreach ($reportData as $regionItem) {
+    $systemRegionTotals = array(
+        'star2_count' => 0,
+        'star3_count' => 0,
+        'star4_count' => 0,
+        'star5_count' => 0,
+        'total_records' => 0,
+    );
+    $systemCampuses = array();
+    foreach ($regionItem['campuses'] as $campusItem) {
+        $campusTotals = $campusItem['totals'];
+        $systemCampuses[] = array(
+            'campus_name' => $campusItem['campus_name'],
+            'totals' => $campusTotals,
+        );
+        $systemRegionTotals['star2_count'] += isset($campusTotals['star2_count']) ? (int)$campusTotals['star2_count'] : 0;
+        $systemRegionTotals['star3_count'] += isset($campusTotals['star3_count']) ? (int)$campusTotals['star3_count'] : 0;
+        $systemRegionTotals['star4_count'] += isset($campusTotals['star4_count']) ? (int)$campusTotals['star4_count'] : 0;
+        $systemRegionTotals['star5_count'] += isset($campusTotals['star5_count']) ? (int)$campusTotals['star5_count'] : 0;
+        $systemRegionTotals['total_records'] += isset($campusTotals['total_records']) ? (int)$campusTotals['total_records'] : 0;
+    }
+    $systemSummaryData[] = array(
+        'region_name' => $regionItem['region_name'],
+        'campuses' => $systemCampuses,
+        'totals' => $systemRegionTotals,
+    );
+}
+$probationWhere = array(
+    "$observedDateExpression IS NOT NULL",
+    "$onboardDateExpression IS NOT NULL",
+    "DATEDIFF('$probationReferenceDateSql', $onboardDateExpression) >= 0",
+    "DATEDIFF('$probationReferenceDateSql', $onboardDateExpression) <= 60"
+);
+if ($fromDateSql !== '') {
+    $probationWhere[] = "$observedDateExpression >= '$fromDateSql'";
+}
+if ($toDateSql !== '') {
+    $probationWhere[] = "$observedDateExpression <= '$toDateSql'";
+}
+if ($selectedCampusId > 0) {
+    $probationWhere[] = "ot.campus_id = " . $selectedCampusId;
+} elseif (!$checkPermissionConnectAllData) {
+    if (!empty($accessibleCampusIds)) {
+        $probationWhere[] = "ot.campus_id IN (" . implode(',', $accessibleCampusIds) . ")";
+    } else {
+        $probationWhere[] = "1 = 0";
+    }
+}
+$probationDetailSql = "SELECT
+                ot.id,
+                TRIM(IFNULL(ot.teacher_login, '')) AS teacher_login,
+                $observedDateExpression AS observed_date_sort,
+                CASE
+                    WHEN ot.region_id IS NOT NULL
+                         AND ot.region_id <> ''
+                         AND ot.region_id <> 0 THEN ot.region_id
+                    WHEN fc.region_id IS NOT NULL
+                         AND fc.region_id <> 0 THEN fc.region_id
+                    ELSE 999999
+                END AS region_sort,
+                COALESCE(
+                    NULLIF(TRIM(ot.region_name), ''),
+                    NULLIF(TRIM(fr.region_name), ''),
+                    'Chua xac dinh'
+                ) AS region_name,
+                IFNULL(fc.id, 999999) AS campus_sort,
+                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chua xac dinh') AS campus_name,
+                COALESCE(NULLIF(TRIM(fu.ma_nguoi_dung), ''), '') AS teacher_code,
+                COALESCE(
+                    NULLIF(TRIM(CONCAT_WS(' ',
+                        NULLIF(TRIM(fu.user_surname), ''),
+                        NULLIF(TRIM(fu.user_middlename), ''),
+                        NULLIF(TRIM(fu.user_givenname), '')
+                    )), ''),
+                    NULLIF(TRIM(ot.teacher_name), ''),
+                    ''
+                ) AS teacher_name,
+                DATEDIFF('$probationReferenceDateSql', $onboardDateExpression) AS probation_days,
+                CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) < 13 THEN 1 ELSE 0 END AS star2_count,
+                CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) >= 13 AND CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) < 16 THEN 1 ELSE 0 END AS star3_count,
+                CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) >= 16 AND CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) < 19 THEN 1 ELSE 0 END AS star4_count,
+                CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) >= 19 THEN 1 ELSE 0 END AS star5_count,
+                1 AS total_records
+             FROM observation_teacher ot
+             LEFT JOIN fu_campus fc ON ot.campus_id = fc.id
+             LEFT JOIN fu_region fr ON fc.region_id = fr.id AND fr.is_delete = 0
+             LEFT JOIN fu_user fu
+                ON fu.user_login COLLATE utf8_unicode_ci = ot.teacher_login COLLATE utf8_unicode_ci
+             WHERE " . implode(' AND ', $probationWhere) . "
+             ORDER BY
+                TRIM(IFNULL(ot.teacher_login, '')) ASC,
+                $observedDateExpression DESC,
+                ot.id DESC";
+$probationDetailRows = $database->excute_query_return_array_list($probationDetailSql);
+if (!is_array($probationDetailRows)) {
+    $probationDetailRows = array();
+}
+$probationTeachersByCampus = array();
+foreach ($probationDetailRows as $probationDetailRow) {
+    $teacherLogin = isset($probationDetailRow->teacher_login) ? trim((string)$probationDetailRow->teacher_login) : '';
+    if ($teacherLogin === '') {
+        continue;
+    }
+    $campusSortKey = isset($probationDetailRow->campus_sort) ? (int)$probationDetailRow->campus_sort : 999999;
+    $probationTeacherKey = $teacherLogin . '||' . $campusSortKey;
+    if (!isset($probationTeachersByCampus[$probationTeacherKey])) {
+        $probationTeachersByCampus[$probationTeacherKey] = array(
+            'teacher_login' => $teacherLogin,
+            'region_sort' => isset($probationDetailRow->region_sort) ? trim((string)$probationDetailRow->region_sort) : '999999',
+            'region_name' => isset($probationDetailRow->region_name) ? trim((string)$probationDetailRow->region_name) : 'Chua xac dinh',
+            'campus_sort' => $campusSortKey,
+            'campus_name' => isset($probationDetailRow->campus_name) ? trim((string)$probationDetailRow->campus_name) : 'Chua xac dinh',
+            'teacher_code' => isset($probationDetailRow->teacher_code) ? trim((string)$probationDetailRow->teacher_code) : '',
+            'teacher_name' => isset($probationDetailRow->teacher_name) ? trim((string)$probationDetailRow->teacher_name) : '',
+            'probation_days' => isset($probationDetailRow->probation_days) ? (int)$probationDetailRow->probation_days : 0,
+            'star2_count' => 0,
+            'star3_count' => 0,
+            'star4_count' => 0,
+            'star5_count' => 0,
+            'total_records' => 0,
+        );
+    }
+    $probationTeachersByCampus[$probationTeacherKey]['star2_count'] += isset($probationDetailRow->star2_count) ? (int)$probationDetailRow->star2_count : 0;
+    $probationTeachersByCampus[$probationTeacherKey]['star3_count'] += isset($probationDetailRow->star3_count) ? (int)$probationDetailRow->star3_count : 0;
+    $probationTeachersByCampus[$probationTeacherKey]['star4_count'] += isset($probationDetailRow->star4_count) ? (int)$probationDetailRow->star4_count : 0;
+    $probationTeachersByCampus[$probationTeacherKey]['star5_count'] += isset($probationDetailRow->star5_count) ? (int)$probationDetailRow->star5_count : 0;
+    $probationTeachersByCampus[$probationTeacherKey]['total_records'] += isset($probationDetailRow->total_records) ? (int)$probationDetailRow->total_records : 0;
+}
+$probationTeacherRows = array_values($probationTeachersByCampus);
+usort($probationTeacherRows, function ($left, $right) {
+    $leftRegionSort = isset($left['region_sort']) ? (int)$left['region_sort'] : 999999;
+    $rightRegionSort = isset($right['region_sort']) ? (int)$right['region_sort'] : 999999;
+    if ($leftRegionSort !== $rightRegionSort) {
+        return ($leftRegionSort < $rightRegionSort) ? -1 : 1;
+    }
+    $leftCampusSort = isset($left['campus_sort']) ? (int)$left['campus_sort'] : 999999;
+    $rightCampusSort = isset($right['campus_sort']) ? (int)$right['campus_sort'] : 999999;
+    if ($leftCampusSort !== $rightCampusSort) {
+        return ($leftCampusSort < $rightCampusSort) ? -1 : 1;
+    }
+    $leftCode = isset($left['teacher_code']) ? trim((string)$left['teacher_code']) : '';
+    $rightCode = isset($right['teacher_code']) ? trim((string)$right['teacher_code']) : '';
+    if ($leftCode !== $rightCode) {
+        return strcmp($leftCode, $rightCode);
+    }
+    $leftName = isset($left['teacher_name']) ? trim((string)$left['teacher_name']) : '';
+    $rightName = isset($right['teacher_name']) ? trim((string)$right['teacher_name']) : '';
+    if ($leftName !== $rightName) {
+        return strcmp($leftName, $rightName);
+    }
+    return strcmp($left['teacher_login'], $right['teacher_login']);
+});
+$probationDisplayData = array();
+$probationGrandTotals = array(
+    'star2_count' => 0,
+    'star3_count' => 0,
+    'star4_count' => 0,
+    'star5_count' => 0,
+    'total_records' => 0,
+);
+foreach ($probationTeacherRows as $probationTeacherRow) {
+    $probationRegionKey = $probationTeacherRow['region_sort'] . '||' . $probationTeacherRow['region_name'];
+    if (!isset($probationDisplayData[$probationRegionKey])) {
+        $probationDisplayData[$probationRegionKey] = array(
+            'region_sort' => $probationTeacherRow['region_sort'],
+            'region_name' => $probationTeacherRow['region_name'],
+            'rows' => array(),
+            'totals' => array(
+                'star2_count' => 0,
+                'star3_count' => 0,
+                'star4_count' => 0,
+                'star5_count' => 0,
+                'total_records' => 0,
+            ),
+        );
+    }
+    $probationDisplayData[$probationRegionKey]['rows'][] = $probationTeacherRow;
+    $probationDisplayData[$probationRegionKey]['totals']['star2_count'] += isset($probationTeacherRow['star2_count']) ? (int)$probationTeacherRow['star2_count'] : 0;
+    $probationDisplayData[$probationRegionKey]['totals']['star3_count'] += isset($probationTeacherRow['star3_count']) ? (int)$probationTeacherRow['star3_count'] : 0;
+    $probationDisplayData[$probationRegionKey]['totals']['star4_count'] += isset($probationTeacherRow['star4_count']) ? (int)$probationTeacherRow['star4_count'] : 0;
+    $probationDisplayData[$probationRegionKey]['totals']['star5_count'] += isset($probationTeacherRow['star5_count']) ? (int)$probationTeacherRow['star5_count'] : 0;
+    $probationDisplayData[$probationRegionKey]['totals']['total_records'] += isset($probationTeacherRow['total_records']) ? (int)$probationTeacherRow['total_records'] : 0;
+    $probationGrandTotals['star2_count'] += isset($probationTeacherRow['star2_count']) ? (int)$probationTeacherRow['star2_count'] : 0;
+    $probationGrandTotals['star3_count'] += isset($probationTeacherRow['star3_count']) ? (int)$probationTeacherRow['star3_count'] : 0;
+    $probationGrandTotals['star4_count'] += isset($probationTeacherRow['star4_count']) ? (int)$probationTeacherRow['star4_count'] : 0;
+    $probationGrandTotals['star5_count'] += isset($probationTeacherRow['star5_count']) ? (int)$probationTeacherRow['star5_count'] : 0;
+    $probationGrandTotals['total_records'] += isset($probationTeacherRow['total_records']) ? (int)$probationTeacherRow['total_records'] : 0;
+}
+$probationDisplayData = array_values($probationDisplayData);
+usort($probationDisplayData, function ($left, $right) {
+    $leftSort = isset($left['region_sort']) ? (int)$left['region_sort'] : 999999;
+    $rightSort = isset($right['region_sort']) ? (int)$right['region_sort'] : 999999;
+    if ($leftSort === $rightSort) {
+        return strcmp($left['region_name'], $right['region_name']);
+    }
+    return ($leftSort < $rightSort) ? -1 : 1;
+});
+$detailExportParams = array();
+if ($selectedReportView !== '') {
+    $detailExportParams['report_view'] = $selectedReportView;
+}
+if ($selectedCampusId > 0) {
+    $detailExportParams['campus_id'] = $selectedCampusId;
+}
+if ($fromDateValue !== '') {
+    $detailExportParams['from_date'] = $fromDateValue;
+}
+if ($toDateValue !== '') {
+    $detailExportParams['to_date'] = $toDateValue;
+}
+$detailExportUrl = 'export_excel_report_detail.php';
+if (!empty($detailExportParams)) {
+    $detailExportUrl .= '?' . http_build_query($detailExportParams);
+}
+echo $msg;
+?>
+<script src="../js/jquery-1.12.4.js"></script>
+<link rel="stylesheet" href="../css/jquery-ui.min.css"/>
+<script src="../js/jquery-ui.min.js"></script>
+<link rel="stylesheet" href="../css/report_new_dashboard.css?v=20260613_1"/>
+<link rel="stylesheet" href="../css/report_detail.css?v=20260617_1"/>
+<script type="text/javascript">
+    $(function () {
+        $("#from_date, #to_date").datepicker({
+            dateFormat: "dd/mm/yy",
+            changeMonth: true,
+            changeYear: true,
+            yearRange: "2010:2050"
+        });
+    });
+</script>
+<center>
+    <div class="title-title">
+        <div class="icon">
+            <ul>
+                <li>
+                    <svg class="svg-inline--fa fa-star fa-w-18" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                        <path fill="currentColor" d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
+                    </svg>
+                </li>
+                <li>
+                    <svg class="svg-inline--fa fa-star fa-w-18" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                        <path fill="currentColor" d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
+                    </svg>
+                </li>
+                <li class="li-center">
+                    <svg class="svg-inline--fa fa-star fa-w-18" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                        <path fill="currentColor" d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
+                    </svg>
+                </li>
+                <li>
+                    <svg class="svg-inline--fa fa-star fa-w-18" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                        <path fill="currentColor" d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
+                    </svg>
+                </li>
+                <li>
+                    <svg class="svg-inline--fa fa-star fa-w-18" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                        <path fill="currentColor" d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path>
+                    </svg>
+                </li>
+            </ul>
+        </div>
+        <h2 class="title-primary">
+            <?php echo ($selectedReportView === 'system_summary')
+                ? 'BC D&#7920; GI&#7900; T&#7892;NG H&#7906;P C&#7842; H&#7878; TH&#7888;NG'
+                : (($selectedReportView === 'probation_detail')
+                    ? 'BC D&#7920; GI&#7900; GV TRONG TH&#7900;I GIAN TH&#7916; VI&#7878;C'
+                    : 'BC D&#7920; GI&#7900; THEO CHUY&#202;N VI&#202;N/ST'); ?>
+        </h2>
+    </div>
+    <div class="detail-page">
+        <form method="get" action="report_detail.php">
+            <div class="dashboard-filter">
+                <div class="dashboard-filter__item">
+                    <label for="report_view">Lo&#7841;i b&#225;o c&#225;o</label>
+                    <select class="form-select" name="report_view" id="report_view">
+                        <option value="observer_detail" <?php echo ($selectedReportView === 'observer_detail') ? 'selected="selected"' : ''; ?>>
+                            B&#225;o c&#225;o d&#7921; gi&#7901; theo chuy&#234;n vi&#234;n/ST
+                        </option>
+                        <option value="system_summary" <?php echo ($selectedReportView === 'system_summary') ? 'selected="selected"' : ''; ?>>
+                            BC d&#7921; gi&#7901; t&#7893;ng h&#7907;p c&#7843; h&#7879; th&#7889;ng
+                        </option>
+                        <option value="probation_detail" <?php echo ($selectedReportView === 'probation_detail') ? 'selected="selected"' : ''; ?>>
+                            BC d&#7921; gi&#7901; GV trong th&#7901;i gian th&#7917; vi&#7879;c
+                        </option>
+                    </select>
+                </div>
+                <div class="dashboard-filter__item">
+                    <label for="campus_id">Campus</label>
+                    <select class="form-select" name="campus_id" id="campus_id">
+                        <option value="0">T&#7845;t c&#7843; campus</option>
+                        <?php foreach ($dataCampusOfUser as $campus) { ?>
+                            <?php $campusId = (int)$campus->id; ?>
+                            <option value="<?php echo $campusId; ?>" <?php echo ($selectedCampusId === $campusId) ? 'selected="selected"' : ''; ?>>
+                                <?php echo report_detail_display_text($campus->campus_name); ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="dashboard-filter__item">
+                    <label for="from_date">Từ ngày</label>
+                    <input class="form-control" type="text" name="from_date" id="from_date" value="<?php echo report_detail_display_text($fromDateValue); ?>"/>
+                </div>
+                <div class="dashboard-filter__item">
+                    <label for="to_date">Đến ngày</label>
+                    <input class="form-control" type="text" name="to_date" id="to_date" value="<?php echo report_detail_display_text($toDateValue); ?>"/>
+                </div>
+                <div class="dashboard-filter__item dashboard-filter__item--button">
+                    <button class="dashboard-filter__button" type="submit">L&#7885;c d&#7919; li&#7879;u</button>
+                </div>
+                <div class="dashboard-filter__item dashboard-filter__item--button">
+                    <a class="detail-export-link" href="<?php echo report_detail_display_text($detailExportUrl); ?>">Xu&#7845;t Excel</a>
+                </div>
+            </div>
+        </form>
+        <div class="detail-filter-meta">
+            Campus: <strong><?php echo report_detail_display_text($selectedCampusName); ?></strong>
+            | Th&#7901;i gian: <strong><?php echo report_detail_display_text($dateRangeLabel); ?></strong>
+        </div>
+        <?php if ($selectedReportView === 'observer_detail') { ?>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table detail-table">
+                <tr>
+                    <th colspan="12" class="detail-banner">
+                        BC DỰ GIỜ THEO CHUYÊN VIÊN/ST
+                        <span class="detail-subtitle">(CK + chương trình cũ)</span>
+                    </th>
+                </tr>
+                <tr>
+                    <th class="metric-label">Region</th>
+                    <th class="metric-label">Campus</th>
+                    <th class="metric-label">Observer</th>
+                    <th class="metric-label">2*(&lt;13)</th>
+                    <th class="metric-label">%</th>
+                    <th class="metric-label">3*(13-15)</th>
+                    <th class="metric-label">%</th>
+                    <th class="metric-label">4*(16-18)</th>
+                    <th class="metric-label">%</th>
+                    <th class="metric-label">5*(&gt;=19)</th>
+                    <th class="metric-label">%</th>
+                    <th class="metric-label">T&#7893;ng SL b&#7843;n ghi</th>
+                </tr>
+                <?php if (!empty($reportData)) { ?>
+                    <?php foreach ($reportData as $regionItem) { ?>
+                        <?php
+                        $regionRowspan = 0;
+                        foreach ($regionItem['campuses'] as $campusItem) {
+                            $regionRowspan += count($campusItem['observers']) + 1;
+                        }
+                        $isFirstRegionRow = true;
+                        ?>
+                        <?php foreach ($regionItem['campuses'] as $campusItem) { ?>
+                            <?php
+                            $observerCount = count($campusItem['observers']);
+                            $isFirstCampusRow = true;
+                            ?>
+                            <?php foreach ($campusItem['observers'] as $observerItem) { ?>
+                                <tr>
+                                    <?php if ($isFirstRegionRow) { ?>
+                                        <td class="region-cell" rowspan="<?php echo $regionRowspan; ?>">
+                                            <?php echo report_detail_display_text($regionItem['region_name']); ?>
+                                        </td>
+                                        <?php $isFirstRegionRow = false; ?>
+                                    <?php } ?>
+                                    <?php if ($isFirstCampusRow) { ?>
+                                        <td class="campus-cell" rowspan="<?php echo $observerCount; ?>">
+                                            <?php echo report_detail_display_text($campusItem['campus_name']); ?>
+                                        </td>
+                                        <?php $isFirstCampusRow = false; ?>
+                                    <?php } ?>
+                                    <td class="text-left"><?php echo report_detail_display_text($observerItem['observer_name']); ?></td>
+                                    <td><?php echo report_detail_format_number($observerItem['star2_count']); ?></td>
+                                    <td><?php echo report_detail_format_percent($observerItem['star2_count'], $observerItem['total_records']); ?></td>
+                                    <td><?php echo report_detail_format_number($observerItem['star3_count']); ?></td>
+                                    <td><?php echo report_detail_format_percent($observerItem['star3_count'], $observerItem['total_records']); ?></td>
+                                    <td><?php echo report_detail_format_number($observerItem['star4_count']); ?></td>
+                                    <td><?php echo report_detail_format_percent($observerItem['star4_count'], $observerItem['total_records']); ?></td>
+                                    <td><?php echo report_detail_format_number($observerItem['star5_count']); ?></td>
+                                    <td><?php echo report_detail_format_percent($observerItem['star5_count'], $observerItem['total_records']); ?></td>
+                                    <td><?php echo report_detail_format_number($observerItem['total_records']); ?></td>
+                                </tr>
+                            <?php } ?>
+                            <tr>
+                                <td class="campus-total-cell"><?php echo report_detail_display_text($campusItem['campus_name'] . ' Total'); ?></td>
+                                <td class="campus-total-observer"></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_number($campusItem['totals']['star2_count']); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_percent($campusItem['totals']['star2_count'], $campusItem['totals']['total_records']); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_number($campusItem['totals']['star3_count']); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_percent($campusItem['totals']['star3_count'], $campusItem['totals']['total_records']); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_number($campusItem['totals']['star4_count']); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_percent($campusItem['totals']['star4_count'], $campusItem['totals']['total_records']); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_number($campusItem['totals']['star5_count']); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_percent($campusItem['totals']['star5_count'], $campusItem['totals']['total_records']); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_number($campusItem['totals']['total_records']); ?></td>
+                            </tr>
+                        <?php } ?>
+                    <?php } ?>
+                    <tr class="total-row">
+                        <td colspan="3" class="text-left">Grand Total</td>
+                        <td><?php echo report_detail_format_number($grandTotals['star2_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($grandTotals['star2_count'], $grandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($grandTotals['star3_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($grandTotals['star3_count'], $grandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($grandTotals['star4_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($grandTotals['star4_count'], $grandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($grandTotals['star5_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($grandTotals['star5_count'], $grandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($grandTotals['total_records']); ?></td>
+                    </tr>
+                <?php } else { ?>
+                    <tr class="empty-row">
+                        <td colspan="12">Kh&#244;ng c&#243; d&#7919; li&#7879;u theo chuy&#234;n vi&#234;n/ST trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
+                    </tr>
+                <?php } ?>
+            </table>
+        </div>
+        <?php } ?>
+        <?php if ($selectedReportView === 'system_summary') { ?>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table detail-table">
+                <tr>
+                    <th colspan="11" class="detail-banner detail-banner--system">
+                        BC D&#7920; GI&#7900; T&#7892;NG H&#7906;P C&#7842; H&#7878; TH&#7888;NG
+                        <span class="detail-subtitle">(CK + ch&#432;&#417;ng tr&#236;nh c&#361;)</span>
+                    </th>
+                </tr>
+                <tr>
+                    <th class="metric-label">Region</th>
+                    <th class="metric-label">Campus</th>
+                    <th class="metric-label">2*(&lt;13)</th>
+                    <th class="metric-label">%</th>
+                    <th class="metric-label">3*(13-15)</th>
+                    <th class="metric-label">%</th>
+                    <th class="metric-label">4*(16-18)</th>
+                    <th class="metric-label">%</th>
+                    <th class="metric-label">5*(&gt;=19)</th>
+                    <th class="metric-label">%</th>
+                    <th class="metric-label">T&#7893;ng SL b&#7843;n ghi</th>
+                </tr>
+                <?php if (!empty($systemSummaryData)) { ?>
+                    <?php foreach ($systemSummaryData as $systemRegionItem) { ?>
+                        <?php
+                        $systemCampusCount = count($systemRegionItem['campuses']);
+                        $isFirstSystemRegionRow = true;
+                        ?>
+                        <?php foreach ($systemRegionItem['campuses'] as $systemCampusItem) { ?>
+                            <?php $systemCampusTotals = $systemCampusItem['totals']; ?>
+                            <tr>
+                                <?php if ($isFirstSystemRegionRow) { ?>
+                                    <td class="region-cell" rowspan="<?php echo $systemCampusCount; ?>">
+                                        <?php echo report_detail_display_text($systemRegionItem['region_name']); ?>
+                                    </td>
+                                    <?php $isFirstSystemRegionRow = false; ?>
+                                <?php } ?>
+                                <td class="campus-cell text-left"><?php echo report_detail_display_text($systemCampusItem['campus_name']); ?></td>
+                                <td><?php echo report_detail_format_number($systemCampusTotals['star2_count']); ?></td>
+                                <td><?php echo report_detail_format_percent($systemCampusTotals['star2_count'], $systemCampusTotals['total_records']); ?></td>
+                                <td><?php echo report_detail_format_number($systemCampusTotals['star3_count']); ?></td>
+                                <td><?php echo report_detail_format_percent($systemCampusTotals['star3_count'], $systemCampusTotals['total_records']); ?></td>
+                                <td><?php echo report_detail_format_number($systemCampusTotals['star4_count']); ?></td>
+                                <td><?php echo report_detail_format_percent($systemCampusTotals['star4_count'], $systemCampusTotals['total_records']); ?></td>
+                                <td><?php echo report_detail_format_number($systemCampusTotals['star5_count']); ?></td>
+                                <td><?php echo report_detail_format_percent($systemCampusTotals['star5_count'], $systemCampusTotals['total_records']); ?></td>
+                                <td><?php echo report_detail_format_number($systemCampusTotals['total_records']); ?></td>
+                            </tr>
+                        <?php } ?>
+                        <tr>
+                            <td class="campus-total-cell"><?php echo report_detail_display_text($systemRegionItem['region_name'] . ' Total'); ?></td>
+                            <td class="campus-total-observer"></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($systemRegionItem['totals']['star2_count']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_percent($systemRegionItem['totals']['star2_count'], $systemRegionItem['totals']['total_records']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($systemRegionItem['totals']['star3_count']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_percent($systemRegionItem['totals']['star3_count'], $systemRegionItem['totals']['total_records']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($systemRegionItem['totals']['star4_count']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_percent($systemRegionItem['totals']['star4_count'], $systemRegionItem['totals']['total_records']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($systemRegionItem['totals']['star5_count']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_percent($systemRegionItem['totals']['star5_count'], $systemRegionItem['totals']['total_records']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($systemRegionItem['totals']['total_records']); ?></td>
+                        </tr>
+                    <?php } ?>
+                    <tr class="total-row">
+                        <td colspan="2" class="text-left">Grand Total</td>
+                        <td><?php echo report_detail_format_number($grandTotals['star2_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($grandTotals['star2_count'], $grandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($grandTotals['star3_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($grandTotals['star3_count'], $grandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($grandTotals['star4_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($grandTotals['star4_count'], $grandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($grandTotals['star5_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($grandTotals['star5_count'], $grandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($grandTotals['total_records']); ?></td>
+                    </tr>
+                <?php } else { ?>
+                    <tr class="empty-row">
+                        <td colspan="11">Kh&#244;ng c&#243; d&#7919; li&#7879;u t&#7893;ng h&#7907;p trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
+                    </tr>
+                <?php } ?>
+            </table>
+        </div>
+        <?php } ?>
+        <?php if ($selectedReportView === 'probation_detail') { ?>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table detail-table detail-table--probation">
+                <tr>
+                    <th colspan="14" class="detail-banner detail-banner--probation">
+                        BC D&#7920; GI&#7900; GV TRONG TH&#7900;I GIAN TH&#7916; VI&#7878;C
+                        <span class="detail-subtitle">C&#225;ch t&#237;nh: L&#7845;y theo s&#7889; l&#432;&#7907;ng b&#7843;n ghi</span>
+                        <span class="detail-subtitle">Th&#7901;i gian: Trong 2 th&#225;ng (60 ng&#224;y) t&#237;nh t&#7915; ng&#224;y on-board</span>
+                    </th>
+                </tr>
+                <tr>
+                    <th class="metric-label">Region</th>
+                    <th class="metric-label">Campus</th>
+                    <th class="metric-label">M&#227; GV</th>
+                    <th class="metric-label">T&#234;n GV</th>
+                    <th class="metric-label">S&#7889; ng&#224;y OB</th>
+                    <th class="metric-label">2*(&lt;13)</th>
+                    <th class="metric-label">%<br/>(CN/CW)</th>
+                    <th class="metric-label">3*(13-15)</th>
+                    <th class="metric-label">%<br/>(CQ/CW)</th>
+                    <th class="metric-label">4*(16-18)</th>
+                    <th class="metric-label">%<br/>(CS/CW)</th>
+                    <th class="metric-label">5*(&gt;=19)</th>
+                    <th class="metric-label">%<br/>(CU/CW)</th>
+                    <th class="metric-label">T&#7893;ng SL b&#7843;n ghi</th>
+                </tr>
+                <?php if (!empty($probationDisplayData)) { ?>
+                    <?php foreach ($probationDisplayData as $probationRegionItem) { ?>
+                        <?php
+                        $probationRegionRowCount = count($probationRegionItem['rows']);
+                        $isFirstProbationRegionRow = true;
+                        ?>
+                        <?php foreach ($probationRegionItem['rows'] as $probationTeacherRow) { ?>
+                            <tr>
+                                <?php if ($isFirstProbationRegionRow) { ?>
+                                    <td class="region-cell" rowspan="<?php echo $probationRegionRowCount; ?>">
+                                        <?php echo report_detail_display_text($probationRegionItem['region_name']); ?>
+                                    </td>
+                                    <?php $isFirstProbationRegionRow = false; ?>
+                                <?php } ?>
+                                <td class="campus-cell text-left"><?php echo report_detail_display_text($probationTeacherRow['campus_name']); ?></td>
+                                <td><?php echo report_detail_display_text($probationTeacherRow['teacher_code']); ?></td>
+                                <td class="text-left"><?php echo report_detail_display_text($probationTeacherRow['teacher_name']); ?></td>
+                                <td><?php echo report_detail_format_number($probationTeacherRow['probation_days']); ?></td>
+                                <td><?php echo report_detail_format_number($probationTeacherRow['star2_count']); ?></td>
+                                <td><?php echo report_detail_format_percent($probationTeacherRow['star2_count'], $probationTeacherRow['total_records']); ?></td>
+                                <td><?php echo report_detail_format_number($probationTeacherRow['star3_count']); ?></td>
+                                <td><?php echo report_detail_format_percent($probationTeacherRow['star3_count'], $probationTeacherRow['total_records']); ?></td>
+                                <td><?php echo report_detail_format_number($probationTeacherRow['star4_count']); ?></td>
+                                <td><?php echo report_detail_format_percent($probationTeacherRow['star4_count'], $probationTeacherRow['total_records']); ?></td>
+                                <td><?php echo report_detail_format_number($probationTeacherRow['star5_count']); ?></td>
+                                <td><?php echo report_detail_format_percent($probationTeacherRow['star5_count'], $probationTeacherRow['total_records']); ?></td>
+                                <td><?php echo report_detail_format_number($probationTeacherRow['total_records']); ?></td>
+                            </tr>
+                        <?php } ?>
+                        <tr>
+                            <td class="campus-total-cell"><?php echo report_detail_display_text($probationRegionItem['region_name'] . ' Total'); ?></td>
+                            <td class="campus-total-observer"></td>
+                            <td class="campus-total-observer"></td>
+                            <td class="campus-total-observer"></td>
+                            <td class="campus-total-observer"></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($probationRegionItem['totals']['star2_count']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_percent($probationRegionItem['totals']['star2_count'], $probationRegionItem['totals']['total_records']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($probationRegionItem['totals']['star3_count']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_percent($probationRegionItem['totals']['star3_count'], $probationRegionItem['totals']['total_records']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($probationRegionItem['totals']['star4_count']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_percent($probationRegionItem['totals']['star4_count'], $probationRegionItem['totals']['total_records']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($probationRegionItem['totals']['star5_count']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_percent($probationRegionItem['totals']['star5_count'], $probationRegionItem['totals']['total_records']); ?></td>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number($probationRegionItem['totals']['total_records']); ?></td>
+                        </tr>
+                    <?php } ?>
+                    <tr class="total-row">
+                        <td colspan="5" class="text-left">Grand Total</td>
+                        <td><?php echo report_detail_format_number($probationGrandTotals['star2_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($probationGrandTotals['star2_count'], $probationGrandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($probationGrandTotals['star3_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($probationGrandTotals['star3_count'], $probationGrandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($probationGrandTotals['star4_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($probationGrandTotals['star4_count'], $probationGrandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($probationGrandTotals['star5_count']); ?></td>
+                        <td><?php echo report_detail_format_percent($probationGrandTotals['star5_count'], $probationGrandTotals['total_records']); ?></td>
+                        <td><?php echo report_detail_format_number($probationGrandTotals['total_records']); ?></td>
+                    </tr>
+                <?php } else { ?>
+                    <tr class="empty-row">
+                        <td colspan="14">Kh&#244;ng c&#243; d&#7919; li&#7879;u probation trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
+                    </tr>
+                <?php } ?>
+            </table>
+        </div>
+        <?php } ?>
+    </div>
+</center>
+<?php
+print_footer();
+?>
