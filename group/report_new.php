@@ -704,7 +704,7 @@ echo $msg;
 <script src="../js/jquery-1.12.4.js"></script>
 <link rel="stylesheet" href="../css/jquery-ui.min.css"/>
 <script src="../js/jquery-ui.min.js"></script>
-<link rel="stylesheet" href="../css/report_new_dashboard.css?v=20260613_1"/>
+<link rel="stylesheet" href="../css/report_new_dashboard.css?v=20260620_1"/>
 
 <script type="text/javascript">
     function dosearch() {
@@ -805,7 +805,7 @@ echo $msg;
             </div>
         </form>
 
-        <div class="dashboard-table-wrap">
+        <div class="dashboard-table-wrap" style="border: 0.5px solid; border-color:#0a53be">
             <table class="dashboard-table">
                 <tr class="heading-primary">
                     <th colspan="7">TEACHER OBSERVATION DASHBOARD</th>
@@ -837,7 +837,7 @@ echo $msg;
             </table>
         </div>
 
-        <div class="dashboard-table-wrap">
+        <div class="dashboard-table-wrap" style="border: 0.5px solid; border-color:#0a53be">
             <table class="dashboard-table">
                 <tr>
                     <th colspan="12" class="section-banner">THỐNG KÊ THEO VÙNG</th>
@@ -887,7 +887,7 @@ echo $msg;
                     <?php } ?>
                 <?php } else { ?>
                     <tr class="empty-row">
-                        <td colspan="13">Kh&#244;ng c&#243; d&#7919; li&#7879;u theo v&#249;ng trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
+                        <td colspan="12">Kh&#244;ng c&#243; d&#7919; li&#7879;u theo v&#249;ng trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
                     </tr>
                 <?php } ?>
                 <tr class="total-row">
@@ -906,14 +906,14 @@ echo $msg;
             </table>
         </div>
 
-        <div class="dashboard-table-wrap">
-            <table class="dashboard-table">
+        <div class="dashboard-table-wrap" style="border: 0.5px solid; border-color:#0a53be">
+            <table  class="dashboard-table dashboard-table--observer-stats">
                 <tr>
                     <th colspan="8" class="section-banner">THỐNG KÊ THEO OBSERVER</th>
                 </tr>
                 <tr>
                     <th class="metric-label">STT</th>
-                    <th class="metric-label">Observer</th>
+                    <th class="metric-label observer-column">Observer</th>
                     <th class="metric-label">S&#7889; GV Observe</th>
                     <th class="metric-label">S&#7889; l&#432;&#7907;t Observe</th>
                     <th class="metric-label">5&#9733; (&ge;19)</th>
@@ -947,7 +947,7 @@ echo $msg;
                         ?>
                         <tr>
                             <td><?php echo $observerIndex; ?></td>
-                            <td class="text-left"><?php echo display_text($observerDisplay); ?></td>
+                            <td class="text-left observer-column"><?php echo display_text($observerDisplay); ?></td>
                             <td><?php echo format_dashboard_number($observerObservedTeachers); ?></td>
                             <td><?php echo format_dashboard_number($observerObservationCount); ?></td>
                             <td><?php echo format_dashboard_number($observerStar5); ?></td>
@@ -972,7 +972,7 @@ echo $msg;
 <!--                </tr>-->
             </table>
         </div>
-        <div class="dashboard-table-wrap">
+        <div class="dashboard-table-wrap" style="border: 0.5px solid; border-color:#0a53be">
             <table class="dashboard-table">
                 <tr>
                     <th colspan="8" class="section-banner">THỐNG KÊ SỐ LƯỢNG GV PROBATION (ONBOARD< 61 NGÀY) ĐƯỢC OBSERVED TRONG KHOẢNG THỜI GIAN CHỌN</th>
@@ -1027,7 +1027,7 @@ echo $msg;
             </table>
         </div>
 
-        <div class="dashboard-table-wrap">
+        <div class="dashboard-table-wrap" style="border: 0.5px solid; border-color:#0a53be">
             <table class="dashboard-table dashboard-table--criteria">
                 <tr>
                     <th colspan="12" class="section-banner">BÁO CÁO ĐIỂM YẾU CỦA GIÁO VIÊN THEO CHƯƠNG TRÌNH CŨ (DEFAULT)</th>
@@ -1086,7 +1086,7 @@ echo $msg;
             </table>
         </div>
 
-        <div class="dashboard-table-wrap">
+        <div class="dashboard-table-wrap" style="border: 0.5px solid; border-color:#0a53be">
             <table class="dashboard-table dashboard-table--criteria">
                 <tr>
                     <th colspan="12" class="section-banner">BÁO CÁO ĐIỂM YẾU CỦA GIÁO VIÊN THEO CHƯƠNG TRÌNH MỚI (CK)</th>

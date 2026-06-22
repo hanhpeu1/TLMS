@@ -105,6 +105,9 @@ $detailWhere = array(
     "ot.type_report IN ('default', 'phonic')",
     "$observedDateExpression IS NOT NULL"
 );
+if ($selectedReportView === 'observer_detail') {
+    $detailWhere[] = "ot.observer_role = 'HO'";
+}
 if ($fromDateSql !== '') {
     $detailWhere[] = "$observedDateExpression >= '$fromDateSql'";
 }

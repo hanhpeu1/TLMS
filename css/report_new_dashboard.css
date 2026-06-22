@@ -91,6 +91,10 @@
     min-width: 1800px;
 }
 
+.dashboard-table--observer-stats {
+    min-width: 1220px;
+}
+
 .dashboard-table th,
 .dashboard-table td {
     border: 1px solid #c8d3e1;
@@ -153,6 +157,17 @@
 
 .dashboard-table .text-left {
     text-align: left;
+}
+
+.dashboard-table--observer-stats .observer-column {
+    width: 240px;
+}
+
+.dashboard-table--observer-stats td.observer-column {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.45;
 }
 
 .dashboard-table .total-row td {
