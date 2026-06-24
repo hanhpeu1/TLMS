@@ -87,9 +87,7 @@
     table-layout: fixed;
 }
 
-.dashboard-table--criteria {
-    min-width: 1800px;
-}
+
 
 .dashboard-table--observer-stats {
     min-width: 1220px;

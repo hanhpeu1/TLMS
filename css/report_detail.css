@@ -34,6 +34,10 @@
     min-width: 1620px;
 }
 
+.detail-table--observer-program {
+    min-width: 1080px;
+}
+
 .detail-table td.region-cell,
 .detail-table td.campus-cell {
     font-weight: 700;

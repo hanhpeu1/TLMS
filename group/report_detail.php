@@ -52,7 +52,7 @@ $fromDateSql = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('
 $toDateSql = ($toDateObject instanceof DateTime) ? $toDateObject->format('Y-m-d') : '';
 $selectedCampusId = isset($_REQUEST['campus_id']) ? (int)$_REQUEST['campus_id'] : 0;
 $selectedReportView = isset($_REQUEST['report_view']) ? trim((string)$_REQUEST['report_view']) : 'observer_detail';
-if (!in_array($selectedReportView, array('observer_detail', 'system_summary', 'probation_detail'))) {
+if (!in_array($selectedReportView, array('observer_detail', 'observer_program_summary', 'system_summary', 'probation_detail'))) {
     $selectedReportView = 'observer_detail';
 }
 $probationReferenceDateObject = ($toDateObject instanceof DateTime)
@@ -272,6 +272,103 @@ if ($fromDateValue !== '' && $toDateValue !== '') {
     $dateRangeLabel = 'Từ ngày ' . $fromDateValue;
 } elseif ($toDateValue !== '') {
     $dateRangeLabel = 'Đến ngày ' . $toDateValue;
+}
+$observerProgramRows = array();
+$observerProgramGrandTotals = array(
+    'am_count' => 0,
+    'ck_count' => 0,
+    'gas_count' => 0,
+    'kid_count' => 0,
+    'kindy_count' => 0,
+    'total_records' => 0,
+);
+if ($selectedReportView === 'observer_program_summary') {
+    $observerProgramWhere = array(
+        "ot.observer_role = 'HO'",
+        "ot.region_id IS NOT NULL",
+        "ot.region_id <> ''",
+        "ot.region_name IS NOT NULL",
+        "TRIM(ot.region_name) <> ''"
+    );
+    if ($fromDateSql !== '') {
+        $observerProgramWhere[] = "$observedDateExpression >= '$fromDateSql'";
+    }
+    if ($toDateSql !== '') {
+        $observerProgramWhere[] = "$observedDateExpression <= '$toDateSql'";
+    }
+    if ($selectedCampusId > 0) {
+        $observerProgramWhere[] = "ot.campus_id = " . $selectedCampusId;
+    } elseif (!$checkPermissionConnectAllData) {
+        if (!empty($accessibleCampusIds)) {
+            $observerProgramWhere[] = "ot.campus_id IN (" . implode(',', $accessibleCampusIds) . ")";
+        } else {
+            $observerProgramWhere[] = "1 = 0";
+        }
+    }
+    $observerProgramSql = "SELECT
+                base.observer_name,
+                base.region_name,
+                base.region_sort,
+                SUM(CASE WHEN base.program_bucket = 'AM' THEN 1 ELSE 0 END) AS am_count,
+                SUM(CASE WHEN base.program_bucket = 'CK' THEN 1 ELSE 0 END) AS ck_count,
+                SUM(CASE WHEN base.program_bucket = 'GAS' THEN 1 ELSE 0 END) AS gas_count,
+                SUM(CASE WHEN base.program_bucket = 'Kid' THEN 1 ELSE 0 END) AS kid_count,
+                SUM(CASE WHEN base.program_bucket = 'Kindy' THEN 1 ELSE 0 END) AS kindy_count,
+                COUNT(*) AS total_records
+             FROM (
+                SELECT
+                    COALESCE(
+                        NULLIF(TRIM(ot.observer_name), ''),
+                        NULLIF(TRIM(ot.observer_login), ''),
+                        'Chua xac dinh'
+                    ) AS observer_name,
+                    COALESCE(
+                        NULLIF(TRIM(ot.region_name), ''),
+                        NULLIF(TRIM(fr.region_name), ''),
+                        'Chua xac dinh'
+                    ) AS region_name,
+                    CASE
+                        WHEN ot.region_id IS NOT NULL
+                             AND ot.region_id <> ''
+                             AND ot.region_id <> 0 THEN ot.region_id
+                        WHEN fc.region_id IS NOT NULL
+                             AND fc.region_id <> 0 THEN fc.region_id
+                        ELSE 999999
+                    END AS region_sort,
+                    CASE
+                        WHEN LOWER(IFNULL(ot.syllabus_name, '')) LIKE '%ck%' THEN 'CK'
+                        WHEN LOWER(IFNULL(ot.syllabus_name, '')) LIKE '%kindy%' THEN 'Kindy'
+                        WHEN LOWER(IFNULL(ot.syllabus_name, '')) LIKE '%kids%'
+                             OR LOWER(IFNULL(ot.syllabus_name, '')) LIKE '%kid%' THEN 'Kid'
+                        WHEN LOWER(IFNULL(ot.syllabus_name, '')) LIKE '%grammar%' THEN 'GAS'
+                        WHEN LOWER(IFNULL(ot.syllabus_name, '')) LIKE '%aca%' THEN 'AM'
+                        ELSE 'Other'
+                    END AS program_bucket
+                FROM observation_teacher ot
+                LEFT JOIN fu_campus fc ON ot.campus_id = fc.id
+                LEFT JOIN fu_region fr ON fc.region_id = fr.id AND fr.is_delete = 0
+                WHERE " . implode(' AND ', $observerProgramWhere) . "
+             ) base
+             GROUP BY
+                base.observer_name,
+                base.region_sort,
+                base.region_name
+             ORDER BY
+                base.observer_name ASC,
+                CAST(base.region_sort AS UNSIGNED) ASC,
+                base.region_name ASC";
+    $observerProgramRows = $database->excute_query_return_array_list($observerProgramSql);
+    if (!is_array($observerProgramRows)) {
+        $observerProgramRows = array();
+    }
+    foreach ($observerProgramRows as $observerProgramRow) {
+        $observerProgramGrandTotals['am_count'] += isset($observerProgramRow->am_count) ? (int)$observerProgramRow->am_count : 0;
+        $observerProgramGrandTotals['ck_count'] += isset($observerProgramRow->ck_count) ? (int)$observerProgramRow->ck_count : 0;
+        $observerProgramGrandTotals['gas_count'] += isset($observerProgramRow->gas_count) ? (int)$observerProgramRow->gas_count : 0;
+        $observerProgramGrandTotals['kid_count'] += isset($observerProgramRow->kid_count) ? (int)$observerProgramRow->kid_count : 0;
+        $observerProgramGrandTotals['kindy_count'] += isset($observerProgramRow->kindy_count) ? (int)$observerProgramRow->kindy_count : 0;
+        $observerProgramGrandTotals['total_records'] += isset($observerProgramRow->total_records) ? (int)$observerProgramRow->total_records : 0;
+    }
 }
 $systemSummaryData = array();
 foreach ($reportData as $regionItem) {
@@ -494,7 +591,7 @@ echo $msg;
 <link rel="stylesheet" href="../css/jquery-ui.min.css"/>
 <script src="../js/jquery-ui.min.js"></script>
 <link rel="stylesheet" href="../css/report_new_dashboard.css?v=20260613_1"/>
-<link rel="stylesheet" href="../css/report_detail.css?v=20260617_1"/>
+<link rel="stylesheet" href="../css/report_detail.css?v=20260623_1"/>
 <script type="text/javascript">
     $(function () {
         $("#from_date, #to_date").datepicker({
@@ -537,11 +634,13 @@ echo $msg;
             </ul>
         </div>
         <h2 class="title-primary">
-            <?php echo ($selectedReportView === 'system_summary')
-                ? 'BC D&#7920; GI&#7900; T&#7892;NG H&#7906;P C&#7842; H&#7878; TH&#7888;NG'
-                : (($selectedReportView === 'probation_detail')
-                    ? 'BC D&#7920; GI&#7900; GV TRONG TH&#7900;I GIAN TH&#7916; VI&#7878;C'
-                    : 'BC D&#7920; GI&#7900; THEO CHUY&#202;N VI&#202;N/ST'); ?>
+            <?php echo ($selectedReportView === 'observer_program_summary')
+                ? 'S&#7888; L&#431;&#7906;NG GV D&#7920; GI&#7900;'
+                : (($selectedReportView === 'system_summary')
+                    ? 'BC D&#7920; GI&#7900; T&#7892;NG H&#7906;P C&#7842; H&#7878; TH&#7888;NG'
+                    : (($selectedReportView === 'probation_detail')
+                        ? 'BC D&#7920; GI&#7900; GV TRONG TH&#7900;I GIAN TH&#7916; VI&#7878;C'
+                        : 'BC D&#7920; GI&#7900; THEO CHUY&#202;N VI&#202;N/ST')); ?>
         </h2>
     </div>
     <div class="detail-page">
@@ -552,6 +651,9 @@ echo $msg;
                     <select class="form-select" name="report_view" id="report_view">
                         <option value="observer_detail" <?php echo ($selectedReportView === 'observer_detail') ? 'selected="selected"' : ''; ?>>
                             B&#225;o c&#225;o d&#7921; gi&#7901; theo chuy&#234;n vi&#234;n/ST
+                        </option>
+                        <option value="observer_program_summary" <?php echo ($selectedReportView === 'observer_program_summary') ? 'selected="selected"' : ''; ?>>
+                            S&#7889; l&#432;&#7907;ng GV d&#7921; gi&#7901; theo chuy&#234;n vi&#234;n/ST
                         </option>
                         <option value="system_summary" <?php echo ($selectedReportView === 'system_summary') ? 'selected="selected"' : ''; ?>>
                             BC d&#7921; gi&#7901; t&#7893;ng h&#7907;p c&#7843; h&#7879; th&#7889;ng
@@ -593,6 +695,55 @@ echo $msg;
             Campus: <strong><?php echo report_detail_display_text($selectedCampusName); ?></strong>
             | Th&#7901;i gian: <strong><?php echo report_detail_display_text($dateRangeLabel); ?></strong>
         </div>
+        <?php if ($selectedReportView === 'observer_program_summary') { ?>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table detail-table detail-table--observer-program">
+                <tr>
+                    <th colspan="8" class="detail-banner">
+                        S&#7889; l&#432;&#7907;ng GV d&#7921; gi&#7901;
+                        <span class="detail-subtitle">(theo chuy&#234;n vi&#234;n/ST)</span>
+                    </th>
+                </tr>
+                <tr>
+                    <th class="metric-label">Observer</th>
+                    <th class="metric-label">V&#249;ng ph&#7909; tr&#225;ch</th>
+                    <th class="metric-label">AM</th>
+                    <th class="metric-label">CK</th>
+                    <th class="metric-label">GAS</th>
+                    <th class="metric-label">Kid</th>
+                    <th class="metric-label">Kindy</th>
+                    <th class="metric-label">T&#7893;ng SL b&#7843;n ghi</th>
+                </tr>
+                <?php if (!empty($observerProgramRows)) { ?>
+                    <?php foreach ($observerProgramRows as $observerProgramRow) { ?>
+                        <tr>
+                            <td class="text-left"><?php echo report_detail_display_text(isset($observerProgramRow->observer_name) ? $observerProgramRow->observer_name : ''); ?></td>
+                            <td class="text-left"><?php echo report_detail_display_text(isset($observerProgramRow->region_name) ? $observerProgramRow->region_name : ''); ?></td>
+                            <td><?php echo report_detail_format_number(isset($observerProgramRow->am_count) ? $observerProgramRow->am_count : 0); ?></td>
+                            <td><?php echo report_detail_format_number(isset($observerProgramRow->ck_count) ? $observerProgramRow->ck_count : 0); ?></td>
+                            <td><?php echo report_detail_format_number(isset($observerProgramRow->gas_count) ? $observerProgramRow->gas_count : 0); ?></td>
+                            <td><?php echo report_detail_format_number(isset($observerProgramRow->kid_count) ? $observerProgramRow->kid_count : 0); ?></td>
+                            <td><?php echo report_detail_format_number(isset($observerProgramRow->kindy_count) ? $observerProgramRow->kindy_count : 0); ?></td>
+                            <td><?php echo report_detail_format_number(isset($observerProgramRow->total_records) ? $observerProgramRow->total_records : 0); ?></td>
+                        </tr>
+                    <?php } ?>
+                    <tr class="total-row">
+                        <td colspan="2" class="text-left">Grand Total</td>
+                        <td><?php echo report_detail_format_number($observerProgramGrandTotals['am_count']); ?></td>
+                        <td><?php echo report_detail_format_number($observerProgramGrandTotals['ck_count']); ?></td>
+                        <td><?php echo report_detail_format_number($observerProgramGrandTotals['gas_count']); ?></td>
+                        <td><?php echo report_detail_format_number($observerProgramGrandTotals['kid_count']); ?></td>
+                        <td><?php echo report_detail_format_number($observerProgramGrandTotals['kindy_count']); ?></td>
+                        <td><?php echo report_detail_format_number($observerProgramGrandTotals['total_records']); ?></td>
+                    </tr>
+                <?php } else { ?>
+                    <tr class="empty-row">
+                        <td colspan="8">Kh&#244;ng c&#243; d&#7919; li&#7879;u s&#7889; l&#432;&#7907;ng GV d&#7921; gi&#7901; theo chuy&#234;n vi&#234;n/ST trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
+                    </tr>
+                <?php } ?>
+            </table>
+        </div>
+        <?php } ?>
         <?php if ($selectedReportView === 'observer_detail') { ?>
         <div class="dashboard-table-wrap">
             <table class="dashboard-table detail-table">

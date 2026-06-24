@@ -63,6 +63,11 @@ function build_onboard_date_expression()
     )";
 }
 
+function build_sent_start_date_expression()
+{
+    return "DATE(observation_teacher.sent_start_date)";
+}
+
 function parse_report_date($value)
 {
     $value = trim((string)$value);
@@ -354,8 +359,30 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
     );
 }
 
+$hasDateFilterRequest = array_key_exists('from_date', $_REQUEST)
+        || array_key_exists('to_date', $_REQUEST)
+        || array_key_exists('from_date_send', $_REQUEST)
+        || array_key_exists('to_date_send', $_REQUEST)
+        || array_key_exists('from_date_sent', $_REQUEST)
+        || array_key_exists('to_date_sent', $_REQUEST);
 $fromDateObject = parse_report_date(isset($_REQUEST['from_date']) ? $_REQUEST['from_date'] : '');
 $toDateObject = parse_report_date(isset($_REQUEST['to_date']) ? $_REQUEST['to_date'] : '');
+$fromDateSendRequest = isset($_REQUEST['from_date_send'])
+        ? $_REQUEST['from_date_send']
+        : (isset($_REQUEST['from_date_sent']) ? $_REQUEST['from_date_sent'] : '');
+$toDateSendRequest = isset($_REQUEST['to_date_send'])
+        ? $_REQUEST['to_date_send']
+        : (isset($_REQUEST['to_date_sent']) ? $_REQUEST['to_date_sent'] : '');
+$fromDateSendObject = parse_report_date($fromDateSendRequest);
+$toDateSendObject = parse_report_date($toDateSendRequest);
+
+if (!$hasDateFilterRequest) {
+    $currentMonthDate = new DateTime('now', new DateTimeZone('Asia/Ho_Chi_Minh'));
+    $fromDateObject = clone $currentMonthDate;
+    $fromDateObject->modify('first day of this month')->setTime(0, 0, 0);
+    $toDateObject = clone $currentMonthDate;
+    $toDateObject->modify('last day of this month')->setTime(0, 0, 0);
+}
 
 if ($fromDateObject instanceof DateTime && $toDateObject instanceof DateTime && $fromDateObject > $toDateObject) {
     $swapDate = $fromDateObject;
@@ -363,10 +390,20 @@ if ($fromDateObject instanceof DateTime && $toDateObject instanceof DateTime && 
     $toDateObject = $swapDate;
 }
 
+if ($fromDateSendObject instanceof DateTime && $toDateSendObject instanceof DateTime && $fromDateSendObject > $toDateSendObject) {
+    $swapDate = $fromDateSendObject;
+    $fromDateSendObject = $toDateSendObject;
+    $toDateSendObject = $swapDate;
+}
+
 $fromDateValue = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('d/m/Y') : '';
 $toDateValue = ($toDateObject instanceof DateTime) ? $toDateObject->format('d/m/Y') : '';
 $fromDateSql = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('Y-m-d') : '';
 $toDateSql = ($toDateObject instanceof DateTime) ? $toDateObject->format('Y-m-d') : '';
+$fromDateSendValue = ($fromDateSendObject instanceof DateTime) ? $fromDateSendObject->format('d/m/Y') : '';
+$toDateSendValue = ($toDateSendObject instanceof DateTime) ? $toDateSendObject->format('d/m/Y') : '';
+$fromDateSendSql = ($fromDateSendObject instanceof DateTime) ? $fromDateSendObject->format('Y-m-d') : '';
+$toDateSendSql = ($toDateSendObject instanceof DateTime) ? $toDateSendObject->format('Y-m-d') : '';
 $probationReferenceDateObject = ($toDateObject instanceof DateTime)
         ? clone $toDateObject
         : new DateTime('now', new DateTimeZone('Asia/Ho_Chi_Minh'));
@@ -429,6 +466,7 @@ $totalTeachers = (int)$database->excute_query_get_one_result($teacherCountSql);
 
 $observedDateExpression = build_observed_date_expression();
 $onboardDateExpression = build_onboard_date_expression();
+$sentStartDateExpression = build_sent_start_date_expression();
 $observationWhere = array("1 = 1");
 
 if ($fromDateSql !== '') {
@@ -437,6 +475,14 @@ if ($fromDateSql !== '') {
 
 if ($toDateSql !== '') {
     $observationWhere[] = "$observedDateExpression <= '$toDateSql'";
+}
+
+if ($fromDateSendSql !== '') {
+    $observationWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+}
+
+if ($toDateSendSql !== '') {
+    $observationWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
 }
 
 if ($selectedCampusId > 0) {
@@ -699,6 +745,19 @@ if ($fromDateValue !== '' && $toDateValue !== '') {
     $dateRangeLabel = 'Đến ngày ' . $toDateValue;
 }
 
+$sentDateRangeLabel = '';
+if ($fromDateSendValue !== '' && $toDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent: ' . $fromDateSendValue . ' - ' . $toDateSendValue;
+} elseif ($fromDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent from ' . $fromDateSendValue;
+} elseif ($toDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent until ' . $toDateSendValue;
+}
+
+if ($sentDateRangeLabel !== '') {
+    $dateRangeLabel = ($dateRangeLabel !== '' ? $dateRangeLabel . ' | ' : '') . $sentDateRangeLabel;
+}
+
 echo $msg;
 ?>
 <script src="../js/jquery-1.12.4.js"></script>
@@ -712,7 +771,7 @@ echo $msg;
     }
 
     $(function () {
-        $("#from_date, #to_date").datepicker({
+        $("#from_date, #to_date, #from_date_send, #to_date_send").datepicker({
             dateFormat: "dd/mm/yy",
             changeMonth: true,
             changeYear: true,
@@ -793,6 +852,16 @@ echo $msg;
                 <div class="dashboard-filter__item">
                     <label for="to_date">&#272;&#7871;n ng&#224;y</label>
                     <input class="dashboard-input" type="text" name="to_date" id="to_date" value="<?php echo display_text($toDateValue); ?>">
+                </div>
+
+                <div class="dashboard-filter__item">
+                    <label for="from_date_send">T&#7915; ng&#224;y g&#7917;i</label>
+                    <input class="dashboard-input" type="text" name="from_date_send" id="from_date_send" value="<?php echo display_text($fromDateSendValue); ?>">
+                </div>
+
+                <div class="dashboard-filter__item">
+                    <label for="to_date_send">&#272;&#7871;n ng&#224;y g&#7917;i</label>
+                    <input class="dashboard-input" type="text" name="to_date_send" id="to_date_send" value="<?php echo display_text($toDateSendValue); ?>">
                 </div>
 
                 <div class="dashboard-filter__item dashboard-filter__item--button">
