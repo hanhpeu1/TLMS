@@ -23,6 +23,14 @@ function report_detail_format_percent($value, $total)
 {
     return number_format(report_detail_calculate_percent($value, $total), 2, ',', '.') . '%';
 }
+function report_detail_build_empty_criteria_counts($criteriaConfig)
+{
+    $criteriaCounts = array();
+    foreach ($criteriaConfig as $criterion) {
+        $criteriaCounts[$criterion['field']] = 0;
+    }
+    return $criteriaCounts;
+}
 function report_detail_parse_date($value)
 {
     $value = trim((string)$value);
@@ -52,7 +60,7 @@ $fromDateSql = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('
 $toDateSql = ($toDateObject instanceof DateTime) ? $toDateObject->format('Y-m-d') : '';
 $selectedCampusId = isset($_REQUEST['campus_id']) ? (int)$_REQUEST['campus_id'] : 0;
 $selectedReportView = isset($_REQUEST['report_view']) ? trim((string)$_REQUEST['report_view']) : 'observer_detail';
-if (!in_array($selectedReportView, array('observer_detail', 'observer_program_summary', 'system_summary', 'probation_detail'))) {
+if (!in_array($selectedReportView, array('observer_detail', 'observer_program_summary', 'system_summary', 'probation_detail', 'weak_criteria_detail'))) {
     $selectedReportView = 'observer_detail';
 }
 $probationReferenceDateObject = ($toDateObject instanceof DateTime)
@@ -101,6 +109,18 @@ $onboardDateExpression = "COALESCE(
     STR_TO_DATE(ot.onboard_date, '%Y-%m-%d %H:%i:%s'),
     STR_TO_DATE(ot.onboard_date, '%d/%m/%Y')
 )";
+$weakCriteriaDetailConfig = array(
+    array('field' => 'professional_demeanor_and_attitude', 'label' => 'Professional demeanor<br/>and attitude', 'percent_label' => '%<br/>(C/W)'),
+    array('field' => 'class_preparation_and_readiness', 'label' => 'Class preparation and<br/>readiness', 'percent_label' => '%<br/>(E/W)'),
+    array('field' => 'language_proficiency', 'label' => 'Language proficiency', 'percent_label' => '%<br/>(G/W)'),
+    array('field' => 'lesson_aim_achievement', 'label' => 'Lesson aim<br/>achievement', 'percent_label' => '%<br/>(I/W)'),
+    array('field' => 'class_management', 'label' => 'Class<br/>management', 'percent_label' => '%<br/>(L/W)'),
+    array('field' => 'class_engagement', 'label' => 'Class<br/>engagement', 'percent_label' => '%<br/>(M/W)'),
+    array('field' => 'time_management', 'label' => 'Time<br/>management', 'percent_label' => '%<br/>(O/W)'),
+    array('field' => 'giving_instruction', 'label' => 'Giving<br/>instruction', 'percent_label' => '%<br/>(Q/W)'),
+    array('field' => 'elicitation_techniques', 'label' => 'Elicitation<br/>techniques', 'percent_label' => '%<br/>(S/W)'),
+    array('field' => 'feedback_and_error_correction', 'label' => 'Feedback and<br/>error correction', 'percent_label' => '%<br/>(U/W)'),
+);
 $detailWhere = array(
     "ot.type_report IN ('default', 'phonic')",
     "$observedDateExpression IS NOT NULL"
@@ -135,14 +155,14 @@ $detailSql = "SELECT
                 COALESCE(
                     NULLIF(TRIM(ot.region_name), ''),
                     NULLIF(TRIM(fr.region_name), ''),
-                    'Chua xac dinh'
+                    'Chưa xác định'
                 ) AS region_name,
                 IFNULL(fc.id, 999999) AS campus_sort,
-                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chua xac dinh') AS campus_name,
+                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chưa xác định') AS campus_name,
                 COALESCE(
                     NULLIF(TRIM(ot.observer_name), ''),
                     NULLIF(TRIM(ot.observer_login), ''),
-                    'Chua xac dinh'
+                    'Chưa xác định'
                 ) AS observer_name,
                 SUM(CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) < 13 THEN 1 ELSE 0 END) AS star2_count,
                 SUM(CASE WHEN CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) >= 13 AND CAST(IFNULL(ot.actual_score, 0) AS DECIMAL(10,2)) < 16 THEN 1 ELSE 0 END) AS star3_count,
@@ -165,14 +185,14 @@ $detailSql = "SELECT
                 COALESCE(
                     NULLIF(TRIM(ot.region_name), ''),
                     NULLIF(TRIM(fr.region_name), ''),
-                    'Chua xac dinh'
+                    'Chưa xác định'
                 ),
                 IFNULL(fc.id, 999999),
-                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chua xac dinh'),
+                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chưa xác định'),
                 COALESCE(
                     NULLIF(TRIM(ot.observer_name), ''),
                     NULLIF(TRIM(ot.observer_login), ''),
-                    'Chua xac dinh'
+                    'Chưa xác định'
                 )
              ORDER BY
                 CAST(region_sort AS UNSIGNED) ASC,
@@ -193,10 +213,10 @@ $grandTotals = array(
 );
 foreach ($detailRows as $detailRow) {
     $regionSort = isset($detailRow->region_sort) ? trim((string)$detailRow->region_sort) : '999999';
-    $regionName = isset($detailRow->region_name) ? trim((string)$detailRow->region_name) : 'Chua xac dinh';
+    $regionName = isset($detailRow->region_name) ? trim((string)$detailRow->region_name) : 'Chưa xác định';
     $campusSort = isset($detailRow->campus_sort) ? (int)$detailRow->campus_sort : 999999;
-    $campusName = isset($detailRow->campus_name) ? trim((string)$detailRow->campus_name) : 'Chua xac dinh';
-    $observerName = isset($detailRow->observer_name) ? trim((string)$detailRow->observer_name) : 'Chua xac dinh';
+    $campusName = isset($detailRow->campus_name) ? trim((string)$detailRow->campus_name) : 'Chưa xác định';
+    $observerName = isset($detailRow->observer_name) ? trim((string)$detailRow->observer_name) : 'Chưa xác định';
     $regionKey = $regionSort . '||' . $regionName;
     $campusKey = $campusSort . '||' . $campusName;
     if (!isset($reportData[$regionKey])) {
@@ -320,12 +340,12 @@ if ($selectedReportView === 'observer_program_summary') {
                     COALESCE(
                         NULLIF(TRIM(ot.observer_name), ''),
                         NULLIF(TRIM(ot.observer_login), ''),
-                        'Chua xac dinh'
+                        'Chưa xác định'
                     ) AS observer_name,
                     COALESCE(
                         NULLIF(TRIM(ot.region_name), ''),
                         NULLIF(TRIM(fr.region_name), ''),
-                        'Chua xac dinh'
+                        'Chưa xác định'
                     ) AS region_name,
                     CASE
                         WHEN ot.region_id IS NOT NULL
@@ -434,10 +454,10 @@ $probationDetailSql = "SELECT
                 COALESCE(
                     NULLIF(TRIM(ot.region_name), ''),
                     NULLIF(TRIM(fr.region_name), ''),
-                    'Chua xac dinh'
+                    'Chưa xác định'
                 ) AS region_name,
                 IFNULL(fc.id, 999999) AS campus_sort,
-                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chua xac dinh') AS campus_name,
+                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chưa xác định') AS campus_name,
                 COALESCE(NULLIF(TRIM(fu.ma_nguoi_dung), ''), '') AS teacher_code,
                 COALESCE(
                     NULLIF(TRIM(CONCAT_WS(' ',
@@ -480,9 +500,9 @@ foreach ($probationDetailRows as $probationDetailRow) {
         $probationTeachersByCampus[$probationTeacherKey] = array(
             'teacher_login' => $teacherLogin,
             'region_sort' => isset($probationDetailRow->region_sort) ? trim((string)$probationDetailRow->region_sort) : '999999',
-            'region_name' => isset($probationDetailRow->region_name) ? trim((string)$probationDetailRow->region_name) : 'Chua xac dinh',
+            'region_name' => isset($probationDetailRow->region_name) ? trim((string)$probationDetailRow->region_name) : 'Chưa xác định',
             'campus_sort' => $campusSortKey,
-            'campus_name' => isset($probationDetailRow->campus_name) ? trim((string)$probationDetailRow->campus_name) : 'Chua xac dinh',
+            'campus_name' => isset($probationDetailRow->campus_name) ? trim((string)$probationDetailRow->campus_name) : 'Chưa xác định',
             'teacher_code' => isset($probationDetailRow->teacher_code) ? trim((string)$probationDetailRow->teacher_code) : '',
             'teacher_name' => isset($probationDetailRow->teacher_name) ? trim((string)$probationDetailRow->teacher_name) : '',
             'probation_days' => isset($probationDetailRow->probation_days) ? (int)$probationDetailRow->probation_days : 0,
@@ -568,6 +588,220 @@ usort($probationDisplayData, function ($left, $right) {
     }
     return ($leftSort < $rightSort) ? -1 : 1;
 });
+$weakCriteriaDetailData = array();
+$weakCriteriaDetailGrandTotals = array(
+    'observed_teachers' => 0,
+    'criteria_counts' => report_detail_build_empty_criteria_counts($weakCriteriaDetailConfig),
+);
+if ($selectedReportView === 'weak_criteria_detail') {
+    $weakCriteriaDetailWhere = array(
+        "ot.type_report = 'default'",
+        "$observedDateExpression IS NOT NULL",
+        "TRIM(IFNULL(ot.teacher_login, '')) <> ''"
+    );
+    if ($fromDateSql !== '') {
+        $weakCriteriaDetailWhere[] = "$observedDateExpression >= '$fromDateSql'";
+    }
+    if ($toDateSql !== '') {
+        $weakCriteriaDetailWhere[] = "$observedDateExpression <= '$toDateSql'";
+    }
+    if ($selectedCampusId > 0) {
+        $weakCriteriaDetailWhere[] = "ot.campus_id = " . $selectedCampusId;
+    } elseif (!$checkPermissionConnectAllData) {
+        if (!empty($accessibleCampusIds)) {
+            $weakCriteriaDetailWhere[] = "ot.campus_id IN (" . implode(',', $accessibleCampusIds) . ")";
+        } else {
+            $weakCriteriaDetailWhere[] = "1 = 0";
+        }
+    }
+
+    $weakCriteriaDetailFields = array();
+    foreach ($weakCriteriaDetailConfig as $criterion) {
+        $weakCriteriaDetailFields[] = 'ot.' . $criterion['field'];
+    }
+    $weakCriteriaDetailFieldSql = '';
+    if (!empty($weakCriteriaDetailFields)) {
+        $weakCriteriaDetailFieldSql = ",
+                " . implode(",
+                ", $weakCriteriaDetailFields);
+    }
+
+    $weakCriteriaDetailSql = "SELECT
+                ot.id AS observation_id,
+                TRIM(IFNULL(ot.teacher_login, '')) AS teacher_login,
+                CASE
+                    WHEN ot.region_id IS NOT NULL
+                         AND ot.region_id <> ''
+                         AND ot.region_id <> 0 THEN ot.region_id
+                    WHEN fc.region_id IS NOT NULL
+                         AND fc.region_id <> 0 THEN fc.region_id
+                    ELSE 999999
+                END AS region_sort,
+                COALESCE(
+                    NULLIF(TRIM(ot.region_name), ''),
+                    NULLIF(TRIM(fr.region_name), ''),
+                    'Chưa xác định'
+                ) AS region_name,
+                IFNULL(fc.id, 999999) AS campus_sort,
+                COALESCE(NULLIF(TRIM(fc.campus_name), ''), 'Chưa xác định') AS campus_name" . $weakCriteriaDetailFieldSql . "
+             FROM observation_teacher ot
+             LEFT JOIN fu_campus fc ON ot.campus_id = fc.id
+             LEFT JOIN fu_region fr ON fc.region_id = fr.id AND fr.is_delete = 0
+             WHERE " . implode(' AND ', $weakCriteriaDetailWhere) . "
+             ORDER BY
+                TRIM(IFNULL(ot.teacher_login, '')) ASC,
+                $observedDateExpression DESC,
+                ot.id DESC";
+    $weakCriteriaDetailRows = $database->excute_query_return_array_list($weakCriteriaDetailSql);
+    if (!is_array($weakCriteriaDetailRows)) {
+        $weakCriteriaDetailRows = array();
+    }
+
+    $latestWeakCriteriaRegionTeacherRows = array();
+    foreach ($weakCriteriaDetailRows as $weakCriteriaDetailRow) {
+        $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
+        if ($teacherLogin === '') {
+            continue;
+        }
+
+        $regionSort = isset($weakCriteriaDetailRow->region_sort) ? trim((string)$weakCriteriaDetailRow->region_sort) : '999999';
+        if ($regionSort === '') {
+            $regionSort = '999999';
+        }
+        $regionName = isset($weakCriteriaDetailRow->region_name) ? trim((string)$weakCriteriaDetailRow->region_name) : 'ChÆ°a xÃ¡c Ä‘á»‹nh';
+        if ($regionName === '') {
+            $regionName = 'ChÆ°a xÃ¡c Ä‘á»‹nh';
+        }
+
+        $regionTeacherKey = $regionSort . '||' . $regionName . '||' . $teacherLogin;
+        if (isset($latestWeakCriteriaRegionTeacherRows[$regionTeacherKey])) {
+            continue;
+        }
+        $latestWeakCriteriaRegionTeacherRows[$regionTeacherKey] = $weakCriteriaDetailRow;
+    }
+
+    $weakCriteriaCampusMap = array();
+    $weakCriteriaRegionMap = array();
+    foreach ($latestWeakCriteriaRegionTeacherRows as $weakCriteriaDetailRow) {
+        $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
+        if ($teacherLogin === '') {
+            continue;
+        }
+
+        $regionSort = isset($weakCriteriaDetailRow->region_sort) ? trim((string)$weakCriteriaDetailRow->region_sort) : '999999';
+        if ($regionSort === '') {
+            $regionSort = '999999';
+        }
+        $regionName = isset($weakCriteriaDetailRow->region_name) ? trim((string)$weakCriteriaDetailRow->region_name) : 'Chưa xác định';
+        if ($regionName === '') {
+            $regionName = 'Chưa xác định';
+        }
+        $campusSort = isset($weakCriteriaDetailRow->campus_sort) ? (int)$weakCriteriaDetailRow->campus_sort : 999999;
+        $campusName = isset($weakCriteriaDetailRow->campus_name) ? trim((string)$weakCriteriaDetailRow->campus_name) : 'Chưa xác định';
+        if ($campusName === '') {
+            $campusName = 'Chưa xác định';
+        }
+
+        $regionKey = $regionSort . '||' . $regionName;
+        $campusKey = $regionKey . '||' . $campusSort . '||' . $campusName;
+
+        if (!isset($weakCriteriaRegionMap[$regionKey])) {
+            $weakCriteriaRegionMap[$regionKey] = array(
+                'region_sort' => $regionSort,
+                'region_name' => $regionName,
+                'observed_teachers' => 0,
+                'criteria_counts' => report_detail_build_empty_criteria_counts($weakCriteriaDetailConfig),
+            );
+        }
+        if (!isset($weakCriteriaCampusMap[$campusKey])) {
+            $weakCriteriaCampusMap[$campusKey] = array(
+                'region_sort' => $regionSort,
+                'region_name' => $regionName,
+                'campus_sort' => $campusSort,
+                'campus_name' => $campusName,
+                'observed_teachers' => 0,
+                'criteria_counts' => report_detail_build_empty_criteria_counts($weakCriteriaDetailConfig),
+            );
+        }
+
+        $weakCriteriaRegionMap[$regionKey]['observed_teachers']++;
+        $weakCriteriaCampusMap[$campusKey]['observed_teachers']++;
+        $weakCriteriaDetailGrandTotals['observed_teachers']++;
+
+        foreach ($weakCriteriaDetailConfig as $criterion) {
+            $criterionField = $criterion['field'];
+            $criterionRawValue = isset($weakCriteriaDetailRow->{$criterionField}) ? trim((string)$weakCriteriaDetailRow->{$criterionField}) : '';
+            if ($criterionRawValue === '' || !is_numeric($criterionRawValue) || (float)$criterionRawValue >= 2) {
+                continue;
+            }
+
+            if (isset($weakCriteriaRegionMap[$regionKey]['criteria_counts'][$criterionField])) {
+                $weakCriteriaRegionMap[$regionKey]['criteria_counts'][$criterionField]++;
+            }
+            if (isset($weakCriteriaCampusMap[$campusKey]['criteria_counts'][$criterionField])) {
+                $weakCriteriaCampusMap[$campusKey]['criteria_counts'][$criterionField]++;
+            }
+            if (isset($weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField])) {
+                $weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField]++;
+            }
+        }
+    }
+
+    $weakCriteriaCampusRows = array();
+    foreach ($weakCriteriaCampusMap as $campusItem) {
+        $weakCriteriaCampusRows[] = array(
+            'region_sort' => $campusItem['region_sort'],
+            'region_name' => $campusItem['region_name'],
+            'campus_sort' => $campusItem['campus_sort'],
+            'campus_name' => $campusItem['campus_name'],
+            'observed_teachers' => $campusItem['observed_teachers'],
+            'criteria_counts' => $campusItem['criteria_counts'],
+        );
+    }
+    usort($weakCriteriaCampusRows, function ($left, $right) {
+        $leftRegionSort = isset($left['region_sort']) ? (int)$left['region_sort'] : 999999;
+        $rightRegionSort = isset($right['region_sort']) ? (int)$right['region_sort'] : 999999;
+        if ($leftRegionSort !== $rightRegionSort) {
+            return ($leftRegionSort < $rightRegionSort) ? -1 : 1;
+        }
+        $leftCampusSort = isset($left['campus_sort']) ? (int)$left['campus_sort'] : 999999;
+        $rightCampusSort = isset($right['campus_sort']) ? (int)$right['campus_sort'] : 999999;
+        if ($leftCampusSort !== $rightCampusSort) {
+            return ($leftCampusSort < $rightCampusSort) ? -1 : 1;
+        }
+        return strcmp($left['campus_name'], $right['campus_name']);
+    });
+
+    foreach ($weakCriteriaCampusRows as $campusRow) {
+        $regionKey = $campusRow['region_sort'] . '||' . $campusRow['region_name'];
+        if (!isset($weakCriteriaDetailData[$regionKey])) {
+            $weakCriteriaDetailData[$regionKey] = array(
+                'region_sort' => $campusRow['region_sort'],
+                'region_name' => $campusRow['region_name'],
+                'campuses' => array(),
+                'totals' => isset($weakCriteriaRegionMap[$regionKey])
+                    ? array(
+                        'observed_teachers' => $weakCriteriaRegionMap[$regionKey]['observed_teachers'],
+                        'criteria_counts' => $weakCriteriaRegionMap[$regionKey]['criteria_counts'],
+                    )
+                    : array(
+                        'observed_teachers' => 0,
+                        'criteria_counts' => report_detail_build_empty_criteria_counts($weakCriteriaDetailConfig),
+                    ),
+            );
+        }
+        $weakCriteriaDetailData[$regionKey]['campuses'][] = $campusRow;
+    }
+    $weakCriteriaDetailData = array_values($weakCriteriaDetailData);
+    usort($weakCriteriaDetailData, function ($left, $right) {
+        $leftSort = isset($left['region_sort']) ? (int)$left['region_sort'] : 999999;
+        $rightSort = isset($right['region_sort']) ? (int)$right['region_sort'] : 999999;
+        if ($leftSort === $rightSort) {
+            return strcmp($left['region_name'], $right['region_name']);
+        }
+        return ($leftSort < $rightSort) ? -1 : 1;
+    });
+}
 $detailExportParams = array();
 if ($selectedReportView !== '') {
     $detailExportParams['report_view'] = $selectedReportView;
@@ -591,7 +825,7 @@ echo $msg;
 <link rel="stylesheet" href="../css/jquery-ui.min.css"/>
 <script src="../js/jquery-ui.min.js"></script>
 <link rel="stylesheet" href="../css/report_new_dashboard.css?v=20260613_1"/>
-<link rel="stylesheet" href="../css/report_detail.css?v=20260623_1"/>
+<link rel="stylesheet" href="../css/report_detail.css?v=20260625_2"/>
 <script type="text/javascript">
     $(function () {
         $("#from_date, #to_date").datepicker({
@@ -634,13 +868,15 @@ echo $msg;
             </ul>
         </div>
         <h2 class="title-primary">
-            <?php echo ($selectedReportView === 'observer_program_summary')
+            <?php echo ($selectedReportView === 'weak_criteria_detail')
+                ? 'Tổng hợp điểm yếu của giáo viên theo chương trình cũ'
+                : (($selectedReportView === 'observer_program_summary')
                 ? 'S&#7888; L&#431;&#7906;NG GV D&#7920; GI&#7900;'
                 : (($selectedReportView === 'system_summary')
                     ? 'BC D&#7920; GI&#7900; T&#7892;NG H&#7906;P C&#7842; H&#7878; TH&#7888;NG'
                     : (($selectedReportView === 'probation_detail')
                         ? 'BC D&#7920; GI&#7900; GV TRONG TH&#7900;I GIAN TH&#7916; VI&#7878;C'
-                        : 'BC D&#7920; GI&#7900; THEO CHUY&#202;N VI&#202;N/ST')); ?>
+                        : 'BC D&#7920; GI&#7900; THEO CHUY&#202;N VI&#202;N/ST'))); ?>
         </h2>
     </div>
     <div class="detail-page">
@@ -650,16 +886,19 @@ echo $msg;
                     <label for="report_view">Lo&#7841;i b&#225;o c&#225;o</label>
                     <select class="form-select" name="report_view" id="report_view">
                         <option value="observer_detail" <?php echo ($selectedReportView === 'observer_detail') ? 'selected="selected"' : ''; ?>>
-                            B&#225;o c&#225;o d&#7921; gi&#7901; theo chuy&#234;n vi&#234;n/ST
+                            Báo cáo dự giờ theo chuyên viên / ST
                         </option>
                         <option value="observer_program_summary" <?php echo ($selectedReportView === 'observer_program_summary') ? 'selected="selected"' : ''; ?>>
-                            S&#7889; l&#432;&#7907;ng GV d&#7921; gi&#7901; theo chuy&#234;n vi&#234;n/ST
+                            Số lượng GV dự giờ theo chuyên viên / ST
                         </option>
                         <option value="system_summary" <?php echo ($selectedReportView === 'system_summary') ? 'selected="selected"' : ''; ?>>
-                            BC d&#7921; gi&#7901; t&#7893;ng h&#7907;p c&#7843; h&#7879; th&#7889;ng
+                            BC dự giờ tổng hợp cả hệ thống
                         </option>
                         <option value="probation_detail" <?php echo ($selectedReportView === 'probation_detail') ? 'selected="selected"' : ''; ?>>
-                            BC d&#7921; gi&#7901; GV trong th&#7901;i gian th&#7917; vi&#7879;c
+                            BC dự giờ GV trong thời gian thử việc
+                        </option>
+                        <option value="weak_criteria_detail" <?php echo ($selectedReportView === 'weak_criteria_detail') ? 'selected="selected"' : ''; ?>>
+                            Tổng hợp điểm yếu của giáo viên theo chương trình cũ
                         </option>
                     </select>
                 </div>
@@ -744,6 +983,89 @@ echo $msg;
             </table>
         </div>
         <?php } ?>
+        <?php if ($selectedReportView === 'weak_criteria_detail') { ?>
+        <?php $weakCriteriaDetailColumnCount = 2 + (count($weakCriteriaDetailConfig) * 2) + 1; ?>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table detail-table detail-table--weak-criteria">
+                <colgroup>
+                    <col class="weak-col-region"/>
+                    <col class="weak-col-campus"/>
+                    <?php foreach ($weakCriteriaDetailConfig as $criterion) { ?>
+                        <col class="weak-col-metric"/>
+                        <col class="weak-col-percent"/>
+                    <?php } ?>
+                    <col class="weak-col-observed"/>
+                </colgroup>
+                <tr>
+                    <th colspan="<?php echo $weakCriteriaDetailColumnCount; ?>" class="detail-banner">
+                        T&#7892;NG H&#7906;P &#272;I&#7874;M Y&#7870;U C&#7910;A GV THEO CH&#431;&#416;NG TR&#204;NH C&#360;
+                        <span class="detail-subtitle">(GV theo bản ghi gần nhất trong từng vùng và điểm các tiêu chí <2)
+</span>
+                    </th>
+                </tr>
+                <tr>
+                    <th class="metric-label">Region</th>
+                    <th class="metric-label">Campus</th>
+                    <?php foreach ($weakCriteriaDetailConfig as $criterion) { ?>
+                        <th class="metric-label"><?php echo $criterion['label']; ?></th>
+                        <th class="metric-label"><?php echo $criterion['percent_label']; ?></th>
+                    <?php } ?>
+                    <th class="metric-label">T&#7893;ng GV<br/>&#273;&#432;&#7907;c d&#7921; gi&#7901;</th>
+                </tr>
+                <?php if (!empty($weakCriteriaDetailData)) { ?>
+                    <?php foreach ($weakCriteriaDetailData as $weakCriteriaRegionItem) { ?>
+                        <?php foreach ($weakCriteriaRegionItem['campuses'] as $weakCriteriaCampusItem) { ?>
+                            <tr>
+                                <td class="text-left"><?php echo report_detail_display_text($weakCriteriaCampusItem['region_name']); ?></td>
+                                <td class="text-left"><?php echo report_detail_display_text($weakCriteriaCampusItem['campus_name']); ?></td>
+                                <?php foreach ($weakCriteriaDetailConfig as $criterion) { ?>
+                                    <?php
+                                    $criterionField = $criterion['field'];
+                                    $weakCount = isset($weakCriteriaCampusItem['criteria_counts'][$criterionField]) ? (int)$weakCriteriaCampusItem['criteria_counts'][$criterionField] : 0;
+                                    $observedTeacherCount = isset($weakCriteriaCampusItem['observed_teachers']) ? (int)$weakCriteriaCampusItem['observed_teachers'] : 0;
+                                    ?>
+                                    <td><?php echo report_detail_format_number($weakCount); ?></td>
+                                    <td><?php echo report_detail_format_percent($weakCount, $observedTeacherCount); ?></td>
+                                <?php } ?>
+                                <td><?php echo report_detail_format_number(isset($weakCriteriaCampusItem['observed_teachers']) ? $weakCriteriaCampusItem['observed_teachers'] : 0); ?></td>
+                            </tr>
+                        <?php } ?>
+                        <tr class="campus-total-row">
+                            <td class="campus-total-cell"><?php echo report_detail_display_text($weakCriteriaRegionItem['region_name'] . ' Total'); ?></td>
+                            <td class="campus-total-observer"></td>
+                            <?php foreach ($weakCriteriaDetailConfig as $criterion) { ?>
+                                <?php
+                                $criterionField = $criterion['field'];
+                                $regionWeakCount = isset($weakCriteriaRegionItem['totals']['criteria_counts'][$criterionField]) ? (int)$weakCriteriaRegionItem['totals']['criteria_counts'][$criterionField] : 0;
+                                $regionObservedTeacherCount = isset($weakCriteriaRegionItem['totals']['observed_teachers']) ? (int)$weakCriteriaRegionItem['totals']['observed_teachers'] : 0;
+                                ?>
+                                <td class="campus-total-cell"><?php echo report_detail_format_number($regionWeakCount); ?></td>
+                                <td class="campus-total-cell"><?php echo report_detail_format_percent($regionWeakCount, $regionObservedTeacherCount); ?></td>
+                            <?php } ?>
+                            <td class="campus-total-cell"><?php echo report_detail_format_number(isset($weakCriteriaRegionItem['totals']['observed_teachers']) ? $weakCriteriaRegionItem['totals']['observed_teachers'] : 0); ?></td>
+                        </tr>
+                    <?php } ?>
+                    <tr class="total-row">
+                        <td colspan="2" class="text-left">T&#7893;ng h&#7879; th&#7889;ng</td>
+                        <?php foreach ($weakCriteriaDetailConfig as $criterion) { ?>
+                            <?php
+                            $criterionField = $criterion['field'];
+                            $grandWeakCount = isset($weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField]) ? (int)$weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField] : 0;
+                            $grandObservedTeacherCount = isset($weakCriteriaDetailGrandTotals['observed_teachers']) ? (int)$weakCriteriaDetailGrandTotals['observed_teachers'] : 0;
+                            ?>
+                            <td><?php echo report_detail_format_number($grandWeakCount); ?></td>
+                            <td><?php echo report_detail_format_percent($grandWeakCount, $grandObservedTeacherCount); ?></td>
+                        <?php } ?>
+                        <td><?php echo report_detail_format_number(isset($weakCriteriaDetailGrandTotals['observed_teachers']) ? $weakCriteriaDetailGrandTotals['observed_teachers'] : 0); ?></td>
+                    </tr>
+                <?php } else { ?>
+                    <tr class="empty-row">
+                        <td colspan="<?php echo $weakCriteriaDetailColumnCount; ?>">Không có dữ liệu &#273;i&#7875;m y&#7871;u GV theo ch&#431;&#417;ng tr&#236;nh c&#361; trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
+                    </tr>
+                <?php } ?>
+            </table>
+        </div>
+        <?php } ?>
         <?php if ($selectedReportView === 'observer_detail') { ?>
         <div class="dashboard-table-wrap">
             <table class="dashboard-table detail-table">
@@ -765,7 +1087,7 @@ echo $msg;
                     <th class="metric-label">%</th>
                     <th class="metric-label">5*(&gt;=19)</th>
                     <th class="metric-label">%</th>
-                    <th class="metric-label">T&#7893;ng SL b&#7843;n ghi</th>
+                    <th class="metric-label">Tổng SL bản ghi</th>
                 </tr>
                 <?php if (!empty($reportData)) { ?>
                     <?php foreach ($reportData as $regionItem) { ?>

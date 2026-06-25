@@ -30,12 +30,44 @@
     font-weight: 700;
 }
 
-.detail-table--probation {
-    min-width: 1620px;
-}
+/*.detail-table--probation {*/
+/*    min-width: 1620px;*/
+/*}*/
 
 .detail-table--observer-program {
     min-width: 1080px;
+}
+
+.detail-table--weak-criteria {
+    min-width: 2480px;
+}
+
+.detail-table--weak-criteria .metric-label {
+    padding: 14px 8px;
+    vertical-align: middle;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+.detail-table--weak-criteria col.weak-col-region {
+    width: 90px;
+}
+
+.detail-table--weak-criteria col.weak-col-campus {
+    width: 130px;
+}
+
+.detail-table--weak-criteria col.weak-col-metric {
+    width: 130px;
+}
+
+.detail-table--weak-criteria col.weak-col-percent {
+    width: 74px;
+}
+
+.detail-table--weak-criteria col.weak-col-observed {
+    width: 110px;
 }
 
 .detail-table td.region-cell,

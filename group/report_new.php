@@ -175,23 +175,13 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
         $criteriaRows = array();
     }
 
-    $criteriaTotalObservedSql = "SELECT
-                    COUNT(DISTINCT observation_teacher.teacher_login) AS observed_teachers
-                 FROM observation_teacher
-                 WHERE " . implode(' AND ', $criteriaWhere);
-    $criteriaTotalObservedData = $database->excute_query_return_record($criteriaTotalObservedSql);
-    $criteriaTotalObservedTeachers = !empty($criteriaTotalObservedData['observed_teachers'])
-            ? (int)$criteriaTotalObservedData['observed_teachers']
-            : 0;
-
     $criteriaCountMap = array();
     foreach ($criteriaConfig as $criterion) {
         $criteriaCountMap[$criterion['field']] = 0;
     }
 
+    $latestTeacherByLogin = array();
     $latestTeacherByRegion = array();
-    $latestWeakTeacherByRegion = array();
-    $latestWeakTeacherOverall = array();
     foreach ($criteriaRows as $criteriaRow) {
         $teacherLogin = isset($criteriaRow->teacher_login) ? trim((string)$criteriaRow->teacher_login) : '';
         if ($teacherLogin === '') {
@@ -211,6 +201,19 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
         $observedTimestamp = parse_observation_timestamp(isset($criteriaRow->date_observed) ? $criteriaRow->date_observed : '');
         $rowId = isset($criteriaRow->id) && is_numeric($criteriaRow->id) ? (int)$criteriaRow->id : 0;
 
+        if (!isset($latestTeacherByLogin[$teacherLogin])
+            || $observedTimestamp > $latestTeacherByLogin[$teacherLogin]['timestamp']
+            || ($observedTimestamp === $latestTeacherByLogin[$teacherLogin]['timestamp'] && $rowId > $latestTeacherByLogin[$teacherLogin]['id'])
+        ) {
+            $latestTeacherByLogin[$teacherLogin] = array(
+                    'timestamp' => $observedTimestamp,
+                    'id' => $rowId,
+                    'region_sort' => $regionSortValue,
+                    'region_name' => $regionNameValue,
+                    'row' => $criteriaRow,
+            );
+        }
+
         $regionTeacherKey = $regionSortValue . '||' . $regionNameValue . '||' . $teacherLogin;
         if (!isset($latestTeacherByRegion[$regionTeacherKey])
             || $observedTimestamp > $latestTeacherByRegion[$regionTeacherKey]['timestamp']
@@ -221,12 +224,28 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
                     'id' => $rowId,
                     'region_sort' => $regionSortValue,
                     'region_name' => $regionNameValue,
+                    'row' => $criteriaRow,
+            );
+        }
+    }
+
+    $criteriaStatsByRegion = array();
+    foreach ($latestTeacherByRegion as $latestTeacher) {
+        $regionKey = $latestTeacher['region_sort'] . '||' . $latestTeacher['region_name'];
+        if (!isset($criteriaStatsByRegion[$regionKey])) {
+            $criteriaStatsByRegion[$regionKey] = array(
+                    'region_sort' => $latestTeacher['region_sort'],
+                    'region_name' => $latestTeacher['region_name'],
+                    'observed_teachers' => 0,
+                    'criteria_counts' => $criteriaCountMap,
             );
         }
 
+        $criteriaStatsByRegion[$regionKey]['observed_teachers']++;
+
         foreach ($criteriaConfig as $criterion) {
             $criterionField = $criterion['field'];
-            $criterionRawValue = isset($criteriaRow->{$criterionField}) ? trim((string)$criteriaRow->{$criterionField}) : '';
+            $criterionRawValue = isset($latestTeacher['row']->{$criterionField}) ? trim((string)$latestTeacher['row']->{$criterionField}) : '';
             if ($criterionRawValue === '' || !is_numeric($criterionRawValue)) {
                 continue;
             }
@@ -235,65 +254,9 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
                 continue;
             }
 
-            $regionWeakTeacherKey = $regionSortValue . '||' . $regionNameValue . '||' . $criterionField . '||' . $teacherLogin;
-            if (!isset($latestWeakTeacherByRegion[$regionWeakTeacherKey])
-                || $observedTimestamp > $latestWeakTeacherByRegion[$regionWeakTeacherKey]['timestamp']
-                || ($observedTimestamp === $latestWeakTeacherByRegion[$regionWeakTeacherKey]['timestamp'] && $rowId > $latestWeakTeacherByRegion[$regionWeakTeacherKey]['id'])
-            ) {
-                $latestWeakTeacherByRegion[$regionWeakTeacherKey] = array(
-                        'timestamp' => $observedTimestamp,
-                        'id' => $rowId,
-                        'region_sort' => $regionSortValue,
-                        'region_name' => $regionNameValue,
-                        'field' => $criterionField,
-                        'teacher_login' => $teacherLogin,
-                );
+            if (isset($criteriaStatsByRegion[$regionKey]['criteria_counts'][$criterionField])) {
+                $criteriaStatsByRegion[$regionKey]['criteria_counts'][$criterionField]++;
             }
-
-            $overallWeakTeacherKey = $criterionField . '||' . $teacherLogin;
-            if (!isset($latestWeakTeacherOverall[$overallWeakTeacherKey])
-                || $observedTimestamp > $latestWeakTeacherOverall[$overallWeakTeacherKey]['timestamp']
-                || ($observedTimestamp === $latestWeakTeacherOverall[$overallWeakTeacherKey]['timestamp'] && $rowId > $latestWeakTeacherOverall[$overallWeakTeacherKey]['id'])
-            ) {
-                $latestWeakTeacherOverall[$overallWeakTeacherKey] = array(
-                        'timestamp' => $observedTimestamp,
-                        'id' => $rowId,
-                        'field' => $criterionField,
-                        'teacher_login' => $teacherLogin,
-                );
-            }
-        }
-    }
-
-    $criteriaStatsByRegion = array();
-    foreach ($latestTeacherByRegion as $regionTeacher) {
-        $regionKey = $regionTeacher['region_sort'] . '||' . $regionTeacher['region_name'];
-        if (!isset($criteriaStatsByRegion[$regionKey])) {
-            $criteriaStatsByRegion[$regionKey] = array(
-                    'region_sort' => $regionTeacher['region_sort'],
-                    'region_name' => $regionTeacher['region_name'],
-                    'observed_teachers' => 0,
-                    'criteria_counts' => $criteriaCountMap,
-            );
-        }
-
-        $criteriaStatsByRegion[$regionKey]['observed_teachers']++;
-    }
-
-    foreach ($latestWeakTeacherByRegion as $weakRegionTeacher) {
-        $regionKey = $weakRegionTeacher['region_sort'] . '||' . $weakRegionTeacher['region_name'];
-        if (!isset($criteriaStatsByRegion[$regionKey])) {
-            $criteriaStatsByRegion[$regionKey] = array(
-                    'region_sort' => $weakRegionTeacher['region_sort'],
-                    'region_name' => $weakRegionTeacher['region_name'],
-                    'observed_teachers' => 0,
-                    'criteria_counts' => $criteriaCountMap,
-            );
-        }
-
-        $criterionField = $weakRegionTeacher['field'];
-        if (isset($criteriaStatsByRegion[$regionKey]['criteria_counts'][$criterionField])) {
-            $criteriaStatsByRegion[$regionKey]['criteria_counts'][$criterionField]++;
         }
     }
 
@@ -319,7 +282,8 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
         }
 
         foreach ($criteriaConfig as $criterion) {
-            $weakCount = isset($criteriaStat['criteria_counts'][$criterion['field']]) ? (int)$criteriaStat['criteria_counts'][$criterion['field']] : 0;
+            $criterionField = $criterion['field'];
+            $weakCount = isset($criteriaStat['criteria_counts'][$criterionField]) ? (int)$criteriaStat['criteria_counts'][$criterionField] : 0;
             $weakRate = calculate_dashboard_percent_value($weakCount, $regionTeacherCount);
             if ($weakRate > $criteriaMaxRateByField[$criterion['field']]) {
                 $criteriaMaxRateByField[$criterion['field']] = $weakRate;
@@ -328,13 +292,26 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
     }
 
     $criteriaTotals = array(
-            'observed_teachers' => $criteriaTotalObservedTeachers,
+            'observed_teachers' => 0,
             'criteria_counts' => $criteriaCountMap,
     );
-    foreach ($latestWeakTeacherOverall as $weakOverallTeacher) {
-        $criterionField = $weakOverallTeacher['field'];
-        if (isset($criteriaTotals['criteria_counts'][$criterionField])) {
-            $criteriaTotals['criteria_counts'][$criterionField]++;
+    foreach ($latestTeacherByLogin as $latestTeacher) {
+        $criteriaTotals['observed_teachers']++;
+
+        foreach ($criteriaConfig as $criterion) {
+            $criterionField = $criterion['field'];
+            $criterionRawValue = isset($latestTeacher['row']->{$criterionField}) ? trim((string)$latestTeacher['row']->{$criterionField}) : '';
+            if ($criterionRawValue === '' || !is_numeric($criterionRawValue)) {
+                continue;
+            }
+
+            if ((float)$criterionRawValue >= 2) {
+                continue;
+            }
+
+            if (isset($criteriaTotals['criteria_counts'][$criterionField])) {
+                $criteriaTotals['criteria_counts'][$criterionField]++;
+            }
         }
     }
 
