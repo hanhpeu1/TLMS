@@ -100,9 +100,12 @@ if ($selectedCampusId > 0) {
     $accessibleCampusIds = $allowedCampusIds;
 }
 $observedDateExpression = "COALESCE(
-    STR_TO_DATE(SUBSTRING_INDEX(ot.date_observed, ' ', 1), '%d/%m/%Y'),
-    STR_TO_DATE(ot.date_observed, '%Y-%m-%d'),
-    STR_TO_DATE(ot.date_observed, '%Y-%m-%d %H:%i:%s')
+    STR_TO_DATE(TRIM(ot.date_observed), '%d/%m/%Y %H:%i:%s'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%d/%m/%Y %H:%i'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%d/%m/%Y'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%Y-%m-%d %H:%i:%s'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%Y-%m-%d %H:%i'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%Y-%m-%d')
 )";
 $onboardDateExpression = "COALESCE(
     STR_TO_DATE(ot.onboard_date, '%Y-%m-%d'),
@@ -657,7 +660,7 @@ if ($selectedReportView === 'weak_criteria_detail') {
         $weakCriteriaDetailRows = array();
     }
 
-    $latestWeakCriteriaRegionTeacherRows = array();
+    $latestWeakCriteriaTeacherRows = array();
     foreach ($weakCriteriaDetailRows as $weakCriteriaDetailRow) {
         $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
         if ($teacherLogin === '') {
@@ -673,16 +676,15 @@ if ($selectedReportView === 'weak_criteria_detail') {
             $regionName = 'ChÆ°a xÃ¡c Ä‘á»‹nh';
         }
 
-        $regionTeacherKey = $regionSort . '||' . $regionName . '||' . $teacherLogin;
-        if (isset($latestWeakCriteriaRegionTeacherRows[$regionTeacherKey])) {
+        if (isset($latestWeakCriteriaTeacherRows[$teacherLogin])) {
             continue;
         }
-        $latestWeakCriteriaRegionTeacherRows[$regionTeacherKey] = $weakCriteriaDetailRow;
+        $latestWeakCriteriaTeacherRows[$teacherLogin] = $weakCriteriaDetailRow;
     }
 
     $weakCriteriaCampusMap = array();
     $weakCriteriaRegionMap = array();
-    foreach ($latestWeakCriteriaRegionTeacherRows as $weakCriteriaDetailRow) {
+    foreach ($latestWeakCriteriaTeacherRows as $weakCriteriaDetailRow) {
         $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
         if ($teacherLogin === '') {
             continue;
@@ -999,7 +1001,7 @@ echo $msg;
                 <tr>
                     <th colspan="<?php echo $weakCriteriaDetailColumnCount; ?>" class="detail-banner">
                         T&#7892;NG H&#7906;P &#272;I&#7874;M Y&#7870;U C&#7910;A GV THEO CH&#431;&#416;NG TR&#204;NH C&#360;
-                        <span class="detail-subtitle">(GV theo bản ghi gần nhất trong từng vùng và điểm các tiêu chí <2)
+                        <span class="detail-subtitle">(GV theo bản ghi gần nhất toàn hệ thống và điểm các tiêu chí &lt;2)
 </span>
                     </th>
                 </tr>

@@ -48,9 +48,12 @@ function display_text($value)
 function build_observed_date_expression()
 {
     return "COALESCE(
-        STR_TO_DATE(SUBSTRING_INDEX(observation_teacher.date_observed, ' ', 1), '%d/%m/%Y'),
-        STR_TO_DATE(observation_teacher.date_observed, '%Y-%m-%d'),
-        STR_TO_DATE(observation_teacher.date_observed, '%Y-%m-%d %H:%i:%s')
+        STR_TO_DATE(TRIM(observation_teacher.date_observed), '%d/%m/%Y %H:%i:%s'),
+        STR_TO_DATE(TRIM(observation_teacher.date_observed), '%d/%m/%Y %H:%i'),
+        STR_TO_DATE(TRIM(observation_teacher.date_observed), '%d/%m/%Y'),
+        STR_TO_DATE(TRIM(observation_teacher.date_observed), '%Y-%m-%d %H:%i:%s'),
+        STR_TO_DATE(TRIM(observation_teacher.date_observed), '%Y-%m-%d %H:%i'),
+        STR_TO_DATE(TRIM(observation_teacher.date_observed), '%Y-%m-%d')
     )";
 }
 
@@ -95,10 +98,12 @@ function parse_observation_timestamp($value)
     }
 
     $formats = array(
-        'd/m/Y H:i:s',
-        'd/m/Y',
-        'Y-m-d H:i:s',
-        'Y-m-d',
+            'd/m/Y H:i:s',
+            'd/m/Y H:i',
+            'd/m/Y',
+            'Y-m-d H:i:s',
+            'Y-m-d H:i',
+            'Y-m-d',
     );
 
     foreach ($formats as $format) {
@@ -202,8 +207,8 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
         $rowId = isset($criteriaRow->id) && is_numeric($criteriaRow->id) ? (int)$criteriaRow->id : 0;
 
         if (!isset($latestTeacherByLogin[$teacherLogin])
-            || $observedTimestamp > $latestTeacherByLogin[$teacherLogin]['timestamp']
-            || ($observedTimestamp === $latestTeacherByLogin[$teacherLogin]['timestamp'] && $rowId > $latestTeacherByLogin[$teacherLogin]['id'])
+                || $observedTimestamp > $latestTeacherByLogin[$teacherLogin]['timestamp']
+                || ($observedTimestamp === $latestTeacherByLogin[$teacherLogin]['timestamp'] && $rowId > $latestTeacherByLogin[$teacherLogin]['id'])
         ) {
             $latestTeacherByLogin[$teacherLogin] = array(
                     'timestamp' => $observedTimestamp,
@@ -216,8 +221,8 @@ function build_weak_criteria_report_data($database, $baseWhere, $observedDateExp
 
         $regionTeacherKey = $regionSortValue . '||' . $regionNameValue . '||' . $teacherLogin;
         if (!isset($latestTeacherByRegion[$regionTeacherKey])
-            || $observedTimestamp > $latestTeacherByRegion[$regionTeacherKey]['timestamp']
-            || ($observedTimestamp === $latestTeacherByRegion[$regionTeacherKey]['timestamp'] && $rowId > $latestTeacherByRegion[$regionTeacherKey]['id'])
+                || $observedTimestamp > $latestTeacherByRegion[$regionTeacherKey]['timestamp']
+                || ($observedTimestamp === $latestTeacherByRegion[$regionTeacherKey]['timestamp'] && $rowId > $latestTeacherByRegion[$regionTeacherKey]['id'])
         ) {
             $latestTeacherByRegion[$regionTeacherKey] = array(
                     'timestamp' => $observedTimestamp,
@@ -1007,15 +1012,15 @@ echo $msg;
                         <td colspan="8">Kh&#244;ng c&#243; d&#7919; li&#7879;u theo observer trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
                     </tr>
                 <?php } ?>
-<!--                <tr class="total-row">-->
-<!--                    <td colspan="2" class="text-left">T&#7892;NG C&#7896;NG</td>-->
-<!--                    <td>--><?php //echo format_dashboard_number($observerObservedTeachersTotal); ?><!--</td>-->
-<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['total_observations']); ?><!--</td>-->
-<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star5_count']); ?><!--</td>-->
-<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star4_count']); ?><!--</td>-->
-<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star3_count']); ?><!--</td>-->
-<!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star2_count']); ?><!--</td>-->
-<!--                </tr>-->
+                <!--                <tr class="total-row">-->
+                <!--                    <td colspan="2" class="text-left">T&#7892;NG C&#7896;NG</td>-->
+                <!--                    <td>--><?php //echo format_dashboard_number($observerObservedTeachersTotal); ?><!--</td>-->
+                <!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['total_observations']); ?><!--</td>-->
+                <!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star5_count']); ?><!--</td>-->
+                <!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star4_count']); ?><!--</td>-->
+                <!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star3_count']); ?><!--</td>-->
+                <!--                    <td>--><?php //echo format_dashboard_number($observerSummaryTotals['star2_count']); ?><!--</td>-->
+                <!--                </tr>-->
             </table>
         </div>
         <div class="dashboard-table-wrap" style="border: 0.5px solid; border-color:#0a53be">

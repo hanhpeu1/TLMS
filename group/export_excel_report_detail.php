@@ -141,9 +141,12 @@ if ($selectedCampusId > 0) {
 }
 
 $observedDateExpression = "COALESCE(
-    STR_TO_DATE(SUBSTRING_INDEX(ot.date_observed, ' ', 1), '%d/%m/%Y'),
-    STR_TO_DATE(ot.date_observed, '%Y-%m-%d'),
-    STR_TO_DATE(ot.date_observed, '%Y-%m-%d %H:%i:%s')
+    STR_TO_DATE(TRIM(ot.date_observed), '%d/%m/%Y %H:%i:%s'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%d/%m/%Y %H:%i'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%d/%m/%Y'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%Y-%m-%d %H:%i:%s'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%Y-%m-%d %H:%i'),
+    STR_TO_DATE(TRIM(ot.date_observed), '%Y-%m-%d')
 )";
 $onboardDateExpression = "COALESCE(
     STR_TO_DATE(ot.onboard_date, '%Y-%m-%d'),
@@ -728,7 +731,7 @@ if ($selectedReportView === 'weak_criteria_detail') {
         $weakCriteriaDetailRows = array();
     }
 
-    $latestWeakCriteriaRegionTeacherRows = array();
+    $latestWeakCriteriaTeacherRows = array();
     foreach ($weakCriteriaDetailRows as $weakCriteriaDetailRow) {
         $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
         if ($teacherLogin === '') {
@@ -744,16 +747,15 @@ if ($selectedReportView === 'weak_criteria_detail') {
             $regionName = 'ChÆ°a xÃ¡c Ä‘á»‹nh';
         }
 
-        $regionTeacherKey = $regionSort . '||' . $regionName . '||' . $teacherLogin;
-        if (isset($latestWeakCriteriaRegionTeacherRows[$regionTeacherKey])) {
+        if (isset($latestWeakCriteriaTeacherRows[$teacherLogin])) {
             continue;
         }
-        $latestWeakCriteriaRegionTeacherRows[$regionTeacherKey] = $weakCriteriaDetailRow;
+        $latestWeakCriteriaTeacherRows[$teacherLogin] = $weakCriteriaDetailRow;
     }
 
     $weakCriteriaCampusMap = array();
     $weakCriteriaRegionMap = array();
-    foreach ($latestWeakCriteriaRegionTeacherRows as $weakCriteriaDetailRow) {
+    foreach ($latestWeakCriteriaTeacherRows as $weakCriteriaDetailRow) {
         $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
         if ($teacherLogin === '') {
             continue;
@@ -1065,6 +1067,7 @@ if ($selectedReportView === 'observer_program_summary') {
 
     report_detail_export_render_columns($weakCriteriaColumnWidths);
     echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="TitleStyle"><Data ss:Type="String">TỔNG HỢP ĐIỂM YẾU CỦA GIÁO VIÊN THEO CHƯƠNG TRÌNH CŨ (DEFAULT)</Data></Cell></Row>';
+    echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Logic: GV theo bản ghi gần nhất toàn hệ thống, nếu cùng ngày thì ưu tiên theo giờ quan sát, sau đó xét các tiêu chí &lt; 2.</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Campus: ' . report_detail_export_xml_safe($selectedCampusName) . '</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Thời gian: ' . report_detail_export_xml_safe($dateRangeLabel) . '</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . report_detail_export_xml_safe(date('d/m/Y H:i:s')) . '</Data></Cell></Row>';
