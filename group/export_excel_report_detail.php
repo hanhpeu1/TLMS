@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 include "observation.processor.php";
 
 set_time_limit(0);
@@ -96,7 +96,7 @@ $fromDateSql = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('
 $toDateSql = ($toDateObject instanceof DateTime) ? $toDateObject->format('Y-m-d') : '';
 $selectedCampusId = isset($_REQUEST['campus_id']) ? (int)$_REQUEST['campus_id'] : 0;
 $selectedReportView = isset($_REQUEST['report_view']) ? trim((string)$_REQUEST['report_view']) : 'observer_detail';
-if (!in_array($selectedReportView, array('observer_detail', 'observer_program_summary', 'system_summary', 'probation_detail', 'weak_criteria_detail'))) {
+if (!in_array($selectedReportView, array('observer_detail', 'observer_program_summary', 'system_summary', 'probation_detail', 'weak_criteria_detail', 'weak_criteria_ck_detail'))) {
     $selectedReportView = 'observer_detail';
 }
 $probationReferenceDateObject = ($toDateObject instanceof DateTime)
@@ -153,7 +153,7 @@ $onboardDateExpression = "COALESCE(
     STR_TO_DATE(ot.onboard_date, '%Y-%m-%d %H:%i:%s'),
     STR_TO_DATE(ot.onboard_date, '%d/%m/%Y')
 )";
-$weakCriteriaDetailConfig = array(
+$weakCriteriaDefaultDetailConfig = array(
     array('field' => 'professional_demeanor_and_attitude', 'label' => 'Professional demeanor and attitude', 'percent_label' => '% (C/W)'),
     array('field' => 'class_preparation_and_readiness', 'label' => 'Class preparation and readiness', 'percent_label' => '% (E/W)'),
     array('field' => 'language_proficiency', 'label' => 'Language proficiency', 'percent_label' => '% (G/W)'),
@@ -165,6 +165,30 @@ $weakCriteriaDetailConfig = array(
     array('field' => 'elicitation_techniques', 'label' => 'Elicitation techniques', 'percent_label' => '% (S/W)'),
     array('field' => 'feedback_and_error_correction', 'label' => 'Feedback and error correction', 'percent_label' => '% (U/W)'),
 );
+$weakCriteriaCkDetailConfig = array(
+    array('field' => 'student_engagement', 'label' => 'Student Engagement', 'percent_label' => '%'),
+    array('field' => 'elicitation_techniques', 'label' => 'Elicitation Techniques', 'percent_label' => '%'),
+    array('field' => 'feedback_and_error_correction', 'label' => 'Feedback and Error correction', 'percent_label' => '%'),
+    array('field' => 'teaching_methodology', 'label' => 'Teaching Methodology', 'percent_label' => '%'),
+    array('field' => 'communication_and_instructions', 'label' => 'Communication and Instructions', 'percent_label' => '%'),
+    array('field' => 'class_management', 'label' => 'Class Management', 'percent_label' => '%'),
+    array('field' => 'time_management', 'label' => 'Time Management', 'percent_label' => '%'),
+    array('field' => 'lesson_goal_achievement', 'label' => 'Lesson goal Achievement', 'percent_label' => '%'),
+    array('field' => 'professional_demeanor_and_attitude', 'label' => 'Professionalism', 'percent_label' => '%'),
+    array('field' => 'technology_and_resources', 'label' => 'Technology and Resources', 'percent_label' => '%'),
+);
+$weakCriteriaDetailViews = array('weak_criteria_detail', 'weak_criteria_ck_detail');
+$isWeakCriteriaDetailView = in_array($selectedReportView, $weakCriteriaDetailViews, true);
+$weakCriteriaDetailConfig = $weakCriteriaDefaultDetailConfig;
+$weakCriteriaDetailTypeReport = 'default';
+$weakCriteriaDetailExportTitle = 'TỔNG HỢP ĐIỂM YẾU CỦA GIÁO VIÊN THEO CHƯƠNG TRÌNH CŨ (DEFAULT)';
+$weakCriteriaDetailEmptyMessage = 'Không có dữ liệu theo bộ lọc đã chọn.';
+if ($selectedReportView === 'weak_criteria_ck_detail') {
+    $weakCriteriaDetailConfig = $weakCriteriaCkDetailConfig;
+    $weakCriteriaDetailTypeReport = 'phonic';
+    $weakCriteriaDetailExportTitle = 'TỔNG HỢP ĐỂM YẾU CỦA GIÁO VIÊN THEO CHƯƠNG TRÌNH MỚI (CK)';
+    $weakCriteriaDetailEmptyMessage = 'Không có dữ liệu theo bộ lọc đã chọn.';
+}
 
 $detailWhere = array(
     "ot.type_report IN ('default', 'phonic')",
@@ -667,9 +691,9 @@ $weakCriteriaDetailGrandTotals = array(
     'observed_teachers' => 0,
     'criteria_counts' => report_detail_export_build_empty_criteria_counts($weakCriteriaDetailConfig),
 );
-if ($selectedReportView === 'weak_criteria_detail') {
+if ($isWeakCriteriaDetailView) {
     $weakCriteriaDetailWhere = array(
-        "ot.type_report = 'default'",
+        "ot.type_report = '" . $weakCriteriaDetailTypeReport . "'",
         "$observedDateExpression IS NOT NULL",
         "TRIM(IFNULL(ot.teacher_login, '')) <> ''"
     );
@@ -732,6 +756,7 @@ if ($selectedReportView === 'weak_criteria_detail') {
     }
 
     $latestWeakCriteriaTeacherRows = array();
+    $latestWeakCriteriaRegionTeacherRows = array();
     foreach ($weakCriteriaDetailRows as $weakCriteriaDetailRow) {
         $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
         if ($teacherLogin === '') {
@@ -742,20 +767,46 @@ if ($selectedReportView === 'weak_criteria_detail') {
         if ($regionSort === '') {
             $regionSort = '999999';
         }
-        $regionName = isset($weakCriteriaDetailRow->region_name) ? trim((string)$weakCriteriaDetailRow->region_name) : 'ChÆ°a xÃ¡c Ä‘á»‹nh';
+        $regionName = isset($weakCriteriaDetailRow->region_name) ? trim((string)$weakCriteriaDetailRow->region_name) : 'Chưa xác định';
         if ($regionName === '') {
-            $regionName = 'ChÆ°a xÃ¡c Ä‘á»‹nh';
+            $regionName = 'Chưa xác định';
         }
 
-        if (isset($latestWeakCriteriaTeacherRows[$teacherLogin])) {
+        if (!isset($latestWeakCriteriaTeacherRows[$teacherLogin])) {
+            $latestWeakCriteriaTeacherRows[$teacherLogin] = $weakCriteriaDetailRow;
+        }
+
+        $regionTeacherKey = $regionSort . '||' . $regionName . '||' . $teacherLogin;
+        if (isset($latestWeakCriteriaRegionTeacherRows[$regionTeacherKey])) {
             continue;
         }
-        $latestWeakCriteriaTeacherRows[$teacherLogin] = $weakCriteriaDetailRow;
+        $latestWeakCriteriaRegionTeacherRows[$regionTeacherKey] = $weakCriteriaDetailRow;
+    }
+
+    foreach ($latestWeakCriteriaTeacherRows as $weakCriteriaDetailRow) {
+        $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
+        if ($teacherLogin === '') {
+            continue;
+        }
+
+        $weakCriteriaDetailGrandTotals['observed_teachers']++;
+
+        foreach ($weakCriteriaDetailConfig as $criterion) {
+            $criterionField = $criterion['field'];
+            $criterionRawValue = isset($weakCriteriaDetailRow->{$criterionField}) ? trim((string)$weakCriteriaDetailRow->{$criterionField}) : '';
+            if ($criterionRawValue === '' || !is_numeric($criterionRawValue) || (float)$criterionRawValue >= 2) {
+                continue;
+            }
+
+            if (isset($weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField])) {
+                $weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField]++;
+            }
+        }
     }
 
     $weakCriteriaCampusMap = array();
     $weakCriteriaRegionMap = array();
-    foreach ($latestWeakCriteriaTeacherRows as $weakCriteriaDetailRow) {
+    foreach ($latestWeakCriteriaRegionTeacherRows as $weakCriteriaDetailRow) {
         $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
         if ($teacherLogin === '') {
             continue;
@@ -799,7 +850,6 @@ if ($selectedReportView === 'weak_criteria_detail') {
 
         $weakCriteriaRegionMap[$regionKey]['observed_teachers']++;
         $weakCriteriaCampusMap[$campusKey]['observed_teachers']++;
-        $weakCriteriaDetailGrandTotals['observed_teachers']++;
 
         foreach ($weakCriteriaDetailConfig as $criterion) {
             $criterionField = $criterion['field'];
@@ -813,9 +863,6 @@ if ($selectedReportView === 'weak_criteria_detail') {
             }
             if (isset($weakCriteriaCampusMap[$campusKey]['criteria_counts'][$criterionField])) {
                 $weakCriteriaCampusMap[$campusKey]['criteria_counts'][$criterionField]++;
-            }
-            if (isset($weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField])) {
-                $weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField]++;
             }
         }
     }
@@ -948,7 +995,7 @@ if ($selectedReportView === 'observer_program_summary') {
     echo '<Row><Cell ss:MergeAcross="7" ss:StyleID="TitleStyle"><Data ss:Type="String">Số lượng GV dự giờ (theo chuyên viên/ST)</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="7" ss:StyleID="DataCell"><Data ss:Type="String">Campus: ' . report_detail_export_xml_safe($selectedCampusName) . '</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="7" ss:StyleID="DataCell"><Data ss:Type="String">Thời gian: ' . report_detail_export_xml_safe($dateRangeLabel) . '</Data></Cell></Row>';
-    echo '<Row><Cell ss:MergeAcross="7" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . report_detail_export_xml_safe(date('d/m/Y H:i:s')) . '</Data></Cell></Row>';
+    echo '<Row><Cell ss:MergeAcross="7" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . report_detail_export_xml_safe(date('d/m/Y ')) . '</Data></Cell></Row>';
     echo '<Row>';
     echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Observer</Data></Cell>';
     echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Vùng phụ trách</Data></Cell>';
@@ -1057,7 +1104,7 @@ if ($selectedReportView === 'observer_program_summary') {
     } else {
         echo '<Row><Cell ss:MergeAcross="10" ss:StyleID="DataCell"><Data ss:Type="String">Không có dữ liệu cho bộ lọc đang chọn.</Data></Cell></Row>';
     }
-} elseif ($selectedReportView === 'weak_criteria_detail') {
+} elseif ($isWeakCriteriaDetailView) {
     $weakCriteriaColumnWidths = array(120, 170);
     foreach ($weakCriteriaDetailConfig as $criterion) {
         $weakCriteriaColumnWidths[] = 95;
@@ -1066,11 +1113,11 @@ if ($selectedReportView === 'observer_program_summary') {
     $weakCriteriaColumnWidths[] = 95;
 
     report_detail_export_render_columns($weakCriteriaColumnWidths);
-    echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="TitleStyle"><Data ss:Type="String">TỔNG HỢP ĐIỂM YẾU CỦA GIÁO VIÊN THEO CHƯƠNG TRÌNH CŨ (DEFAULT)</Data></Cell></Row>';
-    echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Logic: GV theo bản ghi gần nhất toàn hệ thống, nếu cùng ngày thì ưu tiên theo giờ quan sát, sau đó xét các tiêu chí &lt; 2.</Data></Cell></Row>';
+    echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="TitleStyle"><Data ss:Type="String">' . report_detail_export_xml_safe($weakCriteriaDetailExportTitle) . '</Data></Cell></Row>';
+    echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">' . report_detail_export_xml_safe($weakCriteriaDetailLogicLine) . '</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Campus: ' . report_detail_export_xml_safe($selectedCampusName) . '</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Thời gian: ' . report_detail_export_xml_safe($dateRangeLabel) . '</Data></Cell></Row>';
-    echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . report_detail_export_xml_safe(date('d/m/Y H:i:s')) . '</Data></Cell></Row>';
+    echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . report_detail_export_xml_safe(date('d/m/Y')) . '</Data></Cell></Row>';
     echo '<Row>';
     echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Region</Data></Cell>';
     echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Campus</Data></Cell>';
@@ -1124,11 +1171,11 @@ if ($selectedReportView === 'observer_program_summary') {
         echo '<Cell ss:StyleID="TotalCell"><Data ss:Type="Number">' . (int)$weakCriteriaDetailGrandTotals['observed_teachers'] . '</Data></Cell>';
         echo '</Row>';
     } else {
-        echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">Không có dữ liệu cho bộ lọc đã chọn.</Data></Cell></Row>';
+        echo '<Row><Cell ss:MergeAcross="22" ss:StyleID="DataCell"><Data ss:Type="String">' . report_detail_export_xml_safe($weakCriteriaDetailEmptyMessage) . '</Data></Cell></Row>';
     }
 } elseif ($selectedReportView === 'probation_detail') {
     report_detail_export_render_columns(array(110, 170, 100, 170, 90, 80, 80, 80, 80, 80, 80, 80, 80, 95));
-    echo '<Row><Cell ss:MergeAcross="13" ss:StyleID="TitleStyle"><Data ss:Type="String">BC DỰ GIỜ GIÁO VIÊN TRONG THỜI GIANG THỬ VIỆC</Data></Cell></Row>';
+    echo '<Row><Cell ss:MergeAcross="13" ss:StyleID="TitleStyle"><Data ss:Type="String">BC DỰ GIỜ GIÁO VIÊN TRONG THỜI GIAN THỬ VIỆC</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="13" ss:StyleID="DataCell"><Data ss:Type="String">Lấy theo SL bản ghi</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="13" ss:StyleID="DataCell"><Data ss:Type="String">Trong 2 tháng (60 ngày) tính từ ngày onboard</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="13" ss:StyleID="DataCell"><Data ss:Type="String">Campus: ' . report_detail_export_xml_safe($selectedCampusName) . '</Data></Cell></Row>';
@@ -1213,7 +1260,7 @@ if ($selectedReportView === 'observer_program_summary') {
     echo '<Row><Cell ss:MergeAcross="11" ss:StyleID="TitleStyle"><Data ss:Type="String">BC DỰ GIỜ THEO CHUYÊN VIÊN/ST (CK + chương trình cũ)</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="11" ss:StyleID="DataCell"><Data ss:Type="String">Campus: ' . report_detail_export_xml_safe($selectedCampusName) . '</Data></Cell></Row>';
     echo '<Row><Cell ss:MergeAcross="11" ss:StyleID="DataCell"><Data ss:Type="String">Thời gian: ' . report_detail_export_xml_safe($dateRangeLabel) . '</Data></Cell></Row>';
-    echo '<Row><Cell ss:MergeAcross="11" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . report_detail_export_xml_safe(date('d/m/Y H:i:s')) . '</Data></Cell></Row>';
+    echo '<Row><Cell ss:MergeAcross="11" ss:StyleID="DataCell"><Data ss:Type="String">Ngày xuất: ' . report_detail_export_xml_safe(date('d/m/Y')) . '</Data></Cell></Row>';
     echo '<Row>';
     echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Region</Data></Cell>';
     echo '<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Campus</Data></Cell>';
@@ -1283,7 +1330,7 @@ if ($selectedReportView === 'observer_program_summary') {
         echo '<Cell ss:StyleID="TotalCell"><Data ss:Type="Number">' . (int)$grandTotals['total_records'] . '</Data></Cell>';
         echo '</Row>';
     } else {
-        echo '<Row><Cell ss:MergeAcross="11" ss:StyleID="DataCell"><Data ss:Type="String">Không có dữ lệu cho bộ lọc đang chọn.</Data></Cell></Row>';
+        echo '<Row><Cell ss:MergeAcross="11" ss:StyleID="DataCell"><Data ss:Type="String">Không có dữ liệu cho bộ lọc đang chọn.</Data></Cell></Row>';
     }
 }
 
@@ -1324,6 +1371,8 @@ if ($selectedReportView === 'observer_program_summary') {
     $exportFileName = 'BC_du_gio_GV_trong_thoi_gian_thu_viec.xls';
 } elseif ($selectedReportView === 'weak_criteria_detail') {
     $exportFileName = 'BC_tong_hop_diem_yeu_cua_GV_theo_chuonh_trinh_cu.xls';
+} elseif ($selectedReportView === 'weak_criteria_ck_detail') {
+    $exportFileName = 'BC_tong_hop_diem_yeu_cua_GV_theo_chuong_trinh_moi_CK.xls';
 }
 header("Content-Disposition: attachment; filename=" . $exportFileName);
 header("Pragma: no-cache");
@@ -1331,3 +1380,4 @@ header("Expires: 0");
 echo "\xEF\xBB\xBF";
 echo $excelContent;
 exit;
+
