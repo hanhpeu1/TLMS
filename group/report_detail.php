@@ -49,15 +49,32 @@ function report_detail_parse_date($value)
 }
 $fromDateObject = report_detail_parse_date(isset($_REQUEST['from_date']) ? $_REQUEST['from_date'] : '');
 $toDateObject = report_detail_parse_date(isset($_REQUEST['to_date']) ? $_REQUEST['to_date'] : '');
+$fromDateSendRequest = isset($_REQUEST['from_date_send'])
+        ? $_REQUEST['from_date_send']
+        : (isset($_REQUEST['from_date_sent']) ? $_REQUEST['from_date_sent'] : '');
+$toDateSendRequest = isset($_REQUEST['to_date_send'])
+        ? $_REQUEST['to_date_send']
+        : (isset($_REQUEST['to_date_sent']) ? $_REQUEST['to_date_sent'] : '');
+$fromDateSendObject = report_detail_parse_date($fromDateSendRequest);
+$toDateSendObject = report_detail_parse_date($toDateSendRequest);
 if ($fromDateObject instanceof DateTime && $toDateObject instanceof DateTime && $fromDateObject > $toDateObject) {
     $swapDate = $fromDateObject;
     $fromDateObject = $toDateObject;
     $toDateObject = $swapDate;
 }
+if ($fromDateSendObject instanceof DateTime && $toDateSendObject instanceof DateTime && $fromDateSendObject > $toDateSendObject) {
+    $swapDate = $fromDateSendObject;
+    $fromDateSendObject = $toDateSendObject;
+    $toDateSendObject = $swapDate;
+}
 $fromDateValue = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('d/m/Y') : '';
 $toDateValue = ($toDateObject instanceof DateTime) ? $toDateObject->format('d/m/Y') : '';
 $fromDateSql = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('Y-m-d') : '';
 $toDateSql = ($toDateObject instanceof DateTime) ? $toDateObject->format('Y-m-d') : '';
+$fromDateSendValue = ($fromDateSendObject instanceof DateTime) ? $fromDateSendObject->format('d/m/Y') : '';
+$toDateSendValue = ($toDateSendObject instanceof DateTime) ? $toDateSendObject->format('d/m/Y') : '';
+$fromDateSendSql = ($fromDateSendObject instanceof DateTime) ? $fromDateSendObject->format('Y-m-d') : '';
+$toDateSendSql = ($toDateSendObject instanceof DateTime) ? $toDateSendObject->format('Y-m-d') : '';
 $selectedCampusId = isset($_REQUEST['campus_id']) ? (int)$_REQUEST['campus_id'] : 0;
 $selectedReportView = isset($_REQUEST['report_view']) ? trim((string)$_REQUEST['report_view']) : 'observer_detail';
 if (!in_array($selectedReportView, array('observer_detail', 'observer_program_summary', 'system_summary', 'probation_detail', 'weak_criteria_detail', 'weak_criteria_ck_detail'))) {
@@ -112,6 +129,7 @@ $onboardDateExpression = "COALESCE(
     STR_TO_DATE(ot.onboard_date, '%Y-%m-%d %H:%i:%s'),
     STR_TO_DATE(ot.onboard_date, '%d/%m/%Y')
 )";
+$sentStartDateExpression = "DATE(ot.sent_start_date)";
 $weakCriteriaDefaultDetailConfig = array(
     array('field' => 'professional_demeanor_and_attitude', 'label' => 'Professional demeanor<br/>and attitude', 'percent_label' => '%<br/>(C/W)'),
     array('field' => 'class_preparation_and_readiness', 'label' => 'Class preparation and<br/>readiness', 'percent_label' => '%<br/>(E/W)'),
@@ -163,6 +181,12 @@ if ($fromDateSql !== '') {
 }
 if ($toDateSql !== '') {
     $detailWhere[] = "$observedDateExpression <= '$toDateSql'";
+}
+if ($fromDateSendSql !== '') {
+    $detailWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+}
+if ($toDateSendSql !== '') {
+    $detailWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
 }
 if ($selectedCampusId > 0) {
     $detailWhere[] = "ot.campus_id = " . $selectedCampusId;
@@ -323,6 +347,17 @@ if ($fromDateValue !== '' && $toDateValue !== '') {
 } elseif ($toDateValue !== '') {
     $dateRangeLabel = 'Đến ngày ' . $toDateValue;
 }
+$sentDateRangeLabel = '';
+if ($fromDateSendValue !== '' && $toDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent: ' . $fromDateSendValue . ' - ' . $toDateSendValue;
+} elseif ($fromDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent from ' . $fromDateSendValue;
+} elseif ($toDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent until ' . $toDateSendValue;
+}
+if ($sentDateRangeLabel !== '') {
+    $dateRangeLabel = ($dateRangeLabel !== '' ? $dateRangeLabel . ' | ' : '') . $sentDateRangeLabel;
+}
 $observerProgramRows = array();
 $observerProgramGrandTotals = array(
     'am_count' => 0,
@@ -335,16 +370,19 @@ $observerProgramGrandTotals = array(
 if ($selectedReportView === 'observer_program_summary') {
     $observerProgramWhere = array(
         "ot.observer_role = 'HO'",
-        "ot.region_id IS NOT NULL",
-        "ot.region_id <> ''",
-        "ot.region_name IS NOT NULL",
-        "TRIM(ot.region_name) <> ''"
+        "((ot.region_id IS NOT NULL AND ot.region_id <> '' AND ot.region_name IS NOT NULL AND TRIM(ot.region_name) <> '') OR ot.region_id = 0)"
     );
     if ($fromDateSql !== '') {
         $observerProgramWhere[] = "$observedDateExpression >= '$fromDateSql'";
     }
     if ($toDateSql !== '') {
         $observerProgramWhere[] = "$observedDateExpression <= '$toDateSql'";
+    }
+    if ($fromDateSendSql !== '') {
+        $observerProgramWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+    }
+    if ($toDateSendSql !== '') {
+        $observerProgramWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
     }
     if ($selectedCampusId > 0) {
         $observerProgramWhere[] = "ot.campus_id = " . $selectedCampusId;
@@ -372,12 +410,20 @@ if ($selectedReportView === 'observer_program_summary') {
                         NULLIF(TRIM(ot.observer_login), ''),
                         'Chưa xác định'
                     ) AS observer_name,
-                    COALESCE(
-                        NULLIF(TRIM(ot.region_name), ''),
-                        NULLIF(TRIM(fr.region_name), ''),
-                        'Chưa xác định'
-                    ) AS region_name,
                     CASE
+                        WHEN ot.region_id IS NOT NULL
+                             AND ot.region_id <> ''
+                             AND ot.region_id = 0 THEN 'Chưa xác định'
+                        ELSE COALESCE(
+                            NULLIF(TRIM(ot.region_name), ''),
+                            NULLIF(TRIM(fr.region_name), ''),
+                            'Chưa xác định'
+                        )
+                    END AS region_name,
+                    CASE
+                        WHEN ot.region_id IS NOT NULL
+                             AND ot.region_id <> ''
+                             AND ot.region_id = 0 THEN 999999
                         WHEN ot.region_id IS NOT NULL
                              AND ot.region_id <> ''
                              AND ot.region_id <> 0 THEN ot.region_id
@@ -459,6 +505,12 @@ if ($fromDateSql !== '') {
 }
 if ($toDateSql !== '') {
     $probationWhere[] = "$observedDateExpression <= '$toDateSql'";
+}
+if ($fromDateSendSql !== '') {
+    $probationWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+}
+if ($toDateSendSql !== '') {
+    $probationWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
 }
 if ($selectedCampusId > 0) {
     $probationWhere[] = "ot.campus_id = " . $selectedCampusId;
@@ -634,6 +686,12 @@ if ($isWeakCriteriaDetailView) {
     }
     if ($toDateSql !== '') {
         $weakCriteriaDetailWhere[] = "$observedDateExpression <= '$toDateSql'";
+    }
+    if ($fromDateSendSql !== '') {
+        $weakCriteriaDetailWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+    }
+    if ($toDateSendSql !== '') {
+        $weakCriteriaDetailWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
     }
     if ($selectedCampusId > 0) {
         $weakCriteriaDetailWhere[] = "ot.campus_id = " . $selectedCampusId;
@@ -867,6 +925,12 @@ if ($fromDateValue !== '') {
 if ($toDateValue !== '') {
     $detailExportParams['to_date'] = $toDateValue;
 }
+if ($fromDateSendValue !== '') {
+    $detailExportParams['from_date_send'] = $fromDateSendValue;
+}
+if ($toDateSendValue !== '') {
+    $detailExportParams['to_date_send'] = $toDateSendValue;
+}
 $detailExportUrl = 'export_excel_report_detail.php';
 if (!empty($detailExportParams)) {
     $detailExportUrl .= '?' . http_build_query($detailExportParams);
@@ -880,7 +944,7 @@ echo $msg;
 <link rel="stylesheet" href="../css/report_detail.css?v=20260625_2"/>
 <script type="text/javascript">
     $(function () {
-        $("#from_date, #to_date").datepicker({
+        $("#from_date, #to_date, #from_date_send, #to_date_send").datepicker({
             dateFormat: "dd/mm/yy",
             changeMonth: true,
             changeYear: true,
@@ -970,12 +1034,20 @@ echo $msg;
                     </select>
                 </div>
                 <div class="dashboard-filter__item">
-                    <label for="from_date">Từ ngày</label>
+                    <label for="from_date">Từ ngày observe</label>
                     <input class="form-control" type="text" name="from_date" id="from_date" value="<?php echo report_detail_display_text($fromDateValue); ?>"/>
                 </div>
                 <div class="dashboard-filter__item">
-                    <label for="to_date">Đến ngày</label>
+                    <label for="to_date">Đến ngày observe</label>
                     <input class="form-control" type="text" name="to_date" id="to_date" value="<?php echo report_detail_display_text($toDateValue); ?>"/>
+                </div>
+                <div class="dashboard-filter__item">
+                    <label for="from_date_send">T&#7915; ng&#224;y g&#7917;i</label>
+                    <input class="form-control" type="text" name="from_date_send" id="from_date_send" value="<?php echo report_detail_display_text($fromDateSendValue); ?>"/>
+                </div>
+                <div class="dashboard-filter__item">
+                    <label for="to_date_send">&#272;&#7871;n ng&#224;y g&#7917;i</label>
+                    <input class="form-control" type="text" name="to_date_send" id="to_date_send" value="<?php echo report_detail_display_text($toDateSendValue); ?>"/>
                 </div>
                 <div class="dashboard-filter__item dashboard-filter__item--button">
                     <button class="dashboard-filter__button" type="submit">L&#7885;c d&#7919; li&#7879;u</button>
@@ -1399,4 +1471,3 @@ echo $msg;
 <?php
 print_footer();
 ?>
-
