@@ -555,7 +555,7 @@ $id     = isset($_GET['id']) ? $_GET['id'] : '';
         }
 
         ?>
-        <?php  if ((date('Y-m-d') < '2026-07-01') || $dateObserved < '2026-06-30')  { ?>
+        <?php  if ((date('Y-m-d') < '2026-07-01') || $dateObserved < '2026-07-01')  { ?>
         <div class="mb-3 row">
             <label for="" class="col-sm-3 col-form-label">Report Type:</label>
             <div class="col-sm-9">

@@ -493,7 +493,7 @@ echo $msg;
                 } elseif ($obj->version == 4) {
                     $link = "view_teacher_observation_new_2025.php?id=" . $obj->id;
                     $link_edit = "add_teacher_observation_new_2025.php?id=" . $obj->id;
-                    if (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic') {
+                    if (isset($obj->type_report) && ($obj->type_report == 'phonic')) {
                         $link = "view_teacher_observation_new_2025.php?id=" . $obj->id."&report_type=phonic";
                         $link_edit = "add_teacher_observation_ck_phonic_new_2025.php?id=" . $obj->id;
                     }
