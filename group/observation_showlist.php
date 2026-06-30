@@ -140,8 +140,12 @@ echo $msg;
         <h5 class="title-noti" style="font-size: 13px !important;"><?php echo $title_observation_warning; ?></h5>
     </div>
     <?php
-    echo _("Total ") . " <font color='red'>" . $total_number . "</font> " . _("record");
     $link_add = 'add_teacher_observation_new_2025.php';
+    if (date('Y-m-d') >= '2026-07-01') {
+        $link_add = 'add_teacher_observation_ck_phonic_new_2025.php';
+    }
+    echo _("Total ") . " <font color='red'>" . $total_number . "</font> " . _("record");
+
 //    if (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic') {
 //        $link_add = 'add_teacher_observation_ck_phonic_new_2025.php';
 //    }
@@ -183,7 +187,7 @@ echo $msg;
                         <?
                         echo "<select class='form-select' name='type_report'  id='type_report' onchange='dosearch();'>";
                         echo "<option value='default'>Other Observation Report</option>";
-                        echo "<option value='phonic' " . ($_REQUEST['type_report'] == 'phonic' ? "selected='selected'" : "") . ">CK Observation Report</option>";
+                        echo "<option value='phonic' " . (($_REQUEST['type_report'] == 'phonic' || $_REQUEST['type_report'] == '') ? "selected='selected'" : "") . ">CK Observation Report</option>";
                         echo "</select>";
                         ?>
                     </div>

@@ -546,7 +546,16 @@ $id     = isset($_GET['id']) ? $_GET['id'] : '';
             $sql            = "SELECT id, campus_name FROM fu_campus where id = '$obiObservation->campus_id' and  is_deleted < 1";
             $dataCampus = $database->excute_query_return_record($sql);
         }
+        $dateObserved = date('Y-m-d');
+        $date_observed = $obiObservation->date_observed;
+        $format = (strpos($date_observed, ':') !== false) ? 'd/m/Y H:i' : 'd/m/Y';
+        $dateO = DateTime::createFromFormat($format, $date_observed);
+        if ($dateO !== false) {
+            $dateObserved =  $dateO->format('Y-m-d');
+        }
+
         ?>
+        <?php  if ((date('Y-m-d') < '2026-07-01') || $dateObserved < '2026-06-30')  { ?>
         <div class="mb-3 row">
             <label for="" class="col-sm-3 col-form-label">Report Type:</label>
             <div class="col-sm-9">
@@ -560,6 +569,7 @@ $id     = isset($_GET['id']) ? $_GET['id'] : '';
                 </select>
             </div>
         </div>
+        <?php } ?>
         <div class="mb-3 row">
             <label for="" class="col-sm-3 col-form-label">Teacher:</label>
             <div class="col-sm-9">

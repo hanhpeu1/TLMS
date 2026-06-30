@@ -14,6 +14,14 @@ if (!empty($_REQUEST['insert'])) {
     }
 }
 $id     = isset($_GET['id']) ? $_GET['id'] : '';
+
+if (
+    date('Y-m-d') >= '2026-07-01' &&
+    empty($id)
+) {
+    header('Location: /group/add_teacher_observation_ck_phonic_new_2025.php');
+    exit;
+}
 ?>
 <style type="text/css">
     .hidden {

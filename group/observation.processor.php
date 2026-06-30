@@ -97,7 +97,7 @@ class observation_list
         $status = $_REQUEST["status"];
         $from_date_sent = !empty($_REQUEST['from_date_sent']) ? $_REQUEST['from_date_sent'] : '';
         $to_date_sent = !empty($_REQUEST['to_date_sent']) ? $_REQUEST['to_date_sent'] : '';
-        $type_report = $_REQUEST["type_report"] ? $_REQUEST["type_report"] :'default';
+        $type_report = $_REQUEST["type_report"] ? $_REQUEST["type_report"] :'phonic';
         if (!$checkPermissionConnectAllData) {
             $creteria_and[] = (object)array("FieldName" => "observation_teacher.campus_id", "FieldValue" => "SELECT a.id FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.user_login='$userLogin' ", "Type" => 'IN');
         }
