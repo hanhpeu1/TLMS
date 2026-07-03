@@ -107,6 +107,12 @@ $fromDateValue = ($fromDateObject instanceof DateTime) ? $fromDateObject->format
 $toDateValue = ($toDateObject instanceof DateTime) ? $toDateObject->format('d/m/Y') : '';
 $fromDateSql = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('Y-m-d') : '';
 $toDateSql = ($toDateObject instanceof DateTime) ? $toDateObject->format('Y-m-d') : '';
+$toDateExclusiveSql = '';
+if ($toDateObject instanceof DateTime) {
+    $toDateExclusiveObject = clone $toDateObject;
+    $toDateExclusiveObject->modify('+1 day');
+    $toDateExclusiveSql = $toDateExclusiveObject->format('Y-m-d');
+}
 $fromDateSendValue = ($fromDateSendObject instanceof DateTime) ? $fromDateSendObject->format('d/m/Y') : '';
 $toDateSendValue = ($toDateSendObject instanceof DateTime) ? $toDateSendObject->format('d/m/Y') : '';
 $fromDateSendSql = ($fromDateSendObject instanceof DateTime) ? $fromDateSendObject->format('Y-m-d') : '';
@@ -219,8 +225,8 @@ if ($selectedReportView === 'observer_detail') {
 if ($fromDateSql !== '') {
     $detailWhere[] = "$observedDateExpression >= '$fromDateSql'";
 }
-if ($toDateSql !== '') {
-    $detailWhere[] = "$observedDateExpression <= '$toDateSql'";
+if ($toDateExclusiveSql !== '') {
+    $detailWhere[] = "$observedDateExpression < '$toDateExclusiveSql'";
 }
 if ($fromDateSendSql !== '') {
     $detailWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
@@ -428,8 +434,8 @@ $probationWhere = array(
 if ($fromDateSql !== '') {
     $probationWhere[] = "$observedDateExpression >= '$fromDateSql'";
 }
-if ($toDateSql !== '') {
-    $probationWhere[] = "$observedDateExpression <= '$toDateSql'";
+if ($toDateExclusiveSql !== '') {
+    $probationWhere[] = "$observedDateExpression < '$toDateExclusiveSql'";
 }
 if ($fromDateSendSql !== '') {
     $probationWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
@@ -645,8 +651,8 @@ if ($selectedReportView === 'observer_program_summary') {
     if ($fromDateSql !== '') {
         $observerProgramWhere[] = "$observedDateExpression >= '$fromDateSql'";
     }
-    if ($toDateSql !== '') {
-        $observerProgramWhere[] = "$observedDateExpression <= '$toDateSql'";
+    if ($toDateExclusiveSql !== '') {
+        $observerProgramWhere[] = "$observedDateExpression < '$toDateExclusiveSql'";
     }
     if ($fromDateSendSql !== '') {
         $observerProgramWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
@@ -692,7 +698,7 @@ if ($selectedReportView === 'observer_program_summary') {
                         )
                     END AS region_name,
                     CASE
-                        WHEN ot.region_id IS NOT NULL
+                        WHEN ot.region_id IS NOT NULL 
                              AND ot.region_id <> ''
                              AND ot.region_id = 0 THEN 999999
                         WHEN ot.region_id IS NOT NULL
@@ -752,8 +758,8 @@ if ($isWeakCriteriaDetailView) {
     if ($fromDateSql !== '') {
         $weakCriteriaDetailWhere[] = "$observedDateExpression >= '$fromDateSql'";
     }
-    if ($toDateSql !== '') {
-        $weakCriteriaDetailWhere[] = "$observedDateExpression <= '$toDateSql'";
+    if ($toDateExclusiveSql !== '') {
+        $weakCriteriaDetailWhere[] = "$observedDateExpression < '$toDateExclusiveSql'";
     }
     if ($fromDateSendSql !== '') {
         $weakCriteriaDetailWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
@@ -1013,36 +1019,36 @@ echo <<<XML
      </Borders>
      <Interior ss:Color="#2F75B5" ss:Pattern="Solid"/>
    </Style>
-   <Style ss:ID="DataCell">
-     <Borders>
-       <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-     </Borders>
-     <Alignment ss:Vertical="Center"/>
-   </Style>
-   <Style ss:ID="BoldCell">
-     <Font ss:Bold="1"/>
-     <Borders>
-       <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-     </Borders>
-     <Alignment ss:Vertical="Center"/>
-   </Style>
-   <Style ss:ID="TotalCell">
-     <Font ss:Bold="1"/>
-     <Borders>
-       <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-       <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-     </Borders>
-     <Alignment ss:Vertical="Center"/>
-     <Interior ss:Color="#F7F9FC" ss:Pattern="Solid"/>
-   </Style>
+  <Style ss:ID="DataCell">
+    <Borders>
+      <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+    </Borders>
+    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="BoldCell">
+    <Font ss:Bold="1"/>
+    <Borders>
+      <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+    </Borders>
+    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="TotalCell">
+    <Font ss:Bold="1"/>
+    <Borders>
+      <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+      <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+    </Borders>
+    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+    <Interior ss:Color="#F7F9FC" ss:Pattern="Solid"/>
+  </Style>
  </Styles>
  <Worksheet ss:Name="Report Detail">
   <Table>
