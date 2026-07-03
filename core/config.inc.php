@@ -266,6 +266,7 @@ $ms_sso = array(
     'default_staff_type' => 1,
     'default_campus_id' => ''
 );
+
 //    'redirect_uri' => 'https://tlmsdev.scotsenglish.com/auth/microsoft',
 //    'post_logout_redirect_uri' => 'https://tlmsdev.scotsenglish.com/login.php',
 //'post_logout_redirect_uri' => 'https://tlms.scotsenglish.edu.vn/login.php',

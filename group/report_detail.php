@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 include "observation.processor.php";
 $menu_array = array("../index.php", "observation_showlist.php");
 $aut = getAuthorised();
@@ -49,18 +49,41 @@ function report_detail_parse_date($value)
 }
 $fromDateObject = report_detail_parse_date(isset($_REQUEST['from_date']) ? $_REQUEST['from_date'] : '');
 $toDateObject = report_detail_parse_date(isset($_REQUEST['to_date']) ? $_REQUEST['to_date'] : '');
+$fromDateSendRequest = isset($_REQUEST['from_date_send'])
+        ? $_REQUEST['from_date_send']
+        : (isset($_REQUEST['from_date_sent']) ? $_REQUEST['from_date_sent'] : '');
+$toDateSendRequest = isset($_REQUEST['to_date_send'])
+        ? $_REQUEST['to_date_send']
+        : (isset($_REQUEST['to_date_sent']) ? $_REQUEST['to_date_sent'] : '');
+$fromDateSendObject = report_detail_parse_date($fromDateSendRequest);
+$toDateSendObject = report_detail_parse_date($toDateSendRequest);
 if ($fromDateObject instanceof DateTime && $toDateObject instanceof DateTime && $fromDateObject > $toDateObject) {
     $swapDate = $fromDateObject;
     $fromDateObject = $toDateObject;
     $toDateObject = $swapDate;
 }
+if ($fromDateSendObject instanceof DateTime && $toDateSendObject instanceof DateTime && $fromDateSendObject > $toDateSendObject) {
+    $swapDate = $fromDateSendObject;
+    $fromDateSendObject = $toDateSendObject;
+    $toDateSendObject = $swapDate;
+}
 $fromDateValue = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('d/m/Y') : '';
 $toDateValue = ($toDateObject instanceof DateTime) ? $toDateObject->format('d/m/Y') : '';
 $fromDateSql = ($fromDateObject instanceof DateTime) ? $fromDateObject->format('Y-m-d') : '';
 $toDateSql = ($toDateObject instanceof DateTime) ? $toDateObject->format('Y-m-d') : '';
+$toDateExclusiveSql = '';
+if ($toDateObject instanceof DateTime) {
+    $toDateExclusiveObject = clone $toDateObject;
+    $toDateExclusiveObject->modify('+1 day');
+    $toDateExclusiveSql = $toDateExclusiveObject->format('Y-m-d');
+}
+$fromDateSendValue = ($fromDateSendObject instanceof DateTime) ? $fromDateSendObject->format('d/m/Y') : '';
+$toDateSendValue = ($toDateSendObject instanceof DateTime) ? $toDateSendObject->format('d/m/Y') : '';
+$fromDateSendSql = ($fromDateSendObject instanceof DateTime) ? $fromDateSendObject->format('Y-m-d') : '';
+$toDateSendSql = ($toDateSendObject instanceof DateTime) ? $toDateSendObject->format('Y-m-d') : '';
 $selectedCampusId = isset($_REQUEST['campus_id']) ? (int)$_REQUEST['campus_id'] : 0;
 $selectedReportView = isset($_REQUEST['report_view']) ? trim((string)$_REQUEST['report_view']) : 'observer_detail';
-if (!in_array($selectedReportView, array('observer_detail', 'observer_program_summary', 'system_summary', 'probation_detail', 'weak_criteria_detail'))) {
+if (!in_array($selectedReportView, array('observer_detail', 'observer_program_summary', 'system_summary', 'probation_detail', 'weak_criteria_detail', 'weak_criteria_ck_detail'))) {
     $selectedReportView = 'observer_detail';
 }
 $probationReferenceDateObject = ($toDateObject instanceof DateTime)
@@ -112,7 +135,8 @@ $onboardDateExpression = "COALESCE(
     STR_TO_DATE(ot.onboard_date, '%Y-%m-%d %H:%i:%s'),
     STR_TO_DATE(ot.onboard_date, '%d/%m/%Y')
 )";
-$weakCriteriaDetailConfig = array(
+$sentStartDateExpression = "DATE(ot.sent_start_date)";
+$weakCriteriaDefaultDetailConfig = array(
     array('field' => 'professional_demeanor_and_attitude', 'label' => 'Professional demeanor<br/>and attitude', 'percent_label' => '%<br/>(C/W)'),
     array('field' => 'class_preparation_and_readiness', 'label' => 'Class preparation and<br/>readiness', 'percent_label' => '%<br/>(E/W)'),
     array('field' => 'language_proficiency', 'label' => 'Language proficiency', 'percent_label' => '%<br/>(G/W)'),
@@ -124,6 +148,33 @@ $weakCriteriaDetailConfig = array(
     array('field' => 'elicitation_techniques', 'label' => 'Elicitation<br/>techniques', 'percent_label' => '%<br/>(S/W)'),
     array('field' => 'feedback_and_error_correction', 'label' => 'Feedback and<br/>error correction', 'percent_label' => '%<br/>(U/W)'),
 );
+$weakCriteriaCkDetailConfig = array(
+    array('field' => 'student_engagement', 'label' => 'Student<br/>Engagement', 'percent_label' => '%'),
+    array('field' => 'elicitation_techniques', 'label' => 'Elicitation<br/>Techniques', 'percent_label' => '%'),
+    array('field' => 'feedback_and_error_correction', 'label' => 'Feedback and<br/>Error correction', 'percent_label' => '%'),
+    array('field' => 'teaching_methodology', 'label' => 'Teaching<br/>Methodology', 'percent_label' => '%'),
+    array('field' => 'communication_and_instructions', 'label' => 'Communication and<br/>Instructions', 'percent_label' => '%'),
+    array('field' => 'class_management', 'label' => 'Class<br/>Management', 'percent_label' => '%'),
+    array('field' => 'time_management', 'label' => 'Time<br/>Management', 'percent_label' => '%'),
+    array('field' => 'lesson_goal_achievement', 'label' => 'Lesson goal<br/>Achievement', 'percent_label' => '%'),
+    array('field' => 'professional_demeanor_and_attitude', 'label' => 'Professionalism', 'percent_label' => '%'),
+    array('field' => 'technology_and_resources', 'label' => 'Technology and<br/>Resources', 'percent_label' => '%'),
+);
+$weakCriteriaDetailViews = array('weak_criteria_detail', 'weak_criteria_ck_detail');
+$isWeakCriteriaDetailView = in_array($selectedReportView, $weakCriteriaDetailViews, true);
+$weakCriteriaDetailConfig = $weakCriteriaDefaultDetailConfig;
+$weakCriteriaDetailTypeReport = 'default';
+$weakCriteriaDetailPageTitle = 'T&#7893;ng h&#7907;p &#273;i&#7875;m y&#7871;u c&#7911;a gi&#225;o vi&#234;n theo ch&#432;&#417;ng tr&#236;nh c&#361;';
+$weakCriteriaDetailBannerTitle = 'T&#7892;NG H&#7906;P &#272;I&#7874;M Y&#7870;U C&#7910;A GV THEO CH&#431;&#416;NG TR&#204;NH C&#360;';
+$weakCriteriaDetailSubtitle = '(Theo v&#249;ng/campus: GV theo b&#7843;n ghi g&#7847;n nh&#7845;t trong t&#7915;ng v&#249;ng; T&#7893;ng h&#7879; th&#7889;ng: theo b&#7843;n ghi g&#7847;n nh&#7845;t to&#224;n h&#7879; th&#7889;ng; ti&#234;u ch&#237; &lt;2)';
+$weakCriteriaDetailEmptyMessage = 'Kh&#244;ng c&#243; d&#7919; li&#7879;u &#273;i&#7875;m y&#7871;u GV theo ch&#432;&#417;ng tr&#236;nh c&#361; trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.';
+if ($selectedReportView === 'weak_criteria_ck_detail') {
+    $weakCriteriaDetailConfig = $weakCriteriaCkDetailConfig;
+    $weakCriteriaDetailTypeReport = 'phonic';
+    $weakCriteriaDetailPageTitle = 'T&#7893;ng h&#7907;p &#273;i&#7875;m y&#7871;u c&#7911;a gi&#225;o vi&#234;n theo ch&#432;&#417;ng tr&#236;nh m&#7899;i (CK)';
+    $weakCriteriaDetailBannerTitle = 'T&#7892;NG H&#7906;P &#272;I&#7874;M Y&#7870;U C&#7910;A GV THEO CH&#431;&#416;NG TR&#204;NH M&#7898;I (CK)';
+    $weakCriteriaDetailEmptyMessage = 'Kh&#244;ng c&#243; d&#7919; li&#7879;u &#273;i&#7875;m y&#7871;u GV theo ch&#432;&#417;ng tr&#236;nh m&#7899;i (CK) trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.';
+}
 $detailWhere = array(
     "ot.type_report IN ('default', 'phonic')",
     "$observedDateExpression IS NOT NULL"
@@ -134,8 +185,14 @@ if ($selectedReportView === 'observer_detail') {
 if ($fromDateSql !== '') {
     $detailWhere[] = "$observedDateExpression >= '$fromDateSql'";
 }
-if ($toDateSql !== '') {
-    $detailWhere[] = "$observedDateExpression <= '$toDateSql'";
+if ($toDateExclusiveSql !== '') {
+    $detailWhere[] = "$observedDateExpression < '$toDateExclusiveSql'";
+}
+if ($fromDateSendSql !== '') {
+    $detailWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+}
+if ($toDateSendSql !== '') {
+    $detailWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
 }
 if ($selectedCampusId > 0) {
     $detailWhere[] = "ot.campus_id = " . $selectedCampusId;
@@ -287,14 +344,25 @@ foreach ($reportData as $regionIndex => $regionItem) {
     });
     $reportData[$regionIndex]['campuses'] = $campuses;
 }
-$selectedCampusName = ($selectedCampusId > 0 && isset($campusNameMap[$selectedCampusId])) ? $campusNameMap[$selectedCampusId] : ' Tất cả campus';
-$dateRangeLabel = ' Tất cả thời gian';
+$selectedCampusName = ($selectedCampusId > 0 && isset($campusNameMap[$selectedCampusId])) ? $campusNameMap[$selectedCampusId] : 'Tất cả campus';
+$dateRangeLabel = 'Tất cả thời gian';
 if ($fromDateValue !== '' && $toDateValue !== '') {
     $dateRangeLabel = 'Từ ' . $fromDateValue . ' đến ' . $toDateValue;
 } elseif ($fromDateValue !== '') {
     $dateRangeLabel = 'Từ ngày ' . $fromDateValue;
 } elseif ($toDateValue !== '') {
     $dateRangeLabel = 'Đến ngày ' . $toDateValue;
+}
+$sentDateRangeLabel = '';
+if ($fromDateSendValue !== '' && $toDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent: ' . $fromDateSendValue . ' - ' . $toDateSendValue;
+} elseif ($fromDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent from ' . $fromDateSendValue;
+} elseif ($toDateSendValue !== '') {
+    $sentDateRangeLabel = 'Sent until ' . $toDateSendValue;
+}
+if ($sentDateRangeLabel !== '') {
+    $dateRangeLabel = ($dateRangeLabel !== '' ? $dateRangeLabel . ' | ' : '') . $sentDateRangeLabel;
 }
 $observerProgramRows = array();
 $observerProgramGrandTotals = array(
@@ -308,16 +376,19 @@ $observerProgramGrandTotals = array(
 if ($selectedReportView === 'observer_program_summary') {
     $observerProgramWhere = array(
         "ot.observer_role = 'HO'",
-        "ot.region_id IS NOT NULL",
-        "ot.region_id <> ''",
-        "ot.region_name IS NOT NULL",
-        "TRIM(ot.region_name) <> ''"
+        "((ot.region_id IS NOT NULL AND ot.region_id <> '' AND ot.region_name IS NOT NULL AND TRIM(ot.region_name) <> '') OR ot.region_id = 0)"
     );
     if ($fromDateSql !== '') {
         $observerProgramWhere[] = "$observedDateExpression >= '$fromDateSql'";
     }
-    if ($toDateSql !== '') {
-        $observerProgramWhere[] = "$observedDateExpression <= '$toDateSql'";
+    if ($toDateExclusiveSql !== '') {
+        $observerProgramWhere[] = "$observedDateExpression < '$toDateExclusiveSql'";
+    }
+    if ($fromDateSendSql !== '') {
+        $observerProgramWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+    }
+    if ($toDateSendSql !== '') {
+        $observerProgramWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
     }
     if ($selectedCampusId > 0) {
         $observerProgramWhere[] = "ot.campus_id = " . $selectedCampusId;
@@ -345,12 +416,20 @@ if ($selectedReportView === 'observer_program_summary') {
                         NULLIF(TRIM(ot.observer_login), ''),
                         'Chưa xác định'
                     ) AS observer_name,
-                    COALESCE(
-                        NULLIF(TRIM(ot.region_name), ''),
-                        NULLIF(TRIM(fr.region_name), ''),
-                        'Chưa xác định'
-                    ) AS region_name,
                     CASE
+                        WHEN ot.region_id IS NOT NULL
+                             AND ot.region_id <> ''
+                             AND ot.region_id = 0 THEN 'Chưa xác định'
+                        ELSE COALESCE(
+                            NULLIF(TRIM(ot.region_name), ''),
+                            NULLIF(TRIM(fr.region_name), ''),
+                            'Chưa xác định'
+                        )
+                    END AS region_name,
+                    CASE
+                        WHEN ot.region_id IS NOT NULL
+                             AND ot.region_id <> ''
+                             AND ot.region_id = 0 THEN 999999
                         WHEN ot.region_id IS NOT NULL
                              AND ot.region_id <> ''
                              AND ot.region_id <> 0 THEN ot.region_id
@@ -430,8 +509,14 @@ $probationWhere = array(
 if ($fromDateSql !== '') {
     $probationWhere[] = "$observedDateExpression >= '$fromDateSql'";
 }
-if ($toDateSql !== '') {
-    $probationWhere[] = "$observedDateExpression <= '$toDateSql'";
+if ($toDateExclusiveSql !== '') {
+    $probationWhere[] = "$observedDateExpression < '$toDateExclusiveSql'";
+}
+if ($fromDateSendSql !== '') {
+    $probationWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+}
+if ($toDateSendSql !== '') {
+    $probationWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
 }
 if ($selectedCampusId > 0) {
     $probationWhere[] = "ot.campus_id = " . $selectedCampusId;
@@ -596,17 +681,23 @@ $weakCriteriaDetailGrandTotals = array(
     'observed_teachers' => 0,
     'criteria_counts' => report_detail_build_empty_criteria_counts($weakCriteriaDetailConfig),
 );
-if ($selectedReportView === 'weak_criteria_detail') {
+if ($isWeakCriteriaDetailView) {
     $weakCriteriaDetailWhere = array(
-        "ot.type_report = 'default'",
+        "ot.type_report = '" . $weakCriteriaDetailTypeReport . "'",
         "$observedDateExpression IS NOT NULL",
         "TRIM(IFNULL(ot.teacher_login, '')) <> ''"
     );
     if ($fromDateSql !== '') {
         $weakCriteriaDetailWhere[] = "$observedDateExpression >= '$fromDateSql'";
     }
-    if ($toDateSql !== '') {
-        $weakCriteriaDetailWhere[] = "$observedDateExpression <= '$toDateSql'";
+    if ($toDateExclusiveSql !== '') {
+        $weakCriteriaDetailWhere[] = "$observedDateExpression < '$toDateExclusiveSql'";
+    }
+    if ($fromDateSendSql !== '') {
+        $weakCriteriaDetailWhere[] = "$sentStartDateExpression >= '$fromDateSendSql'";
+    }
+    if ($toDateSendSql !== '') {
+        $weakCriteriaDetailWhere[] = "$sentStartDateExpression <= '$toDateSendSql'";
     }
     if ($selectedCampusId > 0) {
         $weakCriteriaDetailWhere[] = "ot.campus_id = " . $selectedCampusId;
@@ -661,6 +752,7 @@ if ($selectedReportView === 'weak_criteria_detail') {
     }
 
     $latestWeakCriteriaTeacherRows = array();
+    $latestWeakCriteriaRegionTeacherRows = array();
     foreach ($weakCriteriaDetailRows as $weakCriteriaDetailRow) {
         $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
         if ($teacherLogin === '') {
@@ -671,20 +763,46 @@ if ($selectedReportView === 'weak_criteria_detail') {
         if ($regionSort === '') {
             $regionSort = '999999';
         }
-        $regionName = isset($weakCriteriaDetailRow->region_name) ? trim((string)$weakCriteriaDetailRow->region_name) : 'ChÆ°a xÃ¡c Ä‘á»‹nh';
+        $regionName = isset($weakCriteriaDetailRow->region_name) ? trim((string)$weakCriteriaDetailRow->region_name) : 'Chưa xác định';
         if ($regionName === '') {
-            $regionName = 'ChÆ°a xÃ¡c Ä‘á»‹nh';
+            $regionName = 'Chưa xác định';
         }
 
-        if (isset($latestWeakCriteriaTeacherRows[$teacherLogin])) {
+        if (!isset($latestWeakCriteriaTeacherRows[$teacherLogin])) {
+            $latestWeakCriteriaTeacherRows[$teacherLogin] = $weakCriteriaDetailRow;
+        }
+
+        $regionTeacherKey = $regionSort . '||' . $regionName . '||' . $teacherLogin;
+        if (isset($latestWeakCriteriaRegionTeacherRows[$regionTeacherKey])) {
             continue;
         }
-        $latestWeakCriteriaTeacherRows[$teacherLogin] = $weakCriteriaDetailRow;
+        $latestWeakCriteriaRegionTeacherRows[$regionTeacherKey] = $weakCriteriaDetailRow;
+    }
+
+    foreach ($latestWeakCriteriaTeacherRows as $weakCriteriaDetailRow) {
+        $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
+        if ($teacherLogin === '') {
+            continue;
+        }
+
+        $weakCriteriaDetailGrandTotals['observed_teachers']++;
+
+        foreach ($weakCriteriaDetailConfig as $criterion) {
+            $criterionField = $criterion['field'];
+            $criterionRawValue = isset($weakCriteriaDetailRow->{$criterionField}) ? trim((string)$weakCriteriaDetailRow->{$criterionField}) : '';
+            if ($criterionRawValue === '' || !is_numeric($criterionRawValue) || (float)$criterionRawValue >= 2) {
+                continue;
+            }
+
+            if (isset($weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField])) {
+                $weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField]++;
+            }
+        }
     }
 
     $weakCriteriaCampusMap = array();
     $weakCriteriaRegionMap = array();
-    foreach ($latestWeakCriteriaTeacherRows as $weakCriteriaDetailRow) {
+    foreach ($latestWeakCriteriaRegionTeacherRows as $weakCriteriaDetailRow) {
         $teacherLogin = isset($weakCriteriaDetailRow->teacher_login) ? trim((string)$weakCriteriaDetailRow->teacher_login) : '';
         if ($teacherLogin === '') {
             continue;
@@ -728,7 +846,6 @@ if ($selectedReportView === 'weak_criteria_detail') {
 
         $weakCriteriaRegionMap[$regionKey]['observed_teachers']++;
         $weakCriteriaCampusMap[$campusKey]['observed_teachers']++;
-        $weakCriteriaDetailGrandTotals['observed_teachers']++;
 
         foreach ($weakCriteriaDetailConfig as $criterion) {
             $criterionField = $criterion['field'];
@@ -742,9 +859,6 @@ if ($selectedReportView === 'weak_criteria_detail') {
             }
             if (isset($weakCriteriaCampusMap[$campusKey]['criteria_counts'][$criterionField])) {
                 $weakCriteriaCampusMap[$campusKey]['criteria_counts'][$criterionField]++;
-            }
-            if (isset($weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField])) {
-                $weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField]++;
             }
         }
     }
@@ -817,6 +931,12 @@ if ($fromDateValue !== '') {
 if ($toDateValue !== '') {
     $detailExportParams['to_date'] = $toDateValue;
 }
+if ($fromDateSendValue !== '') {
+    $detailExportParams['from_date_send'] = $fromDateSendValue;
+}
+if ($toDateSendValue !== '') {
+    $detailExportParams['to_date_send'] = $toDateSendValue;
+}
 $detailExportUrl = 'export_excel_report_detail.php';
 if (!empty($detailExportParams)) {
     $detailExportUrl .= '?' . http_build_query($detailExportParams);
@@ -830,7 +950,7 @@ echo $msg;
 <link rel="stylesheet" href="../css/report_detail.css?v=20260625_2"/>
 <script type="text/javascript">
     $(function () {
-        $("#from_date, #to_date").datepicker({
+        $("#from_date, #to_date, #from_date_send, #to_date_send").datepicker({
             dateFormat: "dd/mm/yy",
             changeMonth: true,
             changeYear: true,
@@ -870,8 +990,8 @@ echo $msg;
             </ul>
         </div>
         <h2 class="title-primary">
-            <?php echo ($selectedReportView === 'weak_criteria_detail')
-                ? 'Tổng hợp điểm yếu của giáo viên theo chương trình cũ'
+            <?php echo ($isWeakCriteriaDetailView)
+                ? $weakCriteriaDetailPageTitle
                 : (($selectedReportView === 'observer_program_summary')
                 ? 'S&#7888; L&#431;&#7906;NG GV D&#7920; GI&#7900;'
                 : (($selectedReportView === 'system_summary')
@@ -902,6 +1022,9 @@ echo $msg;
                         <option value="weak_criteria_detail" <?php echo ($selectedReportView === 'weak_criteria_detail') ? 'selected="selected"' : ''; ?>>
                             Tổng hợp điểm yếu của giáo viên theo chương trình cũ
                         </option>
+                        <option value="weak_criteria_ck_detail" <?php echo ($selectedReportView === 'weak_criteria_ck_detail') ? 'selected="selected"' : ''; ?>>
+                            T&#7893;ng h&#7907;p &#273;i&#7875;m y&#7871;u c&#7911;a gi&#225;o vi&#234;n theo ch&#432;&#417;ng tr&#236;nh m&#7899;i (CK)
+                        </option>
                     </select>
                 </div>
                 <div class="dashboard-filter__item">
@@ -917,12 +1040,20 @@ echo $msg;
                     </select>
                 </div>
                 <div class="dashboard-filter__item">
-                    <label for="from_date">Từ ngày</label>
+                    <label for="from_date">Từ ngày observe</label>
                     <input class="form-control" type="text" name="from_date" id="from_date" value="<?php echo report_detail_display_text($fromDateValue); ?>"/>
                 </div>
                 <div class="dashboard-filter__item">
-                    <label for="to_date">Đến ngày</label>
+                    <label for="to_date">Đến ngày observe</label>
                     <input class="form-control" type="text" name="to_date" id="to_date" value="<?php echo report_detail_display_text($toDateValue); ?>"/>
+                </div>
+                <div class="dashboard-filter__item">
+                    <label for="from_date_send">T&#7915; ng&#224;y g&#7917;i</label>
+                    <input class="form-control" type="text" name="from_date_send" id="from_date_send" value="<?php echo report_detail_display_text($fromDateSendValue); ?>"/>
+                </div>
+                <div class="dashboard-filter__item">
+                    <label for="to_date_send">&#272;&#7871;n ng&#224;y g&#7917;i</label>
+                    <input class="form-control" type="text" name="to_date_send" id="to_date_send" value="<?php echo report_detail_display_text($toDateSendValue); ?>"/>
                 </div>
                 <div class="dashboard-filter__item dashboard-filter__item--button">
                     <button class="dashboard-filter__button" type="submit">L&#7885;c d&#7919; li&#7879;u</button>
@@ -985,7 +1116,7 @@ echo $msg;
             </table>
         </div>
         <?php } ?>
-        <?php if ($selectedReportView === 'weak_criteria_detail') { ?>
+        <?php if ($isWeakCriteriaDetailView) { ?>
         <?php $weakCriteriaDetailColumnCount = 2 + (count($weakCriteriaDetailConfig) * 2) + 1; ?>
         <div class="dashboard-table-wrap">
             <table class="dashboard-table detail-table detail-table--weak-criteria">
@@ -1000,8 +1131,8 @@ echo $msg;
                 </colgroup>
                 <tr>
                     <th colspan="<?php echo $weakCriteriaDetailColumnCount; ?>" class="detail-banner">
-                        T&#7892;NG H&#7906;P &#272;I&#7874;M Y&#7870;U C&#7910;A GV THEO CH&#431;&#416;NG TR&#204;NH C&#360;
-                        <span class="detail-subtitle">(GV theo bản ghi gần nhất toàn hệ thống và điểm các tiêu chí &lt;2)
+                        <?php echo $weakCriteriaDetailBannerTitle; ?>
+                        <span class="detail-subtitle"><?php echo $weakCriteriaDetailSubtitle; ?>
 </span>
                     </th>
                 </tr>
@@ -1062,7 +1193,7 @@ echo $msg;
                     </tr>
                 <?php } else { ?>
                     <tr class="empty-row">
-                        <td colspan="<?php echo $weakCriteriaDetailColumnCount; ?>">Không có dữ liệu &#273;i&#7875;m y&#7871;u GV theo ch&#431;&#417;ng tr&#236;nh c&#361; trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.</td>
+                        <td colspan="<?php echo $weakCriteriaDetailColumnCount; ?>"><?php echo $weakCriteriaDetailEmptyMessage; ?></td>
                     </tr>
                 <?php } ?>
             </table>

@@ -4,6 +4,7 @@ $menu_array = array("../index.php", "observation_showlist.php");
 $aut = getAuthorised();
 print_header(array($title_scots, $title_observation, $title_list), 'sortable', $aut[1]);
 $title_dashboard_report = 'Dashboard Report';
+$title_dashboard_report_detail='Dashboard Report Detail';
 checkPermissionAndExit("group_view_list");
 $query = "update  observation_teacher set teacher_feedback_status = 1,status_reason = 'expired',sent_end_date = DATE_ADD(sent_start_date, INTERVAL 3 DAY ) WHERE teacher_feedback_status = 3 AND DATE_ADD(sent_start_date, INTERVAL 2 DAY ) < CURDATE()";
 $database->excute_non_query($query);
@@ -381,6 +382,8 @@ echo $msg;
                title='<?php echo _("Report Teacher Quality Report"); ?>'><?php echo $title_observation_export; ?></a>
             <a class="btn-link-add" href='report_new.php?campus_id=<?php echo $_REQUEST['campus_id']; ?>'
                title='<?php echo _("dashboard report "); ?>'><?php echo $title_dashboard_report; ?></a>
+            <a class="btn-link-add" href='report_detail.php?campus_id=<?php echo $_REQUEST['campus_id']; ?>'
+               title='<?php echo _("dashboard report "); ?>'><?php echo $title_dashboard_report_detail; ?></a>
         </p>
         <input type="hidden" name="id" id="id">
         <input type="hidden" name="action" id="action">
