@@ -137,7 +137,7 @@ echo $msg;
                 </li>
             </ul>
         </div>
-        <h2 class="title-primary"><?php echo $title_observation_manage; ?></h2>
+        <h2 class="title-primary" style="font-size: 20px"><?php echo $title_observation_manage; ?></h2>
         <h5 class="title-noti" style="font-size: 13px !important;"><?php echo $title_observation_warning; ?></h5>
     </div>
     <?php
@@ -405,7 +405,7 @@ echo $msg;
             <th><?php echo $title_observation_template; ?></th>
             <th><?php echo $title_class_name; ?> </th>
             <th><?php echo 'Level of class' ?> </th>
-            <th><?php echo 'Region' ?> </th>
+<!--            <th>--><?php //echo 'Region' ?><!-- </th>-->
             <th><?php echo $title_campus; ?></th>
             <th><?php echo $title_observation_date_observed; ?></th>
             <th><?php echo 'Month Observed'; ?></th>
@@ -538,7 +538,7 @@ echo $msg;
                         <input type="hidden" name="list_group_id[]" value="<?php echo $obj->id; ?>"/>
                     </td>
                     <td><?php echo $obj->syllabus_name; ?></td>
-                    <td><?php echo $obj->region_name; ?></td>
+<!--                    <td>--><?php //echo $obj->region_name; ?><!--</td>-->
                     <td> <?php echo $aryCampus[$obj->campus_id]; ?></td>
                     <td style="text-align: center"><?php echo $obj->date_observed; ?></td>
                     <?php
