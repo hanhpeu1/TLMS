@@ -1224,7 +1224,7 @@ if ($selectedReportView === 'observer_program_summary') {
         }
 
         echo '<Row>';
-        echo '<Cell ss:MergeAcross="1" ss:StyleID="TotalCell"><Data ss:Type="String">Tong he thong</Data></Cell>';
+        echo '<Cell ss:MergeAcross="1" ss:StyleID="TotalCell"><Data ss:Type="String">Tổng hệ thống</Data></Cell>';
         foreach ($weakCriteriaDetailConfig as $criterion) {
             $criterionField = $criterion['field'];
             $grandWeakCount = isset($weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField]) ? (int)$weakCriteriaDetailGrandTotals['criteria_counts'][$criterionField] : 0;
