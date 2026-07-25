@@ -157,6 +157,8 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                                     $database->query($sql);
                                     $sql = "UPDATE notification_teacher SET user_login = '$emailCongTy' WHERE user_login = '$emailCaNhan'";
                                     $database->query($sql);
+                                    $sql = "UPDATE dra_t1_user_role SET user_login = '$emailCongTy' WHERE user_login = '$emailCaNhan'";
+                                    $database->query($sql);
                                     $sql = "UPDATE teacher_resources_detail SET teacher_login = '$emailCongTy' WHERE teacher_login = '$emailCaNhan'";
                                     $database->query($sql);
                                     $sql = "UPDATE observation_teacher SET teacher_login = '$emailCongTy' WHERE teacher_login = '$emailCaNhan'";
