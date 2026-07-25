@@ -14,6 +14,26 @@ if (!empty($_REQUEST['insert'])) {
     }
 }
 $id     = isset($_GET['id']) ? $_GET['id'] : '';
+
+$checkRoleAlias = false;
+if(isset($aut[1])){
+    $userLogin = $aut[1];
+    $sql             = "SELECT * FROM `dra_t1_user_role` where user_login = '$userLogin' ";
+    $dra_t1_user_role = $database->excute_query_return_record($sql);
+    $dra_t1_user_role  = (object)$dra_t1_user_role;
+    if($dra_t1_user_role->role_alias == 'vai-tro-tai-ho'){
+        $checkRoleAlias = true;
+    }
+}
+if (
+    date('Y-m-d') >= '2026-07-01'
+    && (
+        empty($id) && !$checkRoleAlias
+    )
+) {
+    header('Location: /group/add_teacher_observation_ck_phonic_new_2025.php');
+    exit;
+}
 ?>
 <style type="text/css">
     .hidden {
@@ -235,7 +255,7 @@ $id     = isset($_GET['id']) ? $_GET['id'] : '';
             </li>
         </ul>
     </div>
-    <h2 class="title-primary"><?php echo $title_observation_add_title; ?></h2>
+    <h2 class="title-primary" style="font-size: 28px!important; font-weight: bold;"><?php echo $title_observation_add_title; ?></h2>
 </div>
 <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css' rel='stylesheet'
       integrity='sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC' crossorigin=anonymous'>
@@ -545,7 +565,16 @@ $id     = isset($_GET['id']) ? $_GET['id'] : '';
         $sql            = "SELECT id, campus_name FROM fu_campus where id = '$obiObservation->campus_id' and  is_deleted < 1";
         $dataCampus = $database->excute_query_return_record($sql);
     }
+
+    $dateObserved = date('Y-m-d');
+    $date_observed = $obiObservation->date_observed;
+    $format = (strpos($date_observed, ':') !== false) ? 'd/m/Y H:i' : 'd/m/Y';
+    $dateO = DateTime::createFromFormat($format, $date_observed);
+    if ($dateO !== false) {
+        $dateObserved =  $dateO->format('Y-m-d');
+    }
     ?>
+    <?php  if ((date('Y-m-d') < '2026-07-01') || $dateObserved < '2026-07-01' || $checkRoleAlias)  { ?>
     <div class="mb-3 row">
         <label for="" class="col-sm-3 col-form-label">Report Type:</label>
         <div class="col-sm-9">
@@ -559,6 +588,7 @@ $id     = isset($_GET['id']) ? $_GET['id'] : '';
             </select>
         </div>
     </div>
+    <?php } ?>
     <div class="mb-3 row">
         <label for="" class="col-sm-3 col-form-label">Teacher:</label>
         <div class="col-sm-9">

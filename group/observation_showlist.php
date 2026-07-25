@@ -137,12 +137,16 @@ echo $msg;
                 </li>
             </ul>
         </div>
-        <h2 class="title-primary"><?php echo $title_observation_manage; ?></h2>
+        <h2 class="title-primary" style="font-size: 20px"><?php echo $title_observation_manage; ?></h2>
         <h5 class="title-noti" style="font-size: 13px !important;"><?php echo $title_observation_warning; ?></h5>
     </div>
     <?php
-    echo _("Total ") . " <font color='red'>" . $total_number . "</font> " . _("record");
     $link_add = 'add_teacher_observation_new_2025.php';
+    if (date('Y-m-d') >= '2026-07-01') {
+        $link_add = 'add_teacher_observation_ck_phonic_new_2025.php';
+    }
+    echo _("Total ") . " <font color='red'>" . $total_number . "</font> " . _("record");
+
 //    if (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic') {
 //        $link_add = 'add_teacher_observation_ck_phonic_new_2025.php';
 //    }
@@ -184,7 +188,7 @@ echo $msg;
                         <?
                         echo "<select class='form-select' name='type_report'  id='type_report' onchange='dosearch();'>";
                         echo "<option value='default'>Other Observation Report</option>";
-                        echo "<option value='phonic' " . ($_REQUEST['type_report'] == 'phonic' ? "selected='selected'" : "") . ">CK Observation Report</option>";
+                        echo "<option value='phonic' " . (($_REQUEST['type_report'] == 'phonic' || $_REQUEST['type_report'] == '') ? "selected='selected'" : "") . ">CK Observation Report</option>";
                         echo "</select>";
                         ?>
                     </div>
@@ -401,7 +405,7 @@ echo $msg;
             <th><?php echo $title_observation_template; ?></th>
             <th><?php echo $title_class_name; ?> </th>
             <th><?php echo 'Level of class' ?> </th>
-            <th><?php echo 'Region' ?> </th>
+<!--            <th>--><?php //echo 'Region' ?><!-- </th>-->
             <th><?php echo $title_campus; ?></th>
             <th><?php echo $title_observation_date_observed; ?></th>
             <th><?php echo 'Month Observed'; ?></th>
@@ -492,7 +496,7 @@ echo $msg;
                 } elseif ($obj->version == 4) {
                     $link = "view_teacher_observation_new_2025.php?id=" . $obj->id;
                     $link_edit = "add_teacher_observation_new_2025.php?id=" . $obj->id;
-                    if (isset($_REQUEST['type_report']) && $_REQUEST['type_report'] == 'phonic') {
+                    if (isset($obj->type_report) && ($obj->type_report == 'phonic')) {
                         $link = "view_teacher_observation_new_2025.php?id=" . $obj->id."&report_type=phonic";
                         $link_edit = "add_teacher_observation_ck_phonic_new_2025.php?id=" . $obj->id;
                     }
@@ -534,7 +538,7 @@ echo $msg;
                         <input type="hidden" name="list_group_id[]" value="<?php echo $obj->id; ?>"/>
                     </td>
                     <td><?php echo $obj->syllabus_name; ?></td>
-                    <td><?php echo $obj->region_name; ?></td>
+<!--                    <td>--><?php //echo $obj->region_name; ?><!--</td>-->
                     <td> <?php echo $aryCampus[$obj->campus_id]; ?></td>
                     <td style="text-align: center"><?php echo $obj->date_observed; ?></td>
                     <?php
