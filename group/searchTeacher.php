@@ -4,7 +4,7 @@ include "resource.inc";
 header('Content-type: text/html; charset=UTF-8');
 $query     = trim($_REQUEST["term"]);
 $campusID  = trim($_REQUEST["campusID"]);
-$sql       = "select user_surname,user_middlename,user_givenname,user_login from fu_user where  user_level=2 and user_login in (SELECT b.user_login FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.campus_id = '$campusID') and  (user_surname like '%$query%' or user_middlename like '%$query%' or user_givenname like '%$query%' or  user_login like '%$query%' or user_code like '%$query%')";
+$sql       = "select user_surname,user_middlename,user_givenname,user_login from fu_user where is_delete=0 and user_level=2 and user_login in (SELECT b.user_login FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.campus_id = '$campusID') and  (user_surname like '%$query%' or user_middlename like '%$query%' or user_givenname like '%$query%' or  user_login like '%$query%' or user_code like '%$query%')";
 $ds        = $database->excute_query_return_array_list($sql);
 $strResult = array();
 for ($i = 0; $i < count($ds); $i++) {
