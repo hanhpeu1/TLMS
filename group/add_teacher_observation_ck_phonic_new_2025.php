@@ -700,25 +700,28 @@ $id     = isset($_GET['id']) ? $_GET['id'] : '';
         <input type="hidden" name="isInsert" value="<?php echo empty($observationId) ? '1' : '0'; ?>">
         <input type="hidden" name="sent_start_date" id="sent_start_date" value="<?php echo $obiObservation->sent_start_date ? $obiObservation->sent_start_date : '' ?>">
 
+        <?php $isApproved = !empty($obiObservation->teacher_feedback_status) && $obiObservation->teacher_feedback_status == 1; ?>
         <div class="mb-3 row">
             <div class="col-sm-3">
             </div>
-            <div class="col-sm-2">
-                <input class="form-btn-link-add" name='save' type='button' value='<?php echo $title_save_draft; ?>'
-                       onclick="dosubmit_2025('observation_add_new_2025')"
-                       style="width: 120px; display: block; align-content: center;margin: 0 auto;float:left">
-            </div>
-            <div class="col-sm-2">
-                <input class="form-btn-link-add" name='save' type='button' value='<?php echo $title_send; ?>'
-                       onclick="dosubmit_2025('observation_add_send_new_2025', 'send')"
-                       style="width: 100px; display: block; margin-left:15px; align-content: center;margin: 0 auto;float:left">
-            </div>
-            <div class="col-sm-2">
+            <?php if (!$isApproved) { ?>
+                <div class="col-sm-2">
+                    <input class="form-btn-link-add" name='save' type='button' value='<?php echo $title_save_draft; ?>'
+                           onclick="dosubmit_2025('observation_add_new_2025')"
+                           style="width: 120px; display: block; align-content: center;margin: 0 auto;float:left">
+                </div>
+                <div class="col-sm-2">
+                    <input class="form-btn-link-add" name='save' type='button' value='<?php echo $title_send; ?>'
+                           onclick="dosubmit_2025('observation_add_send_new_2025', 'send')"
+                           style="width: 100px; display: block; margin-left:15px; align-content: center;margin: 0 auto;float:left">
+                </div>
+            <?php } ?>
+            <div class="<?php echo $isApproved ? 'col-sm-6 text-center' : 'col-sm-2'; ?>">
                 <?php if (!empty($obiObservation->id)) { ?>
                     <a class="btn-link-add"
                        href="view_teacher_observation_new_2025.php?id=<?php echo $obiObservation->id; ?>&report_type=phonic"
-                       style="width: 114px; display: block; align-content: center;margin: 0 auto;float:left"><?php echo $title_print; ?></a>
-                <? } ?>
+                       style="width: 114px; display: block; align-content: center;margin: 0 auto;<?php echo $isApproved ? '' : 'float:left'; ?>"><?php echo $title_print; ?></a>
+                <?php } ?>
             </div>
             <div class="col-sm-3">
             </div>
