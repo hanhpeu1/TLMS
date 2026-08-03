@@ -13,6 +13,7 @@ $arrs = array();
 $ids = '';
 $number_success = 0;
 $number_error = 0;
+
 function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $phone, $content)
 {
     $arrs[] = array(
@@ -26,6 +27,126 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
         'phone' => $phone,
         'error' => $content
     );
+}
+
+function cleanImportValue($value)
+{
+    $value = trim((string)$value);
+    return preg_replace('/\s+/', '', $value);
+}
+
+function escSql($value)
+{
+    $value = trim((string)$value);
+    if (function_exists('mysql_real_escape_string')) {
+        return mysql_real_escape_string($value);
+    }
+    if (function_exists('mysql_escape_string')) {
+        return mysql_escape_string($value);
+    }
+    return addslashes($value);
+}
+
+function isCompanyEmail($email)
+{
+    return preg_match('/@(.+\.)?scotsenglish\.com$/i', trim((string)$email));
+}
+
+function getUserByCode($code)
+{
+    global $database;
+    $code = escSql($code);
+    if ($code === '') {
+        return false;
+    }
+    $sql = "SELECT * FROM fu_user WHERE user_code = '$code' OR user_login = '$code' OR user_email = '$code' LIMIT 1";
+    return $database->excute_query_return_record($sql);
+}
+
+function runUpdate($sql, &$errors)
+{
+    global $database;
+    $result = $database->query($sql);
+    if ($result === false) {
+        $errors[] = $sql;
+        return false;
+    }
+    return true;
+}
+
+function syncRelatedDataToCompanyEmail($oldEmail, $companyEmail, &$errors)
+{
+    $oldEmail = escSql($oldEmail);
+    $companyEmail = escSql($companyEmail);
+
+    if ($oldEmail === '' || $companyEmail === '' || strtolower($oldEmail) === strtolower($companyEmail)) {
+        return true;
+    }
+
+    // Các bảng dưới đây thường có unique key theo cặp/cụm field.
+    // Nếu email công ty đã có dòng tương ứng, cần xóa dòng email cá nhân trước để tránh duplicate khi UPDATE.
+    $queries = array(
+        "DELETE old_gt FROM fu_group_teacher old_gt INNER JOIN fu_group_teacher new_gt ON new_gt.groupid = old_gt.groupid AND new_gt.teacher_login = '$companyEmail' WHERE old_gt.teacher_login = '$oldEmail'",
+        "UPDATE fu_group_teacher SET teacher_login = '$companyEmail' WHERE teacher_login = '$oldEmail'",
+
+        "DELETE old_uc FROM fu_user_campus old_uc INNER JOIN fu_user_campus new_uc ON new_uc.campus_id = old_uc.campus_id AND new_uc.user_login = '$companyEmail' WHERE old_uc.user_login = '$oldEmail'",
+        "UPDATE fu_user_campus SET user_login = '$companyEmail' WHERE user_login = '$oldEmail'",
+
+        "DELETE old_role FROM dra_t1_user_role old_role INNER JOIN dra_t1_user_role new_role ON new_role.role_id = old_role.role_id AND new_role.role_alias = old_role.role_alias AND new_role.user_login = '$companyEmail' WHERE old_role.user_login = '$oldEmail'",
+        "UPDATE dra_t1_user_role SET user_login = '$companyEmail' WHERE user_login = '$oldEmail'",
+
+        "DELETE old_res FROM teacher_resources_detail old_res INNER JOIN teacher_resources_detail new_res ON new_res.resource_id = old_res.resource_id AND new_res.teacher_login = '$companyEmail' WHERE old_res.teacher_login = '$oldEmail'",
+        "UPDATE teacher_resources_detail SET teacher_login = '$companyEmail' WHERE teacher_login = '$oldEmail'",
+
+        "DELETE old_noti FROM notification_teacher old_noti INNER JOIN notification_teacher new_noti ON new_noti.notification_id = old_noti.notification_id AND new_noti.user_login = '$companyEmail' WHERE old_noti.user_login = '$oldEmail'",
+        "UPDATE notification_teacher SET user_login = '$companyEmail' WHERE user_login = '$oldEmail'",
+
+        "UPDATE notification SET teacher_login = '$companyEmail' WHERE teacher_login = '$oldEmail'",
+        "UPDATE observation_teacher SET teacher_login = '$companyEmail' WHERE teacher_login = '$oldEmail'"
+    );
+
+    foreach ($queries as $sql) {
+        runUpdate($sql, $errors);
+    }
+
+    return empty($errors);
+}
+
+function deactivateMergedPersonalUser($oldEmail, $companyUserId, &$errors)
+{
+    $oldEmail = escSql($oldEmail);
+    $companyUserId = intval($companyUserId);
+
+    if ($oldEmail === '' || $companyUserId <= 0) {
+        return true;
+    }
+
+    // Không xóa user cá nhân để còn lịch sử; chỉ deactive để tránh login/danh sách bị trùng sau khi dữ liệu đã merge về email công ty.
+    $sql = "UPDATE fu_user SET is_delete = 1 WHERE id <> $companyUserId AND (user_login = '$oldEmail' OR user_code = '$oldEmail' OR user_email = '$oldEmail')";
+    return runUpdate($sql, $errors);
+}
+
+function buildUserUpdateFields($maGv, $dateBirthday, $passport, $soDienThoai)
+{
+    $updateFields = array();
+
+    if (!empty($maGv)) {
+        $updateFields[] = "ma_nguoi_dung = '" . escSql($maGv) . "'";
+    }
+
+    if (!empty($dateBirthday)) {
+        $updateFields[] = "user_DOB = '" . escSql($dateBirthday) . "'";
+    }
+
+    if (!empty($passport)) {
+        $updateFields[] = "passport_no = '" . escSql($passport) . "'";
+    }
+
+    if (!empty($soDienThoai)) {
+        $updateFields[] = "user_telephone = '" . escSql($soDienThoai) . "'";
+    }
+
+    return $updateFields;
 }
 
 ?>
@@ -48,7 +169,7 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
 <div class="thongbao">
     <?php
     if ($_POST['action'] == 'importuser') {
-        if ($_FILES['csv'][size] > 0) {
+        if ($_FILES['csv']['size'] > 0) {
             //get the csv file
             $fileTmp = $_FILES['csv']['tmp_name'];
             $name = $_FILES['csv']['name'];
@@ -61,26 +182,17 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
             $highestColumn = $sheet->getHighestColumn();
 
             for ($row = 2; $row <= $highestRow; $row++) {
-                $rowData = $sheet->rangeToArray(
-                    "A{$row}:{$highestColumn}{$row}", // từ cột A đến cột cuối
-                    NULL,
-                    TRUE,
-                    FALSE
-                );
-//                echo '<pre>'; print_r($rowData); echo '</pre>'; die;
-                $maGv = $rowData[$row - 1][1];
-                $campus = $rowData[$row - 1][2];
-                $nameGv = $rowData[$row - 1][3];
-                $birthday = $rowData[$row - 1][4];
-                $passport = $rowData[$row - 1][5];
-                $emailCaNhan = $rowData[$row - 1][6];
-                $emailCaNhan = trim($emailCaNhan);
-                $emailCaNhan = preg_replace('/\s+/', '', $emailCaNhan);
-                $emailCongTy = $rowData[$row - 1][7];
-                $emailCongTy = trim($emailCongTy);
-                $emailCongTy = preg_replace('/\s+/', '', $emailCongTy);
-                $soDienThoai = $rowData[$row - 1][8];
-                $soDienThoai = str_replace("'", "", $soDienThoai);
+                // File mẫu có cột A là STT, nên dữ liệu bắt đầu từ cột B.
+                // Đọc trực tiếp từng cell để tránh lệch key do PHPExcel::rangeToArray trên các phiên bản khác nhau.
+                $maGv = trim((string)$sheet->getCellByColumnAndRow(1, $row)->getValue());
+                $campus = trim((string)$sheet->getCellByColumnAndRow(2, $row)->getValue());
+                $nameGv = trim((string)$sheet->getCellByColumnAndRow(3, $row)->getValue());
+                $birthday = $sheet->getCellByColumnAndRow(4, $row)->getValue();
+                $passport = trim((string)$sheet->getCellByColumnAndRow(5, $row)->getValue());
+                $emailCaNhan = cleanImportValue($sheet->getCellByColumnAndRow(6, $row)->getValue());
+                $emailCongTy = cleanImportValue($sheet->getCellByColumnAndRow(7, $row)->getValue());
+                $soDienThoai = str_replace("'", "", trim((string)$sheet->getCellByColumnAndRow(8, $row)->getValue()));
+
                 if (!empty($birthday)) {
                     if (is_numeric($birthday)) {
                         $phpDate = PHPExcel_Shared_Date::ExcelToPHP($birthday);
@@ -96,87 +208,71 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                 } else {
                     $dateBirthday = null;
                 }
-                $updateFields = [];
 
-                if (!empty($maGv)) {
-                    $updateFields[] = "ma_nguoi_dung = '$maGv'";
-                }
-
-                if (!empty($dateBirthday)) {
-                    $updateFields[] = "user_DOB = '$dateBirthday'";
-                }
-
-                if (!empty($passport)) {
-                    $updateFields[] = "passport_no = '$passport'";
-                }
-                if (!empty($soDienThoai)) {
-                    $updateFields[] = "user_telephone = '$soDienThoai'";
-                }
-
-                if (!empty($emailCongTy)) {
-                    $sql = "SELECT * FROM fu_user WHERE user_code = '$emailCongTy' LIMIT 1";
-                    $infoUser = $database->excute_query_return_record($sql);
-                    if ($infoUser) {
-                        $userId = $infoUser['id'];
-                        $update = "UPDATE fu_user SET " . implode(", ", $updateFields) . " WHERE id = $userId";
-                        $result = $database->query($update);
-                        if ($result === false) {
-                            pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, "Query: $update");
-                        }else{
-                            pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Đã tồn tại trên hệ thống và đã được update thông tin');
-                        }
-                        continue;
-                    }
-
-                }
-                if (!empty($emailCaNhan)) {
-                    // Truy vấn lấy 1 record theo email
-                    $sql = "SELECT * FROM fu_user WHERE user_code = '$emailCaNhan' LIMIT 1";
-                    $infoUser = $database->excute_query_return_record($sql);
-                    if ($infoUser) {
-                        $userId = $infoUser['id'];
-                        $ids = $ids . ', ' . $infoUser['id'];
-                        if (!empty($emailCongTy) && $infoUser['user_code'] !== $emailCongTy) {
-                            $updateFields[] = "user_login = '$emailCongTy'";
-                            $updateFields[] = "user_code = '$emailCongTy'";
-                            $updateFields[] = "user_email = '$emailCongTy'";
-                        }
-                        if (!empty($updateFields)) {
-
-                            $update = "UPDATE fu_user SET " . implode(", ", $updateFields) . " WHERE id = $userId";
-                            $result = $database->query($update);
-                            if ($result === false) {
-                                $errorMessage = $database->error;
-                                $errorCode    = $database->errno;
-                                pushError($arrs, $maGv, $campus, $nameGv, $dateBirthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, "SQL Error (ID: $userId) - Code: {$database->errno} - Message: {$database->error} - Query: $update");
-                                $number_error = $number_error + 1;
-                            } else {
-                                $number_success = $number_success + 1;
-                                if (!empty($emailCongTy)) {
-                                    $sql = "UPDATE fu_group_teacher SET teacher_login = '$emailCongTy' WHERE teacher_login = '$emailCaNhan'";
-                                    $database->query($sql);
-                                    $sql = "UPDATE notification_teacher SET user_login = '$emailCongTy' WHERE user_login = '$emailCaNhan'";
-                                    $database->query($sql);
-                                    $sql = "UPDATE dra_t1_user_role SET user_login = '$emailCongTy' WHERE user_login = '$emailCaNhan'";
-                                    $database->query($sql);
-                                    $sql = "UPDATE teacher_resources_detail SET teacher_login = '$emailCongTy' WHERE teacher_login = '$emailCaNhan'";
-                                    $database->query($sql);
-                                    $sql = "UPDATE observation_teacher SET teacher_login = '$emailCongTy' WHERE teacher_login = '$emailCaNhan'";
-                                    $database->query($sql);
-                                }
-                            }
-
-                        }
-
-                    } else {
-                        $number_error = $number_error + 1;
-                        pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Không tồn tại thông tin người dùng');
-                    }
-                } else {
-                    $number_error = $number_error + 1;
-                    pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Email không tồn tại');
+                if (empty($emailCongTy)) {
+                    $number_error++;
+                    pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Email công ty không tồn tại');
                     continue;
                 }
+
+                if (!isCompanyEmail($emailCongTy)) {
+                    $number_error++;
+                    pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Email công ty không thuộc domain scotsenglish.com');
+                    continue;
+                }
+
+                $updateFields = buildUserUpdateFields($maGv, $dateBirthday, $passport, $soDienThoai);
+                $companyUser = getUserByCode($emailCongTy);
+                $personalUser = !empty($emailCaNhan) ? getUserByCode($emailCaNhan) : false;
+                $syncErrors = array();
+
+                if ($companyUser) {
+                    $companyUserId = $companyUser['id'];
+
+                    if (!empty($updateFields)) {
+                        $update = "UPDATE fu_user SET " . implode(", ", $updateFields) . " WHERE id = $companyUserId";
+                        runUpdate($update, $syncErrors);
+                    }
+
+                    if (!empty($emailCaNhan)) {
+                        syncRelatedDataToCompanyEmail($emailCaNhan, $emailCongTy, $syncErrors);
+                        if ($personalUser && $personalUser['id'] != $companyUserId) {
+                            deactivateMergedPersonalUser($emailCaNhan, $companyUserId, $syncErrors);
+                        }
+                    }
+
+                    if (empty($syncErrors)) {
+                        $number_success++;
+                        pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Đã đồng bộ dữ liệu liên quan về email công ty');
+                    } else {
+                        $number_error++;
+                        pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Có lỗi khi đồng bộ: ' . implode(' | ', $syncErrors));
+                    }
+                    continue;
+                }
+
+                if ($personalUser) {
+                    $personalUserId = $personalUser['id'];
+                    $updateFields[] = "user_login = '" . escSql($emailCongTy) . "'";
+                    $updateFields[] = "user_code = '" . escSql($emailCongTy) . "'";
+                    $updateFields[] = "user_email = '" . escSql($emailCongTy) . "'";
+
+                    $update = "UPDATE fu_user SET " . implode(", ", $updateFields) . " WHERE id = $personalUserId";
+                    runUpdate($update, $syncErrors);
+                    syncRelatedDataToCompanyEmail($emailCaNhan, $emailCongTy, $syncErrors);
+
+                    if (empty($syncErrors)) {
+                        $number_success++;
+                        pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Đã đổi user cá nhân sang email công ty và đồng bộ dữ liệu liên quan');
+                    } else {
+                        $number_error++;
+                        pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Có lỗi khi đổi email: ' . implode(' | ', $syncErrors));
+                    }
+                    continue;
+                }
+
+                $number_error++;
+                pushError($arrs, $maGv, $campus, $nameGv, $birthday, $passport, $emailCaNhan, $emailCongTy, $soDienThoai, 'Không tìm thấy user theo email cá nhân hoặc email công ty');
             }
         }
         if (count($arrs)) {
@@ -196,7 +292,7 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                     <th style="width: 5%;">Email cá nhân</th>
                     <th style="width: 5%;">Email công ty</th>
                     <th style="width: 5%;">SỐ ĐIỆN THOẠI</th>
-                    <th style="width: 15%;">Lỗi</th>
+                    <th style="width: 15%;">Kết quả</th>
                 </tr>
                 <?php foreach ($arrs as $k => $item) { ?>
                     <tr>
@@ -214,7 +310,7 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                 <?php } ?>
                 <tr>
                     <td colspan="8">
-                        <a href="export_update_email_teacher_error.php" target="_blank">Xuất Excel trường hợp lỗi</a>
+                        <a href="export_update_email_teacher_error.php" target="_blank">Xuất Excel kết quả xử lý</a>
                     </td>
                 </tr>
             </table>
@@ -229,7 +325,7 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
                 <br/>
                 <br/>
 
-                <?php echo _("Ghi chú: Nếu trường hợp user đã tồn tại trên hệ thống. Hệ thống sẽ tự động update lại mã người dùng đó theo email"); ?>
+                <?php echo _("Ghi chú: Nếu có cả email cá nhân và email công ty, hệ thống sẽ đồng bộ dữ liệu liên quan về email công ty scotsenglish.com"); ?>
                 <br><?php echo _("Tải file mẫu tại đây: "); ?>
                 <a href="TemplateImportUserCode.xls">tại đây.</a>
                 <br/><br/>
@@ -244,5 +340,4 @@ function pushError(&$arrs, $maGv, $campus, $nameGv, $birthday, $passport, $email
 </body>
 </html>
 <?php print_footer(); ?>
-
 

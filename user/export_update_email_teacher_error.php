@@ -7,9 +7,8 @@ if (!isset($_SESSION['error_arrs']) || empty($_SESSION['error_arrs'])) {
 }
 
 $arrs = $_SESSION['error_arrs'];
-header("Content-Type: application/vnd.ms-excel");
-header("Content-Disposition: attachment; filename=Danh sách dữ liệu lỗi.xls");
-header('Content-type: text/html; charset=UTF-8');
+header("Content-Type: application/vnd.ms-excel; charset=UTF-8");
+header("Content-Disposition: attachment; filename=Danh sách kết quả xử lý.xls");
 ?>
 <table>
     <thead>
@@ -23,7 +22,7 @@ header('Content-type: text/html; charset=UTF-8');
         <th style="width: 5%;">Email cá nhân</th>
         <th style="width: 5%;">Email công ty</th>
         <th style="width: 5%;">SỐ ĐIỆN THOẠI</th>
-        <th style="width: 15%;">Lỗi</th>
+        <th style="width: 15%;">Kết quả</th>
     </tr>
     </thead>
     <tbody>
@@ -31,7 +30,7 @@ header('Content-type: text/html; charset=UTF-8');
     foreach ($arrs as $key => $item ) {
         ?>
         <tr>
-            <td><?php echo $k + 1; ?></td>
+            <td><?php echo $key + 1; ?></td>
             <td><?php echo $item['maGv']; ?></td>
             <td><?php echo $item['campus']; ?></td>
             <td><?php echo $item['nameGv']; ?></td>
