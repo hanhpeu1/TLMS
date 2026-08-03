@@ -261,8 +261,8 @@ $ms_sso = array(
     'client_id' => '6513a4bf-05fb-43ee-aeac-50338f545dd9',
     'client_secret' => '4.c8Q~90SZ~IqPOuXx__E3u8Qkhb5UYjhnKWUad7',
     'company_domain' => 'scotsenglish.com',
-    'redirect_uri' => 'https://tlmsdev.scotsenglish.com/auth/microsoft',
-    'post_logout_redirect_uri' => 'https://tlmsdev.scotsenglish.com/login.php',
+    'post_logout_redirect_uri' => 'https://tlms.scotsenglish.edu.vn/login.php',
+    'redirect_uri' => 'https://tlms.scotsenglish.edu.vn/auth/microsoft',
     'default_staff_type' => 1,
     'default_campus_id' => ''
 );
