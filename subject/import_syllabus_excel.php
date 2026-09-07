@@ -50,6 +50,9 @@ if ($_FILES['csv'][size] > 0) {
         $tu_hoc      = mysql_real_escape_string($tu_hoc);
 
         $sql = "UPDATE t7_syllabus_plan set unit='$unit', noi_dung='$noi_dung',tu_hoc='$tu_hoc', muc_tieu = '$muc_tieu' WHERE course_session='$current_session' and syllabus_id='$syllabus_id'";
+        print "<pre>";
+        print_r($sql);
+        print "</pre>"; die;
         $database->excute_non_query($sql);
     } while ($current_row > 0);
     $subject_id = mysql_real_escape_string(trim($_REQUEST['id']));
