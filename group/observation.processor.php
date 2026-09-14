@@ -48,11 +48,81 @@ class observation_list
         $obj_observation->Load($database);
         $action = trim(strtolower($_POST["action"] ? $_POST["action"] : ($_REQUEST["action"] ? $_REQUEST["action"] : '')));
         switch ($action) {
+            case 'dorestore':
+                if (basename($_SERVER['PHP_SELF']) == 'observation_show_delete.php') {
+                    $observationId = intval($_POST["id"] ? $_POST["id"] : ($_REQUEST["id"] ? $_REQUEST["id"] : 0));
+                    if ($observationId <= 0) {
+                        $msg = "<span style='color: red;'>Observation not found.</span>";
+                        break;
+                    }
+
+                    if (checkPermission("group_delete") || checkPermission("group_delete_abs_approve")) {
+                        $userLoginRestore = mysql_real_escape_string($_SESSION['UserName']);
+                        $sql = "SELECT CONCAT(TRIM(user_surname),' ',TRIM(user_middlename),' ',TRIM(user_givenname)) FROM fu_user WHERE user_login = '$userLoginRestore'";
+                        $user_restore = trim($database->excute_query_get_one_result($sql));
+                        if (empty($user_restore)) {
+                            $user_restore = $_SESSION['UserName'];
+                        }
+                        $user_restore = mysql_real_escape_string($user_restore);
+
+                        $sql = "update observation_teacher set is_delete = 0, user_restores = '$user_restore' where id = '$observationId' and is_delete = 1";
+                        $database->excute_non_query($sql);
+                        $msg = "<span style='color: red;'>Restore Observation Success.</span>";
+                        unset($_GET['action'], $_GET['id'], $_REQUEST['action'], $_REQUEST['id']);
+                        $redirectUrl = 'observation_show_delete.php';
+                        if (!empty($_GET)) {
+                            $redirectUrl .= '?' . http_build_query($_GET);
+                        }
+                        header("Location: " . $redirectUrl);
+                        exit;
+                    } else {
+                        $msg = "<span style='color: red;'>You do not have permission to restore observation.</span>";
+                    }
+                    break;
+                }
             case 'dodelete':
-                $teacher_login = $obj_observation->teacher_login;
-                $obj_observation->delete($database);
+                $observationId = intval($_POST["id"] ? $_POST["id"] : ($_REQUEST["id"] ? $_REQUEST["id"] : 0));
+                $userLoginDelete = mysql_real_escape_string($_SESSION['UserName']);
+                $sql = "SELECT CONCAT(TRIM(user_surname),' ',TRIM(user_middlename),' ',TRIM(user_givenname)) FROM fu_user WHERE user_login = '$userLoginDelete'";
+                $user_delete = trim($database->excute_query_get_one_result($sql));
+                if (empty($user_delete)) {
+                    $user_delete = $_SESSION['UserName'];
+                }
+                $user_delete = mysql_real_escape_string($user_delete);
+
+                $sql = "select teacher_login from observation_teacher where id = '$observationId' and (is_delete = 0 or is_delete is null)";
+                $teacher_login = mysql_real_escape_string($database->excute_query_get_one_result($sql));
+
+                $sql = "select teacher_feedback_status from observation_teacher where id = '$observationId' and (is_delete = 0 or is_delete is null)";
+                $teacher_feedback_status = $database->excute_query_get_one_result($sql);
+
+                if ($observationId <= 0 || empty($teacher_login)) {
+                    $msg = "<span style='color: red;'>Observation not found.</span>";
+                    break;
+                }
+
+                if ($teacher_feedback_status == 1) {
+                    if (checkPermission("group_delete_abs_approve")) {
+                        $sql = "update observation_teacher set is_delete = 1, date_delete = NOW(), user_delete = '$user_delete' where id = '$observationId' and (is_delete = 0 or is_delete is null)";
+                        $database->excute_non_query($sql);
+                        $msg = "<span style='color: red;'>Delete Observation Success.</span>";
+                    } else {
+                        $msg = "<span style='color: red;'>You do not have permission to delete approved observation.</span>";
+                        break;
+                    }
+                } else {
+                    if (checkPermission("group_delete")) {
+                        $sql = "update observation_teacher set is_delete = 1, date_delete = NOW(), user_delete = '$user_delete' where id = '$observationId' and (is_delete = 0 or is_delete is null)";
+                        $database->excute_non_query($sql);
+                        $msg = "<span style='color: red;'>Delete Observation Success.</span>";
+                    } else {
+                        $msg = "<span style='color: red;'>You do not have permission to delete observation.</span>";
+                        break;
+                    }
+                }
+
                 $avg_ranking = 1;
-                $sql = "select (sum(actual_score)/count(*)) from observation_teacher where teacher_login = '$teacher_login'";
+                $sql = "select (sum(actual_score)/count(*)) from observation_teacher where teacher_login = '$teacher_login' and (is_delete = 0 or is_delete is null)";
                 $avg_score = $database->excute_query_get_one_result($sql);
                 $avg_score = round($avg_score);
                 if ($avg_score < 14) {
@@ -67,9 +137,9 @@ class observation_list
                     $avg_ranking = 5;
                 }
 
-                $sql = "update observation_teacher set avg_ranking = '$avg_ranking' where teacher_login = '$teacher_login'";
+                $sql = "update observation_teacher set avg_ranking = '$avg_ranking' where teacher_login = '$teacher_login' and (is_delete = 0 or is_delete is null)";
                 $database->excute_non_query($sql);
-                $msg = "<span style='color: red;'>Delete Observation Success.</span>";
+                break;
             default :
                 break;
         }
@@ -98,6 +168,12 @@ class observation_list
         $from_date_sent = !empty($_REQUEST['from_date_sent']) ? $_REQUEST['from_date_sent'] : '';
         $to_date_sent = !empty($_REQUEST['to_date_sent']) ? $_REQUEST['to_date_sent'] : '';
         $type_report = $_REQUEST["type_report"] ? $_REQUEST["type_report"] :'phonic';
+        if (basename($_SERVER['PHP_SELF']) == 'observation_show_delete.php') {
+            $creteria_and[] = (object)array("FieldName" => "observation_teacher.is_delete", "FieldValue" => "1", "Type" => 'eq');
+        } else {
+            $creteria_and[] = (object)array("FieldName" => "observation_teacher.is_delete", "FieldValue" => "0", "Type" => 'eq');
+        }
+
         if (!$checkPermissionConnectAllData) {
             $creteria_and[] = (object)array("FieldName" => "observation_teacher.campus_id", "FieldValue" => "SELECT a.id FROM fu_campus a, fu_user_campus b where a.id = b.campus_id and b.user_login='$userLogin' ", "Type" => 'IN');
         }

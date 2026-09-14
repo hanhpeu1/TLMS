@@ -2,6 +2,12 @@
 include "observation.processor.php";
 $menu_array = array("../index.php", "observation_showlist.php");
 $aut = getAuthorised();
+$checkRoleTLQM = false;
+if (isset($aut[1])) {
+    $userLoginTLQM = mysql_real_escape_string($aut[1]);
+    $sql = "SELECT COUNT(*) FROM dra_t1_user_role WHERE user_login = '$userLoginTLQM' AND LOWER(role_alias) = 'tlqm'";
+    $checkRoleTLQM = $database->excute_query_get_one_result($sql) > 0;
+}
 print_header(array($title_scots, $title_observation, $title_list), 'sortable', $aut[1]);
 $title_dashboard_report = 'Dashboard Report';
 $title_dashboard_report_detail='Dashboard Report Detail';
@@ -72,11 +78,8 @@ echo $msg;
 </style>
 <script type="text/javascript">
     function dodelete(id) {
-        var form = document.group_filter;
-        form.id.value = id;
         if (confirm("<?php echo _("Bạn có chắc muốn xóa bản ghi này?"); ?>")) {
-            form.action.value = "dodelete";
-            form.submit();
+            window.location.href = 'observation_showlist.php?action=dodelete&id=' + encodeURIComponent(id);
         }
     }
 
@@ -384,6 +387,10 @@ echo $msg;
                title='<?php echo _("dashboard report "); ?>'><?php echo $title_dashboard_report; ?></a>
             <a class="btn-link-add" href='report_detail.php?campus_id=<?php echo $_REQUEST['campus_id']; ?>'
                title='<?php echo _("dashboard report "); ?>'><?php echo $title_dashboard_report_detail; ?></a>
+            <?php if ($checkRoleTLQM) { ?>
+                <a class="btn-link-add" href='observation_show_delete.php'
+                   title='<?php echo _("Observation delete"); ?>'><?php echo "Observation delete"; ?></a>
+            <?php } ?>
         </p>
         <input type="hidden" name="id" id="id">
         <input type="hidden" name="action" id="action">
@@ -414,6 +421,9 @@ echo $msg;
             <!-- <th>< ?php echo "RANKING"; ?></th> -->
 
             <th><?php echo $title_report_status; ?></th>
+            <th><?php echo "Delete By"; ?></th>
+            <th><?php echo "Approve Status"; ?></th>
+            <th><?php echo "Restorer"; ?></th>
             <th><?php echo $title_action; ?></th>
             <th><?php echo $title_observation_actual_score; ?></th>
             <th><?php echo "RANKING"; ?></th>
@@ -564,6 +574,16 @@ echo $msg;
                         <?php echo($obj->status == 1 ? "Sent" : "Save as draft") ?><br>
                         <?php echo(!empty($obj->sent_start_date) && $obj->sent_start_date != '0000-00-00' ? date('d/m/Y', strtotime($obj->sent_start_date)) : '') ?>
                     </td>
+                    <td>
+                        <?php echo(!empty($obj->date_delete) && $obj->date_delete != '0000-00-00 00:00:00' ? date('d/m/Y H:i:s', strtotime($obj->date_delete)) : '') ?><br>
+                        <?php echo $obj->user_delete; ?>
+                    </td>
+                    <td style="text-align: center">
+                        <?php echo $obj->teacher_feedback_status == 1 ? "Approve" : ""; ?>
+                    </td>
+                    <td>
+                        <?php echo $obj->user_restores; ?>
+                    </td>
 
                     <td style="text-align: center">
                         <?php
@@ -573,12 +593,21 @@ echo $msg;
                             |||
                             <?php
                         }
-                        if (checkPermission("group_delete") && (empty($obj->teacher_feedback_status) || $obj->teacher_feedback_status == 2 || $obj->teacher_feedback_status == 3)) {
-                            ?>
-                            <a href="javascript:dodelete(<?php echo $obj->id ?>)"><?php echo $title_delete; ?> </a>
-                            <?php
+                        if ($obj->teacher_feedback_status == 1) {
+                            if (checkPermission("group_delete_abs_approve")) {
+                                ?>
+                                <a href="javascript:dodelete(<?php echo $obj->id ?>)"><?php echo $title_delete; ?> </a>
+                                <?php
+                            }
+                        } else {
+                            if (checkPermission("group_delete") && (empty($obj->teacher_feedback_status) || $obj->teacher_feedback_status == 2 || $obj->teacher_feedback_status == 3)) {
+                                ?>
+                                <a href="javascript:dodelete(<?php echo $obj->id ?>)"><?php echo $title_delete; ?> </a>
+                                <?php
+                            }
                         }
-                        echo $obj->teacher_feedback_status == 1 ? "Approve" : ""; ?>
+
+                        ?>
                     </td>
                     <td style="text-align: center"><?php echo $obj->actual_score . "/20" ?></td>
                     <td class="icon" style="text-align: center"><?php echo $obj->ranking . " "; ?>
