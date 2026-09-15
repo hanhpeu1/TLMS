@@ -45,10 +45,10 @@ $listResourses = $database->excute_query_return_array_list($sql);
 $sql           = "SELECT count(1) FROM teacher_resources_detail where teacher_login ='$user_login' and is_read = 0";
 $number_resourses_not_read = $database->excute_query_get_one_result($sql);
 
-$sql             = "SELECT * FROM `observation_teacher` where teacher_login ='$user_login' and status = 1 ";
+$sql             = "SELECT * FROM `observation_teacher` where teacher_login ='$user_login' and status = 1 and is_delete =0 ";
 $observationlist = $database->excute_query_return_array_list($sql);
 
-$sql           = "select count(1) from observation_teacher where teacher_login='$user_login' and status = 1 and is_read != 1";
+$sql           = "select count(1) from observation_teacher where teacher_login='$user_login' and status = 1 and is_read != 1 and is_delete =0 ";
 $number_observation_not_read = $database->excute_query_get_one_result($sql);
 
 ?>
