@@ -1,6 +1,6 @@
 <?php
 include "user.processor.php";
-$aut        = getAuthorised();
+$aut = getAuthorised();
 $menu_array = array("../index.php", "list_staff.php");
 print_header(array($title_scots, $title_user_list_menu, $title_add), '', $aut[1]);
 checkPermissionAndExit("user_add");
@@ -56,10 +56,10 @@ user_edit::pageload();
             document.getElementById("teaching_certificate").parentNode.parentNode.style.display = "none";
             document.getElementById("row-staff_type").removeAttribute("style");
             document.getElementById("ma_nguoi_dung").parentNode.parentNode.removeAttribute("style");
-            if(user_level.value == "3"){
+            if (user_level.value == "3") {
                 document.getElementById("staff_type").parentNode.parentNode.style.display = "none";
             }
-            if(user_level.value == "1"){
+            if (user_level.value == "1") {
                 document.getElementById("ma_nguoi_dung").parentNode.parentNode.style.display = "none";
             }
 
@@ -247,7 +247,7 @@ user_edit::pageload();
                 return false;
             }
 
-            if ((nationality == "" || nationality == 0) && type_of_teaching_contract != "5" && type_of_teaching_contract != "6" && type_of_teaching_contract != "7"){
+            if ((nationality == "" || nationality == 0) && type_of_teaching_contract != "5" && type_of_teaching_contract != "6" && type_of_teaching_contract != "7") {
                 alert("You must enter nationality !!!");
                 form.nationality.focus();
                 return false;
@@ -278,7 +278,7 @@ user_edit::pageload();
                 return false;
             }
         }
-        console.log(ma_nguoi_dung,"mã người dùng")
+        console.log(ma_nguoi_dung, "mã người dùng")
         form.action.value = action;
         form.submit();
     }
@@ -346,7 +346,8 @@ user_edit::pageload();
     <strong style="font-size: 20px; color: #0e9042;"><?php echo $msg; ?></strong>
 </div>
 <form name="user_add" id="user_edit" action='add_staff.php' method='post' enctype="multipart/form-data"
-      class="form_add needs-validation" novalidate>  <!-- THÊM: novalidate để disable Bootstrap validation tạm cho toàn form nếu cần; hoặc chỉ cho nút check -->
+      class="form_add needs-validation" novalidate>
+    <!-- THÊM: novalidate để disable Bootstrap validation tạm cho toàn form nếu cần; hoặc chỉ cho nút check -->
     <?php
     // THÊM MỚI: Hiển thị thông báo nếu có từ POST/GET (sửa để tránh lỗi strpos nếu $msg rỗng)
     $msg = isset($_POST['msg']) ? $_POST['msg'] : (isset($_GET['msg']) ? $_GET['msg'] : '');
@@ -359,19 +360,19 @@ user_edit::pageload();
     <?php endif; ?>
 
     <?php
-    $sql       = "SELECT CONCAT(TRIM(user_surname),' ', TRIM(user_middlename),' ', TRIM(user_givenname)) as full_name, user_code, user_login FROM fu_user order by user_code asc";
+    $sql = "SELECT CONCAT(TRIM(user_surname),' ', TRIM(user_middlename),' ', TRIM(user_givenname)) as full_name, user_code, user_login FROM fu_user order by user_code asc";
     $cbnv_list = $database->excute_query_return_array_list($sql);
     $arrayList = $fieldCBNVArray;
     foreach ($arrayList as $objList) {
-        $htmlRender    = &$objList;
+        $htmlRender = &$objList;
         $styleRequeire = '';
-        $renderName    = $htmlRender->name;
+        $renderName = $htmlRender->name;
         if ($renderName == "user_login" || $renderName == "user_givenname" || $renderName == 'user_surname'
-                || $renderName == "ma_nguoi_dung"
-                || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
-                || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
-                || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate"
-                || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days" || $renderName == "user_DOB"
+            || $renderName == "ma_nguoi_dung"
+            || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
+            || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
+            || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate"
+            || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days" || $renderName == "user_DOB"
         ) {
             $styleRequeire = "<span style='color:red'> (*) </span>";
         }
@@ -384,10 +385,12 @@ user_edit::pageload();
                 break;
             case 'staff_type':
                 $staff_type_list = array(
-                        (object)array('name' => 'Select', 'value' => 0),
-                        (object)array('name' => 'AS', 'value' => 1),
-                        (object)array('name' => 'AF', 'value' => 2),
-                        (object)array('name' => 'CM', 'value' => 3),
+                    (object)array('name' => 'Select', 'value' => 0),
+                    (object)array('name' => 'AS', 'value' => 1),
+                    (object)array('name' => 'AF', 'value' => 2),
+                    (object)array('name' => 'CM', 'value' => 3),
+                    (object)array('name' => 'Mentor', 'value' => 4),
+                    (object)array('name' => 'Head Teacher', 'value' => 5),
                 );
 
                 baseHTMLcontrol::genDropDownList($htmlRender->name, $obj_user->staff_type, $staff_type_list, "name", "value", "", "class='form-select'");
@@ -517,7 +520,7 @@ user_edit::pageload();
                     style='color:red'>*</span></label>
         <div class="col-sm-9">
             <?
-            $sql            = "SELECT * FROM fu_campus  where is_deleted < 1 order by id asc ";
+            $sql = "SELECT * FROM fu_campus  where is_deleted < 1 order by id asc ";
             $dataListCampus = $database->excute_query_return_array_list($sql);
             echo "<select name='campus_in_charge' class='form-select' id='campus_in_charge'><option value=''  selected=selected>Chọn</option>";
             foreach ($dataListCampus as $iCampus) {
@@ -554,7 +557,6 @@ user_edit::pageload();
     <input name='save' class="form-btn-link-add" type='button' value='<?php echo $title_save ?>'
            onclick="dosubmit('dosave_user_staff')"/>
 </form>
-
 
 
 <?php

@@ -155,7 +155,7 @@ echo $msg;
 //    }
     ?>
     <p class="mt-3">
-        <?php if (checkPermission("group_add")) { ?>
+        <?php if (checkPermission("group_add") || checkPermission('add_observation')) { ?>
             <a class="btn-link-add" href='<?php echo $link_add; ?>'
                title='<?php echo $title_observation_add; ?>'><?php echo $title_observation_add; ?></a>
         <?php } ?>

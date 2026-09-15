@@ -56,10 +56,10 @@ $login = get_form_var('login', 'string');
             document.getElementById("teaching_certificate").parentNode.parentNode.style.display = "none";
             document.getElementById("row-staff_type").removeAttribute("style");
             document.getElementById("ma_nguoi_dung").parentNode.parentNode.removeAttribute("style");
-            if(user_level.value == "3"){
+            if (user_level.value == "3") {
                 document.getElementById("staff_type").parentNode.parentNode.style.display = "none";
             }
-            if(user_level.value == "1"){
+            if (user_level.value == "1") {
                 document.getElementById("ma_nguoi_dung").parentNode.parentNode.style.display = "none";
             }
             var checkboxesCampus = document.getElementsByClassName('campus');
@@ -322,37 +322,37 @@ $login = get_form_var('login', 'string');
         $styleRequeire = '';
         $renderName = $htmlRender->name;
         if ($renderName == "user_login" || $renderName == "user_givenname" || $renderName == 'user_surname'
-                || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
-                || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
-                || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate" || $renderName == "user_DOB"
-                || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days"
+            || $renderName == "gender" || $renderName == "user_email" || $renderName == "user_pass" || $renderName == "user_telephone"
+            || $renderName == "type_of_teaching_contract" || $renderName == "start_of_work" || $renderName == "nationality" || $renderName == "passport_no"
+            || $renderName == "legal_documents" || $renderName == "major" || $renderName == "teaching_certificate" || $renderName == "user_DOB"
+            || $renderName == "qegree_qualification" || $renderName == "teaching_apability" || $renderName == "available_teaching_days"
         ) {
             $styleRequeire = "<span style='color:red'> (*) </span>";
         }
 
         $styleLevel = ($obj_user->user_level == 1 || $obj_user->user_level == 3) && (
-                $htmlRender->name == 'nationality' || $htmlRender->name == 'passport_no' || $htmlRender->name == 'nick_name' || $htmlRender->name == 'qegree_qualification'
+            $htmlRender->name == 'nationality' || $htmlRender->name == 'passport_no' || $htmlRender->name == 'nick_name' || $htmlRender->name == 'qegree_qualification'
         ) ? " style='display:none;' " : "";
 
         $styleRow = (
-                (($obj_user->user_level == 1) && $htmlRender->name == "ma_nguoi_dung")||
-                (($obj_user->user_level == 2 || $obj_user->user_level == 3) && $htmlRender->name == "staff_type")
-                || (($obj_user->user_level == 1 || $obj_user->user_level == 3) && (
-                                $htmlRender->name == "type_of_teaching_contract" || $htmlRender->name == "start_of_work"
-                                || $htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
-                                || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_image" || $htmlRender->name == "qegree_qualification"
-                        ))
-                || ($obj_user->user_level == 2
-                        && in_array($obj_user->type_of_teaching_contract, [5, 6, 7])
-                        && (
-                                $htmlRender->name == "nationality" || $htmlRender->name == "passport_no"
-                                || $htmlRender->name == "legal_documents" || $htmlRender->name == "major"
-                                || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name"
-                                || $htmlRender->name == "user_DOB"
-                        )
+            (($obj_user->user_level == 1) && $htmlRender->name == "ma_nguoi_dung") ||
+            (($obj_user->user_level == 2 || $obj_user->user_level == 3) && $htmlRender->name == "staff_type")
+            || (($obj_user->user_level == 1 || $obj_user->user_level == 3) && (
+                    $htmlRender->name == "type_of_teaching_contract" || $htmlRender->name == "start_of_work"
+                    || $htmlRender->name == "nationality" || $htmlRender->name == "passport_no" || $htmlRender->name == "legal_documents"
+                    || $htmlRender->name == "major" || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name" || $htmlRender->name == "user_image" || $htmlRender->name == "qegree_qualification"
+                ))
+            || ($obj_user->user_level == 2
+                && in_array($obj_user->type_of_teaching_contract, [5, 6, 7])
+                && (
+                    $htmlRender->name == "nationality" || $htmlRender->name == "passport_no"
+                    || $htmlRender->name == "legal_documents" || $htmlRender->name == "major"
+                    || $htmlRender->name == "teaching_certificate" || $htmlRender->name == "nick_name"
+                    || $htmlRender->name == "user_DOB"
                 )
+            )
         )
-                ? "style='display: none;'" : "";
+            ? "style='display: none;'" : "";
         echo "<div  id = 'row-$htmlRender->name' $styleRow class='mb-3 row'><label for='' class='col-sm-3 col-form-label'>" . $htmlRender->label . $styleRequeire . "</label>";
         echo "<div class='col-sm-9'>";
         switch ($htmlRender->name) {
@@ -361,10 +361,12 @@ $login = get_form_var('login', 'string');
                 break;
             case 'staff_type':
                 $staff_type_list = array(
-                        (object)array('name' => 'Select', 'value' => 0),
-                        (object)array('name' => 'AS', 'value' => 1),
-                        (object)array('name' => 'AF', 'value' => 2),
-                        (object)array('name' => 'CM', 'value' => 3),
+                    (object)array('name' => 'Select', 'value' => 0),
+                    (object)array('name' => 'AS', 'value' => 1),
+                    (object)array('name' => 'AF', 'value' => 2),
+                    (object)array('name' => 'CM', 'value' => 3),
+                    (object)array('name' => 'Mentor', 'value' => 4),
+                    (object)array('name' => 'Head Teacher', 'value' => 5),
                 );
 
                 baseHTMLcontrol::genDropDownList($htmlRender->name, $obj_user->staff_type, $staff_type_list, "name", "value", "", "class='form-select'");
