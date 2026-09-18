@@ -389,7 +389,7 @@ echo $msg;
                title='<?php echo _("dashboard report "); ?>'><?php echo $title_dashboard_report_detail; ?></a>
             <?php if ($checkRoleTLQM) { ?>
                 <a class="btn-link-add" href='observation_show_delete.php'
-                   title='<?php echo _("Observation delete"); ?>'><?php echo "Observation delete"; ?></a>
+                   title='<?php echo _("Deleted Observations"); ?>'><?php echo "Deleted Observations"; ?></a>
             <?php } ?>
         </p>
         <input type="hidden" name="id" id="id">

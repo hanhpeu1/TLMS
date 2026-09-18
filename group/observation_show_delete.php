@@ -383,7 +383,7 @@ echo $msg;
             <a class="btn-link-add" href='report_detail.php?campus_id=<?php echo $_REQUEST['campus_id']; ?>'
                title='<?php echo _("dashboard report "); ?>'><?php echo $title_dashboard_report_detail; ?></a>
             <a class="btn-link-add" href='observation_showlist.php'
-               title='<?php echo _("Observation list"); ?>'><?php echo "Observation list"; ?></a>
+               title='<?php echo _("Observation List"); ?>'><?php echo "Observation List"; ?></a>
         </p>
         <input type="hidden" name="id" id="id">
         <input type="hidden" name="action" id="action">
@@ -416,6 +416,7 @@ echo $msg;
             <th><?php echo $title_report_status; ?></th>
             <th><?php echo "Delete By"; ?></th>
             <th><?php echo "Approve Status"; ?></th>
+            <th><?php echo "Restorer"; ?></th>
             <th><?php echo $title_action; ?></th>
             <th><?php echo $title_observation_actual_score; ?></th>
             <th><?php echo "RANKING"; ?></th>
@@ -572,6 +573,9 @@ echo $msg;
                     </td>
                     <td style="text-align: center">
                         <?php echo $obj->teacher_feedback_status == 1 ? "Approve" : ""; ?>
+                    </td>
+                    <td>
+                        <?php echo $obj->user_restores; ?>
                     </td>
                     <td style="text-align: center">
                         <?php if (checkPermission("group_delete") || checkPermission("group_delete_abs_approve")) { ?>
