@@ -6,7 +6,8 @@ function get_next_row($current_session, $current_col, $current_row, &$worksheet)
 {
     global $worksheet;
     for ($i = $current_row + 1; $i < $current_row + 20; $i++) {
-        if ($current_session < $worksheet->getCellByColumnAndRow($current_col, $i)->getCalculatedValue()) {
+        $next_session = trim($worksheet->getCellByColumnAndRow($current_col, $i)->getCalculatedValue());
+        if ($next_session !== '' && $next_session != $current_session) {
             return $i;
         }
     }
@@ -34,22 +35,28 @@ if ($_FILES['csv'][size] > 0) {
     $number_col   = 4;
     $current_col  = $first_col;
     $current_row  = $first_row;
+    $header_second_col = strtolower(trim($worksheet->getCellByColumnAndRow($current_col + 1, 1)->getValue()));
+    $has_lecture_col = ($header_second_col == 'lecture');
     do {
 
         $current_session = $worksheet->getCellByColumnAndRow($current_col, $current_row)->getCalculatedValue();
-        $unit            = $worksheet->getCellByColumnAndRow($current_col + 1, $current_row)->getValue();
-        $muc_tieu        = $worksheet->getCellByColumnAndRow($current_col + 2, $current_row)->getValue();
-        $noi_dung        = $worksheet->getCellByColumnAndRow($current_col + 3, $current_row)->getValue();
-        $tu_hoc          = $worksheet->getCellByColumnAndRow($current_col + 4, $current_row)->getValue();
+        $lecture_name    = $has_lecture_col ? $worksheet->getCellByColumnAndRow($current_col + 1, $current_row)->getValue() : '';
+        $unit            = $worksheet->getCellByColumnAndRow($current_col + ($has_lecture_col ? 2 : 1), $current_row)->getValue();
+        $muc_tieu        = $worksheet->getCellByColumnAndRow($current_col + ($has_lecture_col ? 3 : 2), $current_row)->getValue();
+        $noi_dung        = $worksheet->getCellByColumnAndRow($current_col + ($has_lecture_col ? 4 : 3), $current_row)->getValue();
+        $tu_hoc          = $worksheet->getCellByColumnAndRow($current_col + ($has_lecture_col ? 5 : 4), $current_row)->getValue();
 
         $current_row = get_next_row($current_session, $current_col, $current_row, $worksheet);
         $last_row    = $current_row;
-        $unit        = mysql_real_escape_string($unit);
-        $muc_tieu    = mysql_real_escape_string($muc_tieu);
-        $noi_dung    = mysql_real_escape_string($noi_dung);
-        $tu_hoc      = mysql_real_escape_string($tu_hoc);
+        $current_session = mysql_real_escape_string(trim($current_session));
+        $lecture_name    = mysql_real_escape_string($lecture_name);
+        $unit            = mysql_real_escape_string($unit);
+        $muc_tieu        = mysql_real_escape_string($muc_tieu);
+        $noi_dung        = mysql_real_escape_string($noi_dung);
+        $tu_hoc          = mysql_real_escape_string($tu_hoc);
 
-        $sql = "UPDATE t7_syllabus_plan set unit='$unit', noi_dung='$noi_dung',tu_hoc='$tu_hoc', muc_tieu = '$muc_tieu' WHERE course_session='$current_session' and syllabus_id='$syllabus_id'";
+        $lecture_update = $has_lecture_col ? "lecture_name='$lecture_name', " : '';
+        $sql = "UPDATE t7_syllabus_plan set " . $lecture_update . "unit='$unit', noi_dung='$noi_dung',tu_hoc='$tu_hoc', muc_tieu = '$muc_tieu' WHERE course_session='$current_session' and syllabus_id='$syllabus_id'";
         $database->excute_non_query($sql);
     } while ($current_row > 0);
     $subject_id = mysql_real_escape_string(trim($_REQUEST['id']));
@@ -68,12 +75,12 @@ if ($_FILES['csv'][size] > 0) {
     } //generic success notice  
     ?>
     <form action="" method="post" enctype="multipart/form-data" name="form2" id="form2">
-        <span class="badge badge-info">1. </span> Tạo một file Excel. Chú ý: chỉ chấp nhận file .xls
+        <span class="badge badge-info">1. </span> Tạo một file Excel theo thứ tự cột: NO, Lecture, Unit, Section/Object, Main contents, Homework. Chú ý: chỉ chấp nhận file .xls
         (<b>không</b> xử lí với đuôi <b>.xlsx</b><br/>
 
         <?php echo _("Với điều kiện:"); ?>
         <ul>
-            <li> Download Template này <a href="TemplateImportSyllabusPlan.xls">tại đây.</a><br/><br/></li>
+            <li> Download Template này <a href="TemplateImportSyllabusPlan.xls?v=<?php echo filemtime('TemplateImportSyllabusPlan.xls'); ?>">tại đây.</a><br/><br/></li>
         </ul>
         <span class="badge badge-info">2/</span> <?php echo _("Duyệt tới file này sau đó nhấn nút <strong>Import thông tin.</strong>"); ?>
         <br/><br/>

@@ -12,6 +12,7 @@ class syllabusplan
     var $subject_id = null;
     var $subject_code = null;
     var $course_session = null;
+    var $lecture_name = null;
     var $description = null;
     var $guide = null;
     var $campus_id = null;
@@ -26,7 +27,7 @@ class syllabusplan
     var $tl_buoi_hoc = null;
     var $muc_tieu = null;
     var $unit = null;
-    var $fieldList = array("syllabus_id", "syllabus_name", "subject_name", "subject_id", "subject_code", "course_session", "unit", "description", "guide", "campus_id", "session_type", "tutor_required", "noi_dung", "nv_sinh_vien", "hoc_lieu_mon", "nv_giang_vien", "tai_lieu_tk", "tu_hoc", "tl_buoi_hoc", "muc_tieu");
+    var $fieldList = array("syllabus_id", "syllabus_name", "subject_name", "subject_id", "subject_code", "course_session", "lecture_name", "unit", "description", "guide", "campus_id", "session_type", "tutor_required", "noi_dung", "nv_sinh_vien", "hoc_lieu_mon", "nv_giang_vien", "tai_lieu_tk", "tu_hoc", "tl_buoi_hoc", "muc_tieu");
 
     function save(&$db)
     {

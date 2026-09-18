@@ -191,7 +191,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
             <table class="sortable table table-striped">
                 <thead>
                 <tr>
-                    <th class="column-default column-small"><?php echo $title_syllabus_no; ?></th>
+                    <th class="column-default column-small-1"><?php echo _("Lecture"); ?></th>
                     <th class="column-default column-small-1"><?php echo $title_syllabus_unit; ?></th>
                     <th class="column-default column-des"><?php echo $title_syllabus_section_object ?></th>
                     <th class="column-default column-des"><?php echo $title_syllabus_main_contents ?></th>
@@ -207,7 +207,7 @@ if ($user_level == 2 || ($user_level == 1 and ($checkPermissionConnectAllData ||
                     $obj_syllabusplan_array = &$dsSyllabusPlan[$i];
                     ?>
                     <tr>
-                        <td><?php echo $obj_syllabusplan_array->course_session ?></td>
+                        <td><?php echo $obj_syllabusplan_array->lecture_name ?></td>
                         <td><?php echo $obj_syllabusplan_array->unit ?>
                         </td>
                         <td><?php echo nl2br($obj_syllabusplan_array->muc_tieu) ?></td>

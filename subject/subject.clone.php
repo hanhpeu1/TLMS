@@ -83,6 +83,7 @@ values('$subject_id','$syllabus_name','$subject_name','$created_date','$last_mod
                 $subject_name   = $subjectName;
                 $subject_code   = $subjectName;
                 $course_session = $obj_plan->course_session;
+                $lecture_name   = mysql_real_escape_string($obj_plan->lecture_name);
                 $description    = mysql_real_escape_string($obj_plan->description);
                 $guide          = mysql_real_escape_string($obj_plan->guide);
                 $unit           = mysql_real_escape_string($obj_plan->unit);
@@ -98,8 +99,8 @@ values('$subject_id','$syllabus_name','$subject_name','$created_date','$last_mod
                 $tu_hoc         = mysql_real_escape_string($obj_plan->tu_hoc);
                 $tl_buoi_hoc    = mysql_real_escape_string($obj_plan->tl_buoi_hoc);
                 $muc_tieu       = mysql_real_escape_string($obj_plan->muc_tieu);
-                $sql            = "INSERT INTO t7_syllabus_plan(`subject_id`,`unit`,`syllabus_id`,`syllabus_name`, `subject_name`, `subject_code`, `course_session`, `description`, `guide`, `session_type`, `tutor_required`, `syllabus_code`, `noi_dung`, `nv_sinh_vien`, `hoc_lieu_mon`, `nv_giang_vien`, `tai_lieu_tk`, `tu_hoc`, `tl_buoi_hoc`, `muc_tieu`) 
-values('$subject_id','$unit','$syllabus_id', '$syllabus_name', '$subject_name', '$subject_code', '$course_session', '$description', '$guide', '$session_type', '$tutor_required', '$syllabus_code', '$noi_dung', '$nv_sinh_vien', '$hoc_lieu_mon', '$nv_giang_vien', '$tai_lieu_tk', '$tu_hoc', '$tl_buoi_hoc', '$muc_tieu')";
+                $sql            = "INSERT INTO t7_syllabus_plan(`subject_id`,`unit`,`syllabus_id`,`syllabus_name`, `subject_name`, `subject_code`, `course_session`, `lecture_name`, `description`, `guide`, `session_type`, `tutor_required`, `syllabus_code`, `noi_dung`, `nv_sinh_vien`, `hoc_lieu_mon`, `nv_giang_vien`, `tai_lieu_tk`, `tu_hoc`, `tl_buoi_hoc`, `muc_tieu`) 
+values('$subject_id','$unit','$syllabus_id', '$syllabus_name', '$subject_name', '$subject_code', '$course_session', '$lecture_name', '$description', '$guide', '$session_type', '$tutor_required', '$syllabus_code', '$noi_dung', '$nv_sinh_vien', '$hoc_lieu_mon', '$nv_giang_vien', '$tai_lieu_tk', '$tu_hoc', '$tl_buoi_hoc', '$muc_tieu')";
                 $database_ho->excute_non_query($sql);
                 echo " ___ Create Syllabus Plan $subject_code $syllabus_code $course_session";
                 echo "</br>";

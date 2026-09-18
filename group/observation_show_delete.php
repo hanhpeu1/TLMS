@@ -134,8 +134,8 @@ echo $msg;
                 </li>
             </ul>
         </div>
-        <h2 class="title-primary" style="font-size: 20px"><?php echo $title_observation_manage; ?></h2>
-        <h5 class="title-noti" style="font-size: 13px !important;"><?php echo $title_observation_warning; ?></h5>
+        <h2 class="title-primary" style="font-size: 20px"><?php echo "MANAGE DELETED TEACHER OBSERVATION LIST"; ?></h2>
+        <h5 class="title-noti" style="font-size: 13px !important;"><?php echo "The restored teacher observation report will be returned to the original list."; ?></h5>
     </div>
     <?php
     $link_add = 'add_teacher_observation_new_2025.php';

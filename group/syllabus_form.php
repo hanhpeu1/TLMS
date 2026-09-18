@@ -49,6 +49,7 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
         <table>
             <tr>
                 <th style="min-width: 100px"><?php echo _("Section No"); ?></th>
+                <th style="min-width: 120px"><?php echo _("Lecture"); ?></th>
                 <th><?php echo _("Section Objectives"); ?></th>
                 <th><?php echo _("Section Main Contents"); ?></th>
                 <th class="box-file-attack"><?php echo _("Materials Main Contents"); ?></th>
@@ -68,6 +69,9 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
                     <td><input type="text" name="course_session<?php echo $i ?>"
                                value="<?php echo $obj_syllabusplan_array->course_session ?>"
                                id="course_session<?php echo $i ?>" size="3"/></td>
+                    <td><input type="text" name="lecture_name<?php echo $i ?>"
+                               value="<?php echo $obj_syllabusplan_array->lecture_name ?>"
+                               id="lecture_name<?php echo $i ?>" size="16"/></td>
                     <td><textarea rows="4" cols="30" name="muc_tieu<?php echo $i ?>"><?php echo $obj_syllabusplan_array->muc_tieu ?></textarea>
                     </td>
                     <td><textarea rows="4" cols="30" name="noi_dung<?php echo $i ?>"><?php echo $obj_syllabusplan_array->noi_dung ?></textarea>
