@@ -187,7 +187,7 @@ class group_edit
         global $action, $ds, $obj_group, $database, $department, $subjectClass, $syllabusClass, $department_id, $db_common_database;
 
         $obj_group     = new group();
-        $obj_group->id = $_POST['id'] ? $_POST['id'] : $_REQUEST['id'] ? $_REQUEST['id'] : "";
+        $obj_group->id = $_POST['id'] ? $_POST['id'] : ($_REQUEST['id'] ? $_REQUEST['id'] : "");
         $obj_group->Load($database);
         if ($obj_group->psubject_id) {
             $sql           = "select department_id from $db_common_database.fu_subject where id='" . $obj_group->psubject_id . "'";
@@ -198,17 +198,30 @@ class group_edit
         $department->fieldName  = "department_name,department_code";
         $department->fieldValue = "id";
         $department->strOrder   = "ord asc";
+        $department->strWhere = "inactive = 0";
         $department->getList($database);
+
+        $selected_department_id = $_REQUEST['department_id'] > 0 ? $_REQUEST['department_id'] : $department_id;
+        $selected_subject_id    = $_REQUEST['subject_id'] > 0 ? $_REQUEST['subject_id'] : $obj_group->psubject_id;
+        if ($selected_department_id > 0 && $selected_subject_id > 0) {
+            $subject_department_id = $database->excute_query_get_one_result("select department_id from $db_common_database.fu_subject where id='" . $selected_subject_id . "'");
+            if ($subject_department_id != $selected_department_id) {
+                $selected_subject_id = 0;
+                $_REQUEST['subject_id'] = '';
+            }
+        }
 
         $subjectClass                 = new sclass();
         $subjectClass->tableName      = "$db_common_database.fu_subject";
         $subjectClass->fieldName      = "subject_name";
         $subjectClass->aliasFieldName = "subject_name";
         $subjectClass->fieldValue     = "id";
-        $subjectClass->strWhere       = " 1=1 ";
+        $subjectClass->strWhere       = " inactive=0 ";
         $subjectClass->strOrder       = 'subject_code asc';
-        if (!empty($_REQUEST['department_id']) || $department_id) {
-            $subjectClass->strWhere .= " and department_id ='" . ($_REQUEST['department_id'] > 0 ? $_REQUEST['department_id'] : $department_id) . "'";
+        if ($selected_department_id > 0) {
+            $subjectClass->strWhere .= " and department_id ='" . $selected_department_id . "'";
+        } else {
+            $subjectClass->strWhere .= " and 1=0";
         }
 
         $subjectClass->getList($database);
@@ -218,11 +231,12 @@ class group_edit
         $syllabusClass->fieldName      = "syllabus_name";
         $syllabusClass->aliasFieldName = "syllabus_name";
         $syllabusClass->fieldValue     = "id";
-        $syllabusClass->strWhere       = " 1=1 ";
+        $syllabusClass->strWhere       = " inactive=0 ";
         $syllabusClass->strOrder       = 'subject_code asc';
-        if (!empty($_REQUEST['subject_id']) || $department_id) {
-
-            $syllabusClass->strWhere .= " and subject_id ='" . ($_REQUEST['subject_id'] > 0 ? $_REQUEST['subject_id'] : $obj_group->psubject_id) . "'";
+        if ($selected_subject_id > 0) {
+            $syllabusClass->strWhere .= " and subject_id ='" . $selected_subject_id . "'";
+        } else {
+            $syllabusClass->strWhere .= " and 1=0";
         }
 
         $syllabusClass->getList($database);

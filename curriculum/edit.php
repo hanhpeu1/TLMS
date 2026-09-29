@@ -72,7 +72,8 @@ if ($aut[0] == 1) {
     }
     if ($id > 0) {
         if ($_POST['edit']) {
-            $res = sql_query("update $db_common_database.fu_department set department_code='" . $_POST['department_code'] . "' , department_name='" . $_POST['department_name'] . "', ord ='" . $_POST['ord'] . "' where id=$id");
+            $inactive = (isset($_POST['inactive']) && $_POST['inactive'] == '1') ? 1 : 0;
+            $res = sql_query("update $db_common_database.fu_department set department_code='" . $_POST['department_code'] . "' , department_name='" . $_POST['department_name'] . "', ord ='" . $_POST['ord'] . "', inactive='" . $inactive . "' where id=$id");
             if ($res) {
                 echo "<center><font color='green'>Update Program Success!</font></center>";
             } else {
@@ -107,6 +108,20 @@ if ($aut[0] == 1) {
                     <div class="col-sm-10">
                         <input class="form-control" type="text" name="ord" value="<?php echo $row['ord'] ?>"
                                required/>
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label for="" class="col-sm-2 col-form-label">Status</label>
+                    <div class="col-sm-10">
+                        <label style="margin-right: 20px;">
+                            <input type="radio" name="inactive" value="0" <?php echo ($row['inactive'] != '1') ? 'checked' : ''; ?>/>
+                            Active
+                        </label>
+                        <label>
+                            <input type="radio" name="inactive" value="1" <?php echo ($row['inactive'] == '1') ? 'checked' : ''; ?>/>
+                            Inactive
+                        </label>
                     </div>
                 </div>
 

@@ -483,7 +483,7 @@ if (!checkPermission("subject_add")) {
         </div>
     </center>
     <form name="subject_edit" action='subject.add.php' method='post'>
-        <?php $res = sql_query("select * from $db_common_database.fu_department ORDER BY ord ASC"); ?>
+        <?php $res = sql_query("select * from $db_common_database.fu_department where inactive = 0 ORDER BY ord ASC"); ?>
         <table class="table">
             <thead>
             <tr>

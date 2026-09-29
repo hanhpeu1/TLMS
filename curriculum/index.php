@@ -84,8 +84,11 @@ if ($aut[0] == 0) {
         . "<th>$title_curriculum_action</th>"
         . "</tr></thead><tbody>\n";
     for ($i = 0; ($row = sql_row_keyed($res, $i)); $i++) {
+        $statusIcon = ($row['inactive'] == 1)
+            ? " <span style='color: red; font-weight: bold; margin-left: 6px;'>&#10007;</span>"
+            : " <span style='color: green; font-weight: bold; margin-left: 6px;'>&#10003;</span>";
         echo "<tr><td>" . htmlspecialchars($row['ord']) . " </td>";
-        echo "<td>" . htmlspecialchars($row['department_code']) . " </td>";
+        echo "<td>" . htmlspecialchars($row['department_code']) . $statusIcon . " </td>";
         echo "<td>" . htmlspecialchars($row['department_name']) . " </td>";
         if (checkPermission("manage_curriculum")) {
             echo "<td><a href = 'edit.php?id=" . $row['id'] . "'> $title_curriculum_action_edit</a> || <a href = 'delete.php?id=" . $row['id'] . "'> $title_curriculum_action_delete </a></td>";

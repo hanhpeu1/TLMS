@@ -122,6 +122,7 @@ subject_list::pageload();
         <div id="filter">
             <?php $department = sql_query("SELECT * FROM $db_common_database.fu_department ORDER BY ord ASC");
             $aryDepartment    = array();
+            $aryDepartmentInactive = array();
             ?>
             <form name="filter" action="subject.showlist.php" method="get" style="width: 95%">
                 <div class="mt-5 mb-3 row">
@@ -134,6 +135,7 @@ subject_list::pageload();
                                     <option value="all">Please select</option>
                                     <?php for ($i = 0; ($row = sql_row_keyed($department, $i)); $i++) {
                                         $aryDepartment[$row['id']] = $row['department_code'];
+                                        $aryDepartmentInactive[$row['id']] = $row['inactive'];
                                         ?>
                                         <option value="<?php echo $row['id'] ?>" <?php if (isset($_GET['department']) && $_GET['department'] == $row['id']) echo "selected"; ?>>
                                             <?php echo($row['department_code']) ?>
@@ -172,7 +174,14 @@ subject_list::pageload();
                     $obj = &$ds[$i];
                     ?>
                     <tr>
-                        <td><?php echo htmlspecialchars($aryDepartment[$obj->department_id]) ?></td>
+                        <td>
+                            <?php echo htmlspecialchars($aryDepartment[$obj->department_id]) ?>
+                            <?php if (isset($aryDepartmentInactive[$obj->department_id]) && $aryDepartmentInactive[$obj->department_id] == 1) { ?>
+                                <span style="color: red; font-weight: bold; margin-left: 6px;">✗</span>
+                            <?php } else { ?>
+                                <span style="color: green; font-weight: bold; margin-left: 6px;">✓</span>
+                            <?php } ?>
+                        </td>
                         <td>
                             <a href="subject.add.php?id=<?php echo $obj->id ?>"><?php echo htmlspecialchars($obj->subject_name) ?></a>
                         </td>

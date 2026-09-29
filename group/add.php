@@ -141,7 +141,7 @@ echo $msg;
             <label for="" class="col-sm-2 col-form-label"><?php echo $title_pragram; ?></label>
             <div class="col-sm-10">
                 <?php
-                baseHTMLControl::genDropDownList("department_id", isset($_REQUEST['department_id']) ? $_REQUEST['department_id'] : $department_id, $department->result, "department_code", "id", "onchange=dosearch();", "class='form-select' $strReadOnly ", 1);
+                baseHTMLControl::genDropDownList("department_id", isset($_REQUEST['department_id']) ? $_REQUEST['department_id'] : $department_id, $department->result, "department_code", "id", "onchange=document.group.subject_id.value='';document.group.syllabus_id.value='';dosearch();", "class='form-select' $strReadOnly ", 1);
                 ?>
             </div>
         </div>
@@ -149,7 +149,7 @@ echo $msg;
             <label for="" class="col-sm-2 col-form-label"><?php echo $title_level; ?></label>
             <div class="col-sm-10">
                 <?php
-                baseHTMLControl::genDropDownList("subject_id", isset($_REQUEST['subject_id']) ? $_REQUEST['subject_id'] : $obj_group->psubject_id, $subjectClass->result, "subject_name", "id", "onchange=dosearch();", "class='form-select' $strReadOnly ", 1);
+                baseHTMLControl::genDropDownList("subject_id", isset($_REQUEST['subject_id']) ? $_REQUEST['subject_id'] : $obj_group->psubject_id, $subjectClass->result, "subject_name", "id", "onchange=document.group.syllabus_id.value='';dosearch();", "class='form-select' $strReadOnly ", 1);
                 ?>
             </div>
         </div>
