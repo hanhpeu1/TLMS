@@ -100,7 +100,6 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
         <table class='table table-striped'>
             <thead>
             <tr>
-                <th class="text-uppercase" style="min-width: 40px"><?php echo $title_syllabus_no; ?></th>
                 <th class="text-uppercase" style="min-width: 120px"><?php echo _("Lecture"); ?></th>
                 <th class="text-uppercase" style="min-width: 100px"><?php echo $title_syllabus_unit; ?></th>
                 <th class="text-uppercase"><?php echo $title_syllabus_section_object; ?></th>
@@ -124,9 +123,9 @@ foreach ($listSyllabusDocumentPlan as $iSyllabusDocumentPlan) {
                 $obj_syllabusplan_array = &$dsSyllabusPlan[$i];
                 ?>
                 <tr>
-                    <td><input type="text" name="course_session<?php echo $i ?>"
-                               value="<?php echo $obj_syllabusplan_array->course_session ?>"
-                               id="course_session<?php echo $i ?>" size="2"/></td>
+                    <input type="hidden" name="course_session<?php echo $i ?>"
+                           value="<?php echo $obj_syllabusplan_array->course_session ?>"
+                           id="course_session<?php echo $i ?>"/>
                     <td><input type="text" name="lecture_name<?php echo $i ?>"
                                value="<?php echo $obj_syllabusplan_array->lecture_name ?>"
                                id="lecture_name<?php echo $i ?>" size="16"/></td>
