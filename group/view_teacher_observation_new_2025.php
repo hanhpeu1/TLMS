@@ -3,14 +3,37 @@ include "observation.processor.php";
 include './activity/helper/utility.php';
 $aut = getAuthorised();
 
+$observationId = mysql_real_escape_string(trim($_REQUEST['id']));
+$UserName = $_SESSION['UserName'];
+
+// Admin/TLQM được phép xem observation đã xoá mềm; user thường thì không.
+$isAdminOrTlqm = false;
+if ($UserName == 'superadmin') {
+    $isAdminOrTlqm = true;
+} else {
+    $sqlCheckRole = "SELECT role_alias FROM dra_t1_user_role WHERE user_login = '$UserName' AND role_alias IN ('tlqm', 'admin-it-quan-ly-phan-mem') LIMIT 1";
+    $checkRole = $database->excute_query_return_record($sqlCheckRole);
+    if ($checkRole) {
+        $isAdminOrTlqm = true;
+    }
+}
+$observationDeleteCondition = $isAdminOrTlqm ? "" : " AND (is_delete = 0 OR is_delete IS NULL)";
+
+// Chặn user thường mở trực tiếp observation đã xoá mềm hoặc không tồn tại.
+$sqlCheckObservation = "SELECT id FROM `observation_teacher` WHERE id = '$observationId'" . $observationDeleteCondition;
+$checkObservation = $database->excute_query_return_record($sqlCheckObservation);
+if (!$checkObservation) {
+    print_header(array($title_scots, $title_observation, $title_view), 'sortable', $aut[1]);
+    echo "<div style='color:red;text-align:center;margin-top:30px;'>Observation has been deleted or does not exist.</div>";
+    exit;
+}
+
 $menu_array = array("../index.php", "../group/observation_showlist.php");
 print_header(array($title_scots, $title_observation, $title_view), 'sortable', $aut[1]);
-$observationId = mysql_real_escape_string(trim($_REQUEST['id']));
 observation_edit::pageload();
 if (!empty($_REQUEST['insert'])) {
     $msg = "<span style='color:green;text-align: center;display: block'>Update successful.</span>";
 }
-$UserName = $_SESSION['UserName'];
 $sql = "SELECT * FROM fu_user where user_login = '$UserName'";
 $infoUser = $database->excute_query_return_record($sql);
 $userLevel = 1;
@@ -11410,8 +11433,12 @@ $report_type = isset($_GET['report_type']) ? $_GET['report_type'] : '';
         }
     </style>
     <?php
-    $sql = "SELECT * FROM `observation_teacher` where id = '$observationId' ";
+    $sql = "SELECT * FROM `observation_teacher` WHERE id = '$observationId'" . $observationDeleteCondition;
     $observationInfo = $database->excute_query_return_record($sql);
+    if (!$observationInfo) {
+        echo "<div style='color:red;text-align:center;margin-top:30px;'>Observation has been deleted or does not exist.</div>";
+        exit;
+    }
     $obiObservation = (object)$observationInfo;
 
     $dataCampus = '';

@@ -56,7 +56,19 @@ class observation_list
                         break;
                     }
 
-                    if (checkPermission("group_delete") || checkPermission("group_delete_abs_approve")) {
+                    $userLoginRole = mysql_real_escape_string($_SESSION['UserName']);
+                    $isAdminOrTlqm = false;
+                    if ($userLoginRole == 'superadmin') {
+                        $isAdminOrTlqm = true;
+                    } else {
+                        $sqlCheckRole = "SELECT role_alias FROM dra_t1_user_role WHERE user_login = '$userLoginRole' AND LOWER(role_alias) = 'tlqm' LIMIT 1";
+                        $checkRole = $database->excute_query_return_record($sqlCheckRole);
+                        if ($checkRole) {
+                            $isAdminOrTlqm = true;
+                        }
+                    }
+
+                    if ($isAdminOrTlqm && (checkPermission("group_delete") || checkPermission("group_delete_abs_approve"))) {
                         $userLoginRestore = mysql_real_escape_string($_SESSION['UserName']);
                         $sql = "SELECT CONCAT(TRIM(user_surname),' ',TRIM(user_middlename),' ',TRIM(user_givenname)) FROM fu_user WHERE user_login = '$userLoginRestore'";
                         $user_restore = trim($database->excute_query_get_one_result($sql));

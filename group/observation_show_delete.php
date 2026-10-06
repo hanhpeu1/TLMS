@@ -5,6 +5,22 @@ $aut = getAuthorised();
 $title_dashboard_report = 'Dashboard Report';
 $title_dashboard_report_detail='Dashboard Report Detail';
 checkPermissionAndExit("group_view_list");
+$isAdminOrTlqm = false;
+$userLoginRole = mysql_real_escape_string($_SESSION['UserName']);
+if ($userLoginRole == 'superadmin') {
+    $isAdminOrTlqm = true;
+} else {
+    $sqlCheckRole = "SELECT role_alias FROM dra_t1_user_role WHERE user_login = '$userLoginRole' AND LOWER(role_alias) = 'tlqm' LIMIT 1";
+    $checkRole = $database->excute_query_return_record($sqlCheckRole);
+    if ($checkRole) {
+        $isAdminOrTlqm = true;
+    }
+}
+if (!$isAdminOrTlqm) {
+    print_header(array($title_scots, $title_observation, $title_list), 'sortable', $aut[1]);
+    echo "<div style='color:red;text-align:center;margin-top:30px;'>You do not have permission to view deleted observations.</div>";
+    exit;
+}
 $query = "update  observation_teacher set teacher_feedback_status = 1,status_reason = 'expired',sent_end_date = DATE_ADD(sent_start_date, INTERVAL 3 DAY ) WHERE teacher_feedback_status = 3 AND DATE_ADD(sent_start_date, INTERVAL 2 DAY ) < CURDATE()";
 $database->excute_non_query($query);
 observation_list::pageload();
