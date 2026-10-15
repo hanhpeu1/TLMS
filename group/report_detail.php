@@ -176,6 +176,7 @@ if ($selectedReportView === 'weak_criteria_ck_detail') {
     $weakCriteriaDetailEmptyMessage = 'Kh&#244;ng c&#243; d&#7919; li&#7879;u &#273;i&#7875;m y&#7871;u GV theo ch&#432;&#417;ng tr&#236;nh m&#7899;i (CK) trong kho&#7843;ng th&#7901;i gian &#273;&#432;&#7907;c ch&#7885;n.';
 }
 $detailWhere = array(
+    "(ot.is_delete = 0 OR ot.is_delete IS NULL)",
     "ot.type_report IN ('default', 'phonic')",
     "$observedDateExpression IS NOT NULL"
 );
@@ -375,6 +376,7 @@ $observerProgramGrandTotals = array(
 );
 if ($selectedReportView === 'observer_program_summary') {
     $observerProgramWhere = array(
+        "(ot.is_delete = 0 OR ot.is_delete IS NULL)",
         "ot.observer_role = 'HO'",
         "((ot.region_id IS NOT NULL AND ot.region_id <> '' AND ot.region_name IS NOT NULL AND TRIM(ot.region_name) <> '') OR ot.region_id = 0)"
     );
@@ -501,6 +503,7 @@ foreach ($reportData as $regionItem) {
     );
 }
 $probationWhere = array(
+    "(ot.is_delete = 0 OR ot.is_delete IS NULL)",
     "$observedDateExpression IS NOT NULL",
     "$onboardDateExpression IS NOT NULL",
     "DATEDIFF('$probationReferenceDateSql', $onboardDateExpression) >= 0",
@@ -683,6 +686,7 @@ $weakCriteriaDetailGrandTotals = array(
 );
 if ($isWeakCriteriaDetailView) {
     $weakCriteriaDetailWhere = array(
+        "(ot.is_delete = 0 OR ot.is_delete IS NULL)",
         "ot.type_report = '" . $weakCriteriaDetailTypeReport . "'",
         "$observedDateExpression IS NOT NULL",
         "TRIM(IFNULL(ot.teacher_login, '')) <> ''"

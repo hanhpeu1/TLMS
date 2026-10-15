@@ -11615,7 +11615,7 @@ $report_type = isset($_GET['report_type']) ? $_GET['report_type'] : '';
             <a class="btn-link-add" id="approve_btn" onclick="agree()" style="cursor: pointer;">Approve</a>
         <?php } ?>
         <?php if(empty($obiObservation->teacher_feedback_status)||$obiObservation->teacher_feedback_status == 2 || $obiObservation->teacher_feedback_status == 3) { ?>
-            <a class="btn-link-add" onclick="reject()" style="cursor: pointer;">Submit feedback</a>
+            <a class="btn-link-add" onclick="reject()" style="cursor: pointer;"><?= $userLevel == 2 ? 'Reject' : 'Submit feedback' ?></a>
         <?php } ?>
         <input type="hidden" id="tc_status" value="<?php echo $obiObservation->teacher_feedback_status ?>">
     </div>
@@ -11640,6 +11640,10 @@ $campus_name = $database->excute_query_get_one_result($sql);
         $(".show-title").hide()
     }
     function agree(){
+        let value_t = $('#t_teacher_feedback').val();
+        let value_o = $('#o_observer_feedback').val();
+        $('#teacher_feedback_content').val(value_t);
+        $('#observer_feedback_content').val(value_o);
         $('#teacher_feedback_status').val(1);
         if (confirm("Are you sure you want to approve?")) {
             $('#divToPrint').submit();
@@ -11661,7 +11665,7 @@ $campus_name = $database->excute_query_get_one_result($sql);
             let formatted = y + '-' + m + '-' + d;
             $('#sent_start_date').val(formatted);
         }
-        if (confirm("Are you sure you want to Submit feedback?")) {
+        if (confirm("<?= $userLevel == 2 ? 'Are you sure you want to Reject?' : 'Are you sure you want to Submit feedback?' ?>")) {
             $('#divToPrint').submit();
         }
     }

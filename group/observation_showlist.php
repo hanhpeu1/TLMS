@@ -15,7 +15,7 @@ checkPermissionAndExit("group_view_list");
 $query = "update  observation_teacher set teacher_feedback_status = 1,status_reason = 'expired',sent_end_date = DATE_ADD(sent_start_date, INTERVAL 3 DAY ) WHERE teacher_feedback_status = 3 AND DATE_ADD(sent_start_date, INTERVAL 2 DAY ) < CURDATE()";
 $database->excute_non_query($query);
 observation_list::pageload();
-
+ 
 echo $msg;
 ?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
@@ -579,8 +579,16 @@ echo $msg;
                         <?php echo $obj->user_delete; ?>
                     </td>
                     <td style="text-align: center">
-                        <?php echo $obj->teacher_feedback_status == 1 ? "Approve" : ""; ?>
-                    </td>
+                        <?php
+                        if ($obj->teacher_feedback_status == 1) {
+                            echo "Approve";
+                        } elseif ($obj->teacher_feedback_status == 2) {
+                            echo '<span style="color: red">Reject</span>';
+                        } elseif ($obj->teacher_feedback_status == 3) {
+                            echo '<span style="color: blue">Waiting</span>';
+                        }
+                        ?> 
+                    </td> 
                     <td>
                         <?php echo $obj->user_restores; ?>
                     </td>

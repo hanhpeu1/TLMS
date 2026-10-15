@@ -588,7 +588,15 @@ echo $msg;
                         <?php echo $obj->user_delete; ?>
                     </td>
                     <td style="text-align: center">
-                        <?php echo $obj->teacher_feedback_status == 1 ? "Approve" : ""; ?>
+                        <?php
+                        if ($obj->teacher_feedback_status == 1) {
+                            echo "Approve";
+                        } elseif ($obj->teacher_feedback_status == 2) {
+                            echo '<span style="color: red">Reject</span>';
+                        } elseif ($obj->teacher_feedback_status == 3) {
+                            echo '<span style="color: blue">Waiting</span>';
+                        }
+                        ?> 
                     </td>
                     <td>
                         <?php echo $obj->user_restores; ?>

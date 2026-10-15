@@ -455,7 +455,7 @@ $totalTeachers = (int)$database->excute_query_get_one_result($teacherCountSql);
 $observedDateExpression = build_observed_date_expression();
 $onboardDateExpression = build_onboard_date_expression();
 $sentStartDateExpression = build_sent_start_date_expression();
-$observationWhere = array("1 = 1");
+$observationWhere = array("(observation_teacher.is_delete = 0 OR observation_teacher.is_delete IS NULL)");
 
 if ($fromDateSql !== '') {
     $observationWhere[] = "$observedDateExpression >= '$fromDateSql'";
