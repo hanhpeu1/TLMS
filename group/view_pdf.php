@@ -94,6 +94,26 @@ $item = $database->excute_query_return_record($sql);
         background-color: #fff;
     }
 
+    #pdf-page-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+
+    #pdf-link-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+    #pdf-link-layer a {
+        position: absolute;
+        display: block;
+        background: transparent;
+    }
+
     #pdf-controls button {
         min-width: 80px;
         font-size: 0.85rem;
@@ -151,14 +171,17 @@ $item = $database->excute_query_return_record($sql);
 
         <!-- Vùng hiển thị PDF -->
         <div class="flex-grow-1">
-            <canvas id="pdf-canvas" role="img" aria-label="Trang PDF"></canvas>
+            <div id="pdf-page-wrapper">
+                <canvas id="pdf-canvas" role="img" aria-label="Trang PDF"></canvas>
+                <div id="pdf-link-layer"></div>
+            </div>
             <div id="pdf-controls" class="mt-4">
                 <button id="prev-page" class="btn btn-primary" disabled>Trang trước</button>
                 <div id="page-info">
                     Trang <span id="page-num">0</span> / <span id="page-count">0</span>
                 </div>
                 <button id="next-page" class="btn btn-primary" disabled>Trang tiếp</button>
-                <button id="print-page" class="btn btn-success">In trang này</button>
+                <button style="display: none;" id="print-page" class="btn btn-success">In trang này</button>
                 <?php if ($item['is_download']) { ?>
                     <?php if ($item['document_link']) { ?>
                         <a href="<?php echo $item['document_link'] ?>" download target="_blank" class="btn btn-danger"
@@ -230,6 +253,37 @@ $item = $database->excute_query_return_record($sql);
                     $('#next-page').prop('disabled', pageNum >= pdfDoc.numPages);
                 }
 
+                function renderLinkAnnotations(page, viewport) {
+                    page.getAnnotations().then(function (annotations) {
+                        const $layer = $('#pdf-link-layer');
+                        $layer.empty();
+                        const scaleX = canvas.clientWidth / viewport.width;
+                        const scaleY = canvas.clientHeight / viewport.height;
+                        annotations.forEach(function (annotation) {
+                            if (annotation.subtype !== 'Link') return;
+                            const href = annotation.url || annotation.unsafeUrl;
+                            if (!href) return;
+                            const vr = viewport.convertToViewportRectangle(annotation.rect);
+                            const left = Math.min(vr[0], vr[2]) * scaleX;
+                            const top = Math.min(vr[1], vr[3]) * scaleY;
+                            const width = Math.abs(vr[2] - vr[0]) * scaleX;
+                            const height = Math.abs(vr[3] - vr[1]) * scaleY;
+                            $('<a></a>')
+                                .attr('href', href)
+                                .attr('target', '_blank')
+                                .attr('rel', 'noopener noreferrer')
+                                .attr('title', href)
+                                .css({
+                                    left: left + 'px',
+                                    top: top + 'px',
+                                    width: width + 'px',
+                                    height: height + 'px'
+                                })
+                                .appendTo($layer);
+                        });
+                    });
+                }
+
                 function renderPage(num) {
                     pageRendering = true;
                     pdfDoc.getPage(num).then(function (page) {
@@ -254,6 +308,7 @@ $item = $database->excute_query_return_record($sql);
                             }
                             $('#pdf-loading').hide();
                             $('.view-pdf').show();
+                            renderLinkAnnotations(page, viewport);
                         });
                     });
                 }
