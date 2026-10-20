@@ -17,19 +17,11 @@ $additionalCondition = "";
 //    $additionalCondition = " AND parent_id IS NULL";
 //}
 if ($checkPermissionConnectAllData) {
-<<<<<<< HEAD
     $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' $additionalCondition order by document_order asc";
     $listSyllabusDocumentPlan = $database->excute_query_return_array_list($sql);
 } else {
     $sql = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 $additionalCondition order by document_order asc";
     $listSyllabusDocumentPlan = $database->excute_query_return_array_list($sql);
-=======
-    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' AND parent_id IS NULL   order by document_order asc";
-    $listSyllabusDocumentPlan      = $database->excute_query_return_array_list($sql);
-} else {
-    $sql                           = "SELECT * FROM syllabus_plan_document where syllabus_id = '$syl_id' and is_ebook != 1 AND parent_id IS NULL  order by document_order asc";
-    $listSyllabusDocumentPlan      = $database->excute_query_return_array_list($sql);
->>>>>>> 808ca4de4f909b3dda49a5f174fd996b6c3814de
 }
 
 $i = 0;
