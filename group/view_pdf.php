@@ -181,7 +181,7 @@ $item = $database->excute_query_return_record($sql);
                     Trang <span id="page-num">0</span> / <span id="page-count">0</span>
                 </div>
                 <button id="next-page" class="btn btn-primary" disabled>Trang tiếp</button>
-                <button style="display: none;" id="print-page" class="btn btn-success">In trang này</button>
+                <button id="print-page" class="btn btn-success">In trang này</button>
                 <?php if ($item['is_download']) { ?>
                     <?php if ($item['document_link']) { ?>
                         <a href="<?php echo $item['document_link'] ?>" download target="_blank" class="btn btn-danger"
