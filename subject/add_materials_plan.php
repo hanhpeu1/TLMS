@@ -235,16 +235,16 @@ if (isset($_POST['action'])) {
             </td>\
              <td>\
             Order : <input class="document_order form-control" type="text" name="document_order[]"  placeholder="Order"  style="width:100px"  value=""> </td>\
-                <td>\
                  <td> Download: <select name="is_download[]" id="" class="form-control">\
                         <option value="0">No</option>\
                         <option value="1">YES</option>\
                     </select>\
+                 </td>\
                  <td> Print: <select name="is_print[]" id="" class="form-control">\
                         <option value="0">No</option>\
                         <option value="1">YES</option>\
                     </select>\
-                <td>\
+                 </td>\
                 <td>\
                         <a href="#" class="remove_this btn btn-danger">Remove</a>\
                 </td>\
