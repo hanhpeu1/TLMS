@@ -395,6 +395,7 @@ if (isset($_POST['action'])) {
                     <th><?php echo $title_material_file_upload; ?></th>
                     <th><?php echo $title_order; ?></th>
                     <th><?php echo 'Download' ?></th>
+                    <th><?php echo 'Print' ?></th>
                     <th><?php echo $title_acction; ?></th>
                 </tr>
                 </thead>
@@ -423,6 +424,14 @@ if (isset($_POST['action'])) {
                         <td><?php echo $iSyllabusDocument->document_order; ?></td>
                         <td>
                             <?php if ($iSyllabusDocument->is_download == 1) {
+                                echo 'Yes';
+                            } else {
+                                echo 'No';
+                            }
+                            ?>
+                        </td>
+                        <td>
+                            <?php if ($iSyllabusDocument->is_print == 1) {
                                 echo 'Yes';
                             } else {
                                 echo 'No';
