@@ -42,6 +42,7 @@ if (isset($_POST['action'])) {
                 $document_link  = mysql_real_escape_string($_POST["document_link"][$key]);
                 $document_order = mysql_real_escape_string($_POST["document_order"][$key]);
                 $is_download = (int) $_POST['is_download'][$key];
+                $is_print = (int) $_POST['is_print'][$key];
 
                 $document_file   = "";
                 $create_by       = "";
@@ -91,7 +92,7 @@ if (isset($_POST['action'])) {
                     }
                 }
 
-                $sql = "update syllabus_plan_document set document_name = '$document_name', document_link = '$document_link', document_order='$document_order', is_download='$is_download' where id ='$Id'";
+                $sql = "update syllabus_plan_document set document_name = '$document_name', document_link = '$document_link', document_order='$document_order', is_download='$is_download', is_print='$is_print' where id ='$Id'";
                 $database->excute_non_query($sql);
 
                 $thongbao            = $thongbao . "<p style=\"color:blue;margin:0px; padding:0px\"> " . ($key + 1) . ". Xử lý thành công tài liệu tên $document_name.</p>";
@@ -223,6 +224,13 @@ if (isset($_POST['action'])) {
                             <select name="is_download[]" id="" class="form-control">
                                 <option value="0" <?php echo $objSyllabusDocument->is_download == 0 ? 'selected' : '' ?> >NO</option>
                                 <option value="1" <?php echo $objSyllabusDocument->is_download == 1 ? 'selected' : '' ?>>YES</option>
+                            </select>
+                        </td>
+                        <td>
+                            <? echo 'Print'; ?> :
+                            <select name="is_print[]" id="" class="form-control">
+                                <option value="0" <?php echo $objSyllabusDocument->is_print == 0 ? 'selected' : '' ?> >NO</option>
+                                <option value="1" <?php echo $objSyllabusDocument->is_print == 1 ? 'selected' : '' ?>>YES</option>
                             </select>
                         </td>
                     </tr>
