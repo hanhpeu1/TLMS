@@ -12,7 +12,7 @@ print_header(array($title_scots, $title_observation, $title_list), 'sortable', $
 $title_dashboard_report = 'Dashboard Report';
 $title_dashboard_report_detail='Dashboard Report Detail';
 checkPermissionAndExit("group_view_list");
-$query = "update  observation_teacher set teacher_feedback_status = 1,status_reason = 'expired',sent_end_date = DATE_ADD(sent_start_date, INTERVAL 3 DAY ) WHERE teacher_feedback_status = 3 AND DATE_ADD(sent_start_date, INTERVAL 2 DAY ) < CURDATE() AND (is_delete = 0 OR is_delete IS NULL)";
+$query = "update  observation_teacher set teacher_feedback_status = 1,status_reason = 'expired',sent_end_date = DATE_ADD(sent_start_date, INTERVAL 3 DAY ) WHERE teacher_feedback_status = 3 AND DATE_ADD(sent_start_date, INTERVAL 2 DAY ) < CURDATE() AND (is_delete = 0 OR is_delete IS NULL) AND status = 1";
 $database->excute_non_query($query);
 observation_list::pageload();
  

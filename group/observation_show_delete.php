@@ -21,7 +21,7 @@ if (!$isAdminOrTlqm) {
     echo "<div style='color:red;text-align:center;margin-top:30px;'>You do not have permission to view deleted observations.</div>";
     exit;
 }
-$query = "update  observation_teacher set teacher_feedback_status = 1,status_reason = 'expired',sent_end_date = DATE_ADD(sent_start_date, INTERVAL 3 DAY ) WHERE teacher_feedback_status = 3 AND DATE_ADD(sent_start_date, INTERVAL 2 DAY ) < CURDATE() AND (is_delete = 0 OR is_delete IS NULL)";
+$query = "update  observation_teacher set teacher_feedback_status = 1,status_reason = 'expired',sent_end_date = DATE_ADD(sent_start_date, INTERVAL 3 DAY ) WHERE teacher_feedback_status = 3 AND DATE_ADD(sent_start_date, INTERVAL 2 DAY ) < CURDATE() AND (is_delete = 0 OR is_delete IS NULL) AND status = 1";
 $database->excute_non_query($query);
 observation_list::pageload();
 print_header(array($title_scots, $title_observation, $title_list), 'sortable', $aut[1]);
