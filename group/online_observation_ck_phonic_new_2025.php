@@ -336,16 +336,14 @@
                     Successes:
                 </label>
                 <textarea spellcheck="false" style="height:100pt" row="5" class='form-control input-info' type="text"
-                          name="strength_comment"
-                          value="<?php echo $obiObservation->strength_comment ?>"><?php echo $obiObservation->strength_comment ?></textarea>
+                          name="strength_comment"><?php echo htmlspecialchars((string)$obiObservation->strength_comment, ENT_QUOTES, 'UTF-8') ?></textarea>
             </div>
         </td>
         <td colspan="3">
             <label for="improvements" style="font-weight: bold">
                 Opportunities:</label>
             <textarea spellcheck="false" style="height:100pt" row="5" class='form-control input-info' type="text"
-                      name="improvement_comment"
-                      value="<?php echo $obiObservation->improvement_comment ?>"><?php echo $obiObservation->improvement_comment ?></textarea>
+                      name="improvement_comment"><?php echo htmlspecialchars((string)$obiObservation->improvement_comment, ENT_QUOTES, 'UTF-8') ?></textarea>
 
         </td>
     </tr>
